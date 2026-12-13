@@ -1,44 +1,119 @@
 # Mistri (मिस्त्री)
 
+[![ci](https://github.com/ARV0007/mistri/actions/workflows/ci.yml/badge.svg)](https://github.com/ARV0007/mistri/actions/workflows/ci.yml)
+
 **A senior mechanic in every technician's pocket.** Mistri listens to the machine, reads the
 manual, and explains in Hindi.
 
-Give it a vibration recording, a photo of the motor's nameplate, and a complaint in Hindi, Hinglish
-or English. It works out which part is failing from the physics of the signal, walks a fault graph
-built from real maintenance manuals, asks the one follow-up question that matters, and answers with
-repair steps traced to the exact manual page.
+A technician in a small Indian workshop sends a voice note ("मोटर से घर्र घर्र की आवाज़ आ रही है"),
+a photo of the motor's nameplate, and a vibration recording. Mistri:
 
-> Work in progress. See [`docs/architecture.md`](docs/architecture.md) for the design and
-> [`docs/WORKLOG.md`](docs/WORKLOG.md) for progress.
+1. **Hears the bearing.** Envelope analysis finds the defect "tick" frequencies predicted by the
+   bearing's geometry (from the nameplate photo), so it can say *inner race, 40x above noise at
+   BPFI = 162 Hz* rather than "anomaly detected".
+2. **Reasons over a fault graph** (Neo4j) built from real maintenance manuals: failure mode ->
+   possible causes -> the checks that confirm them -> fixes.
+3. **Asks the one question that matters** (chosen by information gain, not a script), in Hindi,
+   Hinglish or English, and updates its belief with Bayes' rule.
+4. **Answers with page citations** that are checked against the pages it actually retrieved, and
+   drafts a work order for a person to approve.
 
-## Results so far (all measured on data the system did not tune on)
+```
+Technician: (voice) मोटर से घर्र घर्र की आवाज़ आ रही है और बेयरिंग गरम हो रहा है  + 106.mat + nameplate.jpg
+Mistri:     क्या मोटर VFD / इन्वर्टर ड्राइव से चलती है?
+Technician: नहीं, VFD नहीं है
+Mistri:     क्या हाल ही में मोटर या कपलिंग को हटाया या दोबारा अलाइन किया गया था?
+Technician: छह महीने से ग्रीसिंग नहीं हुई
+Mistri:     मोटर में inner race का defect है, मुख्य कारण inadequate lubrication हो सकता है।
+            सबसे पहले मोटर बंद करें [weg_motor_iom p.44]। निर्दिष्ट grease से relubricate करें
+            [skf_bearing_damage p.64] ...
+```
+Note the second reply: the technician answered a *different* question than the one asked.
+Mistri uses that fact as evidence for lubrication instead of reading it as "no".
+
+## How it works
+
+```mermaid
+flowchart LR
+  V[Voice note<br/>Whisper on-device] --> I[intake]
+  P[Nameplate photo<br/>Gemini vision] --> I
+  S[Vibration file / live stream] --> D
+  I --> D[diagnose<br/>envelope physics + RF 2nd opinion]
+  D --> PL[plan<br/>Neo4j fault graph -> belief]
+  PL --> R[retrieve<br/>BGE-M3 dense+sparse, RRF,<br/>LLM rewrite, reranker]
+  R --> DE{decide<br/>confident or 3 asked?}
+  DE -- no --> A[ask<br/>max information gain]
+  A -- reply --> AB[absorb<br/>Bayes update] --> DE
+  DE -- yes --> AN[answer<br/>LLM writes, citations checked]
+  AN --> W[draft work order]
+```
+
+The LLM only writes the final reply. The diagnosis, the cause ranking and the fixes come from
+physics, the graph and Bayes, so every step can be tested and explained.
+Full design: [`docs/architecture.md`](docs/architecture.md).
+
+## Results (all measured on data the system did not tune on)
 
 | What | Result |
 |---|---|
-| Bearing fault from vibration physics, no training | inner race 100%, healthy 100% |
-| ML on an unseen fault size: generic stats -> + physics features | 31.5% -> **70.9%** |
+| Physics diagnosis on unseen motor loads (CWRU), no training | healthy 100%, inner race 100%, outer race 50%, ball 1% |
+| Random forest, unseen fault size: generic stats -> + physics features | 31.5% -> **70.9%** |
+| Same physics on a different test rig (MFPT), nothing re-tuned | see [`cross_dataset.md`](evals/results/cross_dataset.md) |
 | Manual search, right page in top 5 (English / Hindi / Hinglish) | 93% / 86% / **100%** |
 | Troubleshooting rows extracted from manuals that are grounded in the page | **97%** |
-| Root cause in top 3 after <= 3 follow-up questions (info gain vs fixed order) | **87%** vs 80% |
+| Root cause in top 3 after <= 3 questions: information gain vs fixed order | **87%** vs 80% |
+| Live stream: outer-race fault confirmed (3 agreeing seconds) | at second 2 |
 
-Example conversations: [`evals/results/demo_conversations.md`](evals/results/demo_conversations.md)
+What does not work yet, said plainly:
+- Ball faults are almost invisible to the envelope physics on CWRU (a known hard case); the
+  random forest is the second opinion there.
+- With noisy answers from the technician, a fixed question order wins on top-1; information gain
+  still wins on top-3. The CI gate checks exactly these claims.
+- The off-the-shelf reranker made Hinglish search *worse* (79% -> 71%). Mistri fixes this with an
+  LLM rewrite today and a fine-tuned reranker (trained only on pages the eval never uses):
+  [`retrieval_finetuned.md`](evals/results/retrieval_finetuned.md).
 
-## Quick start (macOS, Apple Silicon)
+Evidence: [`evals/results/`](evals/results/) · example conversations:
+[`demo_conversations.md`](evals/results/demo_conversations.md)
+
+## Run it (macOS, Apple Silicon)
 
 ```bash
-uv sync                                   # install Python 3.12 + all packages from uv.lock
+uv sync --all-groups                      # Python 3.12 + all packages from uv.lock
 cp .env.example .env                      # then fill in GOOGLE_API_KEY
 docker compose up -d                      # Qdrant (6333) + Neo4j (7474 / 7687)
 python3 scripts/download_cwru.py          # 40 CWRU bearing recordings
 uv run python scripts/download_models.py  # BGE-M3 + reranker, with a language smoke test
+python3 scripts/download_manuals.py       # the 5 public manuals
+bash scripts/day2-run.command             # parse manuals, build the graph and the index
+uv run uvicorn mistri.api.app:app --port 8090   # web UI at http://localhost:8090
 ```
+
+Other ways in:
+- **CLI**: `uv run python scripts/chat.py`
+- **MCP** (Claude Desktop, IDEs): `uv run python -m mistri.mcp_server.server` exposes
+  `diagnose_vibration`, `search_manuals`, `explain_fault`, `ask_mistri`, `reply_mistri`,
+  `create_work_order`.
+- **Docker** (any Linux box, CPU): `docker compose --profile app up -d --build`
+
+## Tests and CI
+
+`uv run pytest` runs 40 offline tests (physics, graph statements, RRF, reasoning, reply reading,
+API, MCP, MFPT loader, fine-tune data rules). GitHub Actions runs lint, the tests, the 600-trial
+agent evaluation and an eval gate on every push, without downloading any model.
 
 ## Stack
 
-Python 3.12 · uv · Qdrant · Neo4j · BGE-M3 · bge-reranker-v2-m3 · Docling · LangGraph ·
-Gemini · Ollama · FastAPI · mlx-whisper
+Python 3.12 · uv · NumPy/SciPy · scikit-learn · Docling · BGE-M3 · bge-reranker-v2-m3 · Qdrant ·
+Neo4j · LangGraph · Gemini · Ollama (qwen3) · mlx-whisper · FastAPI · MCP · Docker · GitHub Actions
 
-## Data
+## Data and credits
 
-- Bearing vibration data: Case Western Reserve University Bearing Data Center.
-- Maintenance manuals: public documents listed in `docs/architecture.md` once selected.
+- Bearing vibration: Case Western Reserve University Bearing Data Center; MFPT Society bearing
+  fault data set. Both public.
+- Manuals: public documents listed in [`data/manuals.json`](data/manuals.json). The PDFs are
+  downloaded from their publishers and not redistributed here.
+- The nameplate in `docs/demo/` is a fictional, labelled demo image.
+- Related work: PARAM (2025), BearLLM (AAAI), Bahr et al. (Fraunhofer) on KG-enhanced RAG over
+  FMEA. Mistri's addition: Hindi-first, for small workshops, signal physics + fault graph +
+  cross-lingual retrieval in one system, evaluated on unseen data.

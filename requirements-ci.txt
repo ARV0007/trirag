@@ -1,0 +1,20 @@
+# Lightweight set for CI (see .github/workflows/ci.yml). The real environment is uv.lock.
+numpy
+scipy
+pandas
+scikit-learn
+matplotlib
+joblib
+langgraph
+fastapi
+httpx
+pydantic
+python-dotenv
+python-multipart
+mcp
+neo4j
+qdrant-client
+google-genai
+ollama
+pytest
+ruff

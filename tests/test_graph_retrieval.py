@@ -56,3 +56,16 @@ def test_statements_are_parameterised():
     assert len(st) > 50
     assert all("$" in q for q, _ in st)              # values never pasted into Cypher text
     assert slug("Pump: No water!", "sym") == "sym_pump_no_water"
+
+
+def test_link_rules_connect_the_right_symptoms():
+    from mistri.graph.build import link_rules_matches
+    manual = [{"id": "a", "name": "Pump vibrates or is noisy."},
+              {"id": "b", "name": "Stator winding becomes very hot under load"},
+              {"id": "c", "name": "Worn motor bearings"},
+              {"id": "d", "name": "The stator current oscillates. Motor presents a humming noise"}]
+    pairs = set(link_rules_matches(manual))
+    assert ("sym_noise_grinding", "a") in pairs
+    assert ("sym_bearing_hot", "c") in pairs
+    assert not any(m == "b" for _, m in pairs)        # heat alone is not a bearing symptom
+    assert not any(m == "d" for _, m in pairs)        # electrical hum excluded

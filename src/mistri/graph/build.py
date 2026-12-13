@@ -28,10 +28,13 @@ load_dotenv()
 ROOT = Path(__file__).resolve().parents[3]
 SEED = Path(__file__).with_name("seed.json")
 EXTRACTED = ROOT / "data" / "processed" / "graph" / "extracted.json"
-LINK_THRESHOLD = 0.78
-# A link also needs a shared key word, so "bearing running hot" cannot match
-# "stator winding very hot" just because both are about heat (a Day 2 finding).
-KEY_TERMS = {"bearing", "noise", "noisy", "vibration", "vibrating", "grinding", "rumbling"}
+# Seed symptom -> manual symptoms it should connect to. Day 2 used embedding similarity and
+# linked "bearing running hot" to "stator winding very hot"; Day 3's stricter threshold gave 0 links.
+# Explicit, readable rules are more trustworthy for six seed symptoms (Day 4 decision).
+LINK_RULES = {
+    "sym_noise_grinding": {"include": r"(nois|vibrat)", "exclude": r"humming"},
+    "sym_bearing_hot": {"include": r"(bearing|overheats and seizes)", "exclude": r"^$"},
+}
 
 LABELS = ["Machine", "Component", "FailureMode", "Symptom", "Cause", "Check", "Fix",
           "SparePart", "Source"]
@@ -126,27 +129,25 @@ def extracted_statements(entries: list[dict]) -> list[tuple[str, dict]]:
     return st
 
 
+def link_rules_matches(manual: list[dict]) -> list[tuple[str, str]]:
+    """(seed_symptom_id, manual_symptom_id) pairs from LINK_RULES. Pure: unit-tested."""
+    pairs = []
+    for seed_id, rule in LINK_RULES.items():
+        for m in manual:
+            name = m["name"].lower()
+            if re.search(rule["include"], name) and not re.search(rule["exclude"], name):
+                pairs.append((seed_id, m["id"]))
+    return pairs
+
+
 def link_symptoms(session) -> int:
-    """Connect seed symptoms to similar manual symptoms (BGE-M3 cosine >= LINK_THRESHOLD)."""
-    seed = session.run("MATCH (s:Symptom {layer:'seed', kind:'observed'}) RETURN s.id AS id, s.name AS name").data()
+    """Connect seed symptoms to manual symptoms with the explicit LINK_RULES."""
     manual = session.run("MATCH (s:Symptom {layer:'manual'}) RETURN s.id AS id, s.name AS name").data()
-    if not seed or not manual:
-        return 0
-    from FlagEmbedding import BGEM3FlagModel
-    model = BGEM3FlagModel(os.getenv("EMBED_MODEL", "BAAI/bge-m3"), use_fp16=False)
-    a = model.encode([s["name"] for s in seed])["dense_vecs"]
-    b = model.encode([s["name"] for s in manual])["dense_vecs"]
-    sims = a @ b.T
-    n = 0
-    for i, s in enumerate(seed):
-        for j, m in enumerate(manual):
-            shared = set(re.findall(r"[a-z]+", s["name"].lower())) & \
-                set(re.findall(r"[a-z]+", m["name"].lower())) & KEY_TERMS
-            if sims[i, j] >= LINK_THRESHOLD and shared:
-                session.run("MATCH (a:Symptom {id:$a}),(b:Symptom {id:$b}) MERGE (a)-[r:SIMILAR_TO]->(b) SET r.score=$s",
-                            a=s["id"], b=m["id"], s=float(sims[i, j]))
-                n += 1
-    return n
+    pairs = link_rules_matches(manual)
+    for a, b in pairs:
+        session.run("MATCH (a:Symptom {id:$a}),(b:Symptom {id:$b}) MERGE (a)-[r:SIMILAR_TO]->(b) "
+                    "SET r.score=1.0, r.method='rule'", a=a, b=b)
+    return len(pairs)
 
 
 def main() -> int:

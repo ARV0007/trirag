@@ -66,3 +66,10 @@ def test_api_session_roundtrip_with_fake_tools(monkeypatch):
             break
     assert r.json()["status"] == "answered"
     assert c.get("/").status_code == 200
+
+
+def test_lexicon_fixes_whisper_spellings():
+    from mistri.intake.lexicon import fix_terms
+    heard = "मोतर से घर घर की आवाज आ रही है और बेरिंग गरम हो रहा है।"
+    assert fix_terms(heard) == "मोटर से घर घर की आवाज आ रही है और बेयरिंग गरम हो रहा है।"
+    assert fix_terms("motor bearing hot") == "motor bearing hot"

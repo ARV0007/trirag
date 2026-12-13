@@ -73,3 +73,38 @@
      "no" to the asked question -> now used as evidence for the topic actually mentioned
   2. "pata nahi" counted as "no" -> now no evidence
   3. citations like [doc p.1, p.2] skipped the checker -> now checked page by page
+
+## Day 4 — Sun 13 Dec 2026 — Photo, voice, live stream, actions, API
+
+- Nameplate: Gemini vision returns JSON (maker, model, kW, rpm, bearings). The demo plate is a
+  fictional "DEMO MOTOR CO." image so no real brand is copied.
+- Voice: `say -v Lekha` made a Hindi test clip; whisper-large-v3-turbo on MLX heard it right,
+  but spelled borrowed words by sound. The LLM then repeated "मोतर" in the answer.
+- Live stream: alert only after 3 agreeing seconds. One noisy second should not page anyone.
+- Work orders are drafts. A human approves; the agent never sends anything by itself.
+- MCP SDK 2.x renamed FastMCP -> `MCPServer` (`mcp.server.mcpserver`).
+- Bug: work order read before commit -> KeyError. Commit first, then read back.
+- Graph rebuild printed `SIMILAR_TO links: 0`: the Day 3 threshold (0.78 + key term) was too
+  strict. Seed symptoms were cut off from the manual layer.
+
+## Day 5 — Sun 13 Dec 2026 — CI, second dataset, Docker, reranker
+
+- Symptom links: six seed symptoms do not need a similarity model. Two readable regex rules
+  ("noise|vibrat" minus "humming"; "bearing|overheats and seizes") link them to 7 manual
+  symptoms. Unit test proves "stator winding very hot" is NOT linked to "bearing running hot".
+- Spelling lexicon: 8 entries. Devanagari has no `\b`, so whole word forms are matched.
+- MFPT: 8 rollers, 0.235 in / 1.245 in, 0 deg. At 25 Hz shaft speed the formula gives
+  BPFO 81.125 Hz and BPFI 118.875 Hz, exactly what MFPT publishes. Sample rates 97,656 and
+  48,828 Hz (CWRU was 12,000). Nothing re-tuned: same threshold 1.3.
+- mfpt.org now redirects to ASNT; the data comes from a public figshare mirror.
+- CI must not download torch/BGE-M3 (GBs). The unit tests never need them, so CI installs a
+  light list. ruff's newer default rules flagged 41 style items; pinned to E/F/I and ignored
+  E501 (long Hindi strings). Renamed variables called `l`.
+- CI gate checks the published claims: questions beat no questions; info-gain top-3 beats fixed
+  order with a perfect technician and ties-or-beats with an 80% one.
+  Honest note: with noisy answers (80%, 60%) fixed order wins on top-1.
+- Docker: default Linux torch wheel ships CUDA (~2.5 GB). Installing the CPU wheel first keeps
+  the image smaller. Editable install so `data/` is found next to `src/`.
+- Reranker: off-the-shelf it made Hinglish worse (79% -> 71%). Fine-tune design:
+  questions are generated only for pages the eval never uses, negatives never come from eval
+  pages, validation split by chunk, and the model is kept only if validation MRR improves.

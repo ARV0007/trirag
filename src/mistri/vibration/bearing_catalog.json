@@ -1,7 +1,11 @@
 {
   "_note": "Bearing geometry used to compute defect frequencies. Day 1: a local table. Day 2+: the same facts are retrieved from the bearing catalogue pages, so retrieval feeds the physics.",
   "6205-2RS JEM SKF": {
-    "aliases": ["6205", "6205-2RS", "6205 2RS"],
+    "aliases": [
+      "6205",
+      "6205-2RS",
+      "6205 2RS"
+    ],
     "n_balls": 9,
     "ball_diameter_in": 0.3126,
     "pitch_diameter_in": 1.537,
@@ -9,11 +13,26 @@
     "source": "CWRU Bearing Data Center, bearing information page (drive-end bearing of the test rig)"
   },
   "6203-2RS JEM SKF": {
-    "aliases": ["6203", "6203-2RS", "6203 2RS"],
+    "aliases": [
+      "6203",
+      "6203-2RS",
+      "6203 2RS"
+    ],
     "n_balls": 8,
     "ball_diameter_in": 0.2656,
     "pitch_diameter_in": 1.122,
     "contact_angle_deg": 0.0,
     "source": "CWRU Bearing Data Center, bearing information page (fan-end bearing of the test rig)"
+  },
+  "MFPT NICE test-rig bearing": {
+    "aliases": [
+      "MFPT",
+      "NICE MFPT"
+    ],
+    "n_balls": 8,
+    "ball_diameter_in": 0.235,
+    "pitch_diameter_in": 1.245,
+    "contact_angle_deg": 0.0,
+    "source": "MFPT Society bearing fault data set description (roller 0.235 in, pitch 1.245 in, 8 elements, 0 deg)"
   }
 }

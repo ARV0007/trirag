@@ -22,7 +22,7 @@
 {
  "spoken": "मोटर से घर्र घर्र की आवाज़ आ रही है और बेयरिंग गरम हो रहा है",
  "heard": {
-  "text": "मोतर से घर घर की आवाज आ रही है और बेरिंग गरम हो रहा है।",
+  "text": "मोटर से घर घर की आवाज आ रही है और बेयरिंग गरम हो रहा है।",
   "language": "hi"
  }
 }
@@ -39,7 +39,7 @@ Mistri: क्या हाल ही में मोटर या कपलि
 
 Technician: छह महीने से ग्रीसिंग नहीं हुई
 
-Mistri: मोतर में 'inner_race' का defect है, जिसका मुख्य कारण 'inadequate lubrication' (grease की कमी या गलत grease) हो सकता है। सबसे पहले मोतर को तुरंत बंद करें [weg_motor_iom p.44]। इसके बाद ये कदम उठाएं: 1. निर्दिष्ट grease और मात्रा के साथ relubricate करें [skf_bearing_damage p.64]। 2. यदि raceway पहले से ही खराब हो चुका है, तो bearing को बदलें [skf_bearing_damage p.64]। 3. bearing और temperature sensors का निरीक्षण करें [weg_motor_iom p.44]। सुरक्षा नोट: मोतर को तुरंत बंद करें यदि bearing शांत और सुचारू रूप से काम नहीं कर रहा है [weg_motor_iom p.37]।
+Mistri: मोटर में 'inner_race' का defect है, जिसका मुख्य कारण 'Inadequate lubrication' (grease की कमी या गलत grease) हो सकता है [skf_bearing_damage p.64]। सबसे पहले मोटर को तुरंत बंद करें [weg_motor_iom p.37]। इसके बाद ये कदम उठाएं: 1. निर्दिष्ट grease और मात्रा के साथ relubricate करें [skf_bearing_damage p.64]। 2. यदि raceway क्षतिग्रस्त है, तो bearing बदलें [skf_bearing_damage p.64]। 3. यदि समस्या बनी रहती है, तो alignment चेक करें [pump_om_guyer p.28]। सुरक्षा नोट: मोटर गरम होने पर उसे तुरंत बंद कर दें और inspection के दौरान सावधानी बरतें [weg_motor_iom p.37]।
 ```
 
 ## 3b. Verdict and belief
@@ -76,12 +76,12 @@ Mistri: मोतर में 'inner_race' का defect है, जिसक�
   "language=hi; query_en='motor bearing overheating and abnormal noise troubleshooting'",
   "vibration verdict: inner_race (strong); physics: Envelope spectrum shows energy at the inner race frequency (BPFI = 162.2 Hz): 1x BPFI at 160.0 Hz (40.7x noise), 2x BPFI at 320.0 Hz (14.6x noise), 3x BPFI at 480.0 Hz (2.2x noise). ML vote: inner_race 94%, ball 4%, outer_race 1%, normal 0%",
   "graph: 6 candidate causes, entropy 2.41 bits",
-  "retrieved: weg_motor_iom p[46], weg_motor_iom p[53], pump_om_guyer p[47, 48], weg_motor_iom p[44], weg_motor_iom p[37]",
+  "retrieved: weg_motor_iom p[44], weg_motor_iom p[46], weg_motor_iom p[37], pump_om_guyer p[47, 48], pump_om_guyer p[28]",
   "ask chk_vfd (highest information gain)",
   "reply 'नहीं, VFD नहीं है': points away from c_current; top cause now c_lubrication 33%",
   "ask chk_alignment (highest information gain)",
   "reply 'छह महीने से ग्रीसिंग नहीं हुई': points to c_lubrication (volunteered); top cause now c_lubrication 50%",
-  "answer written; citations kept 5, removed 0"
+  "answer written; citations kept 6, removed 0"
  ]
 }
 ```
@@ -110,8 +110,8 @@ Mistri: मोतर में 'inner_race' का defect है, जिसक�
 
 ```
 {
- "id": 1,
- "created": 1797149214.454149,
+ "id": 2,
+ "created": 1797171888.8976488,
  "status": "draft",
  "machine": "induction_motor",
  "fault": "inner_race",

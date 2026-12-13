@@ -41,8 +41,8 @@ def update(belief: dict[str, float], target_cause: str, positive: bool,
     tp, fp = like
     out = {}
     for c, p in belief.items():
-        l = tp if c == target_cause else fp
-        out[c] = p * (l if positive else 1 - l)
+        p_yes = tp if c == target_cause else fp
+        out[c] = p * (p_yes if positive else 1 - p_yes)
     return normalise(out)
 
 

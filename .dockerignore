@@ -1,0 +1,11 @@
+.venv
+.git
+data/raw
+data/processed
+data/qdrant_storage
+data/neo4j
+logs
+evals/results/runs
+**/__pycache__
+.pytest_cache
+.env

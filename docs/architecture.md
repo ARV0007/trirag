@@ -138,16 +138,21 @@ Guards:
   queries (no translation step); a translate-first baseline is kept for comparison.
 - Answers in the user's language. Technical words stay in English where workshops use them
   ("bearing", "grease").
-- Voice: mlx-whisper on the Mac (Apple Silicon) turns speech into text.
+- Voice: mlx-whisper on the Mac (Apple Silicon) turns speech into text; on Linux / Docker the
+  same Whisper model runs on CPU through transformers. A small lexicon (`intake/lexicon.py`)
+  fixes shop-floor spellings (मोतर -> मोटर) in transcripts and answers.
 
 ### 4.7 Live stream and actions
-- A replay service streams a recording chunk by chunk as if from a sensor; when energy at a defect
-  frequency crosses a threshold, it triggers a diagnosis automatically.
-- A mock work-order API (create order, request spare part) the agent can call.
+- `live/stream.py` replays a recording second by second as if from a sensor; each second is
+  diagnosed and an alert fires after 3 consecutive seconds agree (SSE to the UI).
+- `actions/work_orders.py`: SQLite work orders (fault, cause, steps, parts, cited pages), always
+  created as **drafts**; a person approves them.
 
 ### 4.8 Interfaces
 - FastAPI on port 8090.
-- MCP server exposing `diagnose_vibration`, `search_manuals`, `walk_fault_graph`, `create_work_order`.
+- MCP server (MCP SDK 2.x `MCPServer`) exposing `diagnose_vibration`, `search_manuals`,
+  `explain_fault`, `ask_mistri`, `reply_mistri`, `create_work_order`.
+- Docker: `Dockerfile` + `docker compose --profile app up` (CPU torch, non-root, health check).
 - Web UI: chat, the envelope spectrum with defect-frequency lines drawn on it, and the graph path the
   agent walked.
 
@@ -173,8 +178,8 @@ Ports: Qdrant 6333/6334, Neo4j 7474/7687, Mistri API 8090. (Transakt uses 8080/5
 | Data | Use |
 |---|---|
 | CWRU Bearing Data Center: normal + 12k drive-end inner race, ball, outer race @6:00, sizes 0.007/0.014/0.021 in, loads 0-3 HP (40 files) | Build and tune the vibration brain |
-| A second public bearing dataset (MFPT or Paderborn) | Test on data the system has never seen |
-| Public manuals and handbooks (to be picked on Day 2) | Manual search + fault graph |
+| MFPT bearing fault data set (figshare mirror): 3 baseline, 10 outer race, 7 inner race files | Cross-dataset test, no re-tuning |
+| 5 public manuals (SKF bearing damage, WEG motor IOM, Guyer pump O&M, Crane troubleshooting, pump basics), listed in `data/manuals.json`; PDFs not redistributed | Manual search + fault graph |
 | Hand-written scenarios (EN / HI / Hinglish) with known root causes | End-to-end evaluation |
 
 ## 7. Evaluation
@@ -186,7 +191,10 @@ Ports: Qdrant 6333/6334, Neo4j 7474/7687, Mistri API 8090. (Transakt uses 8080/5
 4. End-to-end: correct root cause in top-1 / top-3 on ~30 scenarios.
 5. Questions needed to reach a diagnosis: information-gain picker vs fixed order.
 6. Ablations: no graph, no signal, no follow-up questions, no reranker.
-7. CI runs the fast subset on every push and fails the build if key metrics drop.
+7. CI runs the fast subset on every push and fails the build if key metrics drop
+   (`.github/workflows/ci.yml`, `scripts/ci_gate.py`).
+8. Reranker fine-tune: trained only on pages the retrieval eval never uses; compared on the
+   same 42 questions (`evals/results/retrieval_finetuned.md`).
 
 ## 8. Build plan
 
@@ -208,12 +216,24 @@ Ports: Qdrant 6333/6334, Neo4j 7474/7687, Mistri API 8090. (Transakt uses 8080/5
 - **Graph built mostly from tables, cheaply.** No expensive LLM extraction over whole documents.
 - **Physics before ML.** Envelope analysis is explainable; the ML classifier is the comparison.
 - **uv + lockfile.** `uv.lock` pins all ~200 packages so the setup is reproducible.
+- **Seed-to-manual symptom links by explicit rules, not similarity (Day 5).** Similarity at 0.75
+  linked "bearing running hot" to "stator winding hot"; at 0.78 + key term it linked nothing.
+  Two readable rules give 7 correct links and a unit test.
+- **Question reliability per check.** Without it, information gain equals a fixed order.
+- **The LLM only writes the final reply.** Diagnosis, ranking and fixes come from physics,
+  the graph and Bayes; every citation is checked page by page.
+- **Work orders are drafts.** No autonomous actions with side effects.
+- **CI without models.** A light install runs the unit tests and the agent eval in minutes.
 
 ## 10. Known risks and things to verify
 
 - CWRU normal-baseline files are 48 kHz while fault files are 12 kHz (confirmed Day 1); the
   loader resamples them.
 - FlagEmbedding with the latest transformers release: the Day 0 smoke test confirms they load.
+- Physics misses most CWRU ball faults (1%) and half the outer-race windows on unseen loads; the
+  random forest is the second opinion there. Reported, not hidden.
+- With noisy technician answers, fixed question order beats information gain on top-1.
+- mfpt.org now redirects to ASNT; MFPT data comes from a figshare mirror.
 - Gemini free-tier rate limits: cache every LLM call; use Ollama for bulk/eval steps.
 - Keep all data public or synthetic. Nothing from Stryker.
 

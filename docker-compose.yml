@@ -35,3 +35,25 @@ services:
     volumes:
       - ./data/neo4j:/data
     restart: unless-stopped
+
+  # The app itself. Only starts with:  docker compose --profile app up -d --build
+  # (day-to-day development runs it with uv on the Mac instead, which uses the Apple GPU).
+  app:
+    profiles: ["app"]
+    build: .
+    container_name: mistri-app
+    depends_on: [qdrant, neo4j]
+    ports:
+      - "8090:8090"
+    env_file: .env
+    environment:
+      QDRANT_URL: http://qdrant:6333
+      NEO4J_URI: bolt://neo4j:7687
+      OLLAMA_HOST: http://host.docker.internal:11434
+    volumes:
+      - ./data:/app/data            # processed manuals, RF model, work orders, demo signals
+      - hf-cache:/hf-cache          # downloaded models survive rebuilds
+    restart: unless-stopped
+
+volumes:
+  hf-cache:

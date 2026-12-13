@@ -68,3 +68,46 @@ Results
 
 Next (Day 4): nameplate photo -> bearing lookup, Hindi voice (mlx-whisper), live sensor stream +
 auto-alert, work-order API, FastAPI, MCP server.
+
+## Day 4 — Sun 13 Dec 2026 — Photo, voice, live stream, actions, API
+
+Done
+- `intake/nameplate.py` (Gemini vision reads the motor nameplate -> bearing numbers),
+  `intake/voice.py` (Hindi voice note -> text on the Mac with mlx-whisper),
+  `intake/signal_file.py` (.mat or CSV upload).
+- `live/stream.py`: replays a recording second by second; alerts after 3 seconds in a row agree.
+- `actions/work_orders.py`: SQLite work orders, always created as drafts.
+- `api/app.py` + `api/static/index.html`: FastAPI and the web UI (chat, spectrum chart, live alert).
+- `mcp_server/server.py`: 6 MCP tools (diagnose_vibration, search_manuals, explain_fault,
+  ask_mistri, reply_mistri, create_work_order).
+- `scripts/smoke_day4.py`: the whole flow with real models.
+
+Results (Mac, real models)
+- Nameplate read exactly (DM-90L, 1797 rpm, DE 6205-2RS / NDE 6203-2RS).
+- Hindi voice heard correctly apart from spelling ("मोतर" for मोटर, "बेरिंग" for बेयरिंग).
+- API conversation: 2 questions, then inner race + lubrication (belief 0.50), 4 checked citations.
+- Live stream: outer race confirmed at second 2 (BPFO 48x noise).
+- 32 tests passing. Web app served on 8090.
+
+Found
+- `SIMILAR_TO links: 0` after the Day 3 threshold raise -> fixed on Day 5.
+- Voice spelling copied into the answer -> fixed on Day 5.
+
+## Day 5 — Sun 13 Dec 2026 — CI, second dataset, Docker, reranker fine-tune
+
+Done (code written and tested in the cloud; the Mac run is `scripts/day5-run.command`)
+- Symptom links: embedding similarity replaced by explicit rules (`graph/build.py LINK_RULES`).
+- `intake/lexicon.py`: Hindi shop-floor spelling fixes, applied to transcripts and answers.
+- Voice works off the Mac too (transformers Whisper on CPU), with a clean 503 if neither exists.
+- MFPT cross-dataset test: `vibration/mfpt.py`, `scripts/download_mfpt.py`,
+  `scripts/eval_cross_dataset.py`. Geometry checked against MFPT's published BPFO/BPFI.
+- CI: `.github/workflows/ci.yml` (ruff, pytest, agent eval, `scripts/ci_gate.py`).
+  Runs with a light install (`requirements-ci.txt`), no models.
+- Docker: `Dockerfile` (CPU torch, non-root, health check) + `app` profile in docker-compose.
+- `scripts/finetune_reranker.py`: Gemini-made EN/HI/Hinglish questions on held-out pages,
+  hard negatives from our own search, listwise loss, top 6 layers trained.
+- 40 tests passing in the cloud; lint clean.
+
+Results: filled in from `logs/day5-run.log` after the Mac run.
+
+Next: push to GitHub (CI goes green), demo video, LinkedIn post, Hugging Face Space.

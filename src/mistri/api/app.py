@@ -52,11 +52,14 @@ def public_state(sid: str, s: MistriSession) -> dict:
 
 
 async def _voice_to_text(audio: UploadFile) -> str:
-    from mistri.intake.voice import transcribe
+    from mistri.intake.voice import VoiceUnavailable, transcribe
     suffix = Path(audio.filename or "note.m4a").suffix or ".m4a"
     with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as f:
         f.write(await audio.read())
-    return transcribe(f.name)["text"]
+    try:
+        return transcribe(f.name)["text"]
+    except VoiceUnavailable as e:
+        raise HTTPException(503, f"voice input is not available on this server: {e}") from e
 
 
 @app.post("/api/sessions")

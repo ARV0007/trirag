@@ -206,3 +206,84 @@ and its citations are checked.
 4. Why rewrite Hinglish into English before searching, but still keep the original query?
 5. The answer cited `[crane_pump_troubleshooting p.9]` but we only gave it pages 1-2. What does
    the system do, and why does it matter?
+
+---
+
+## Chapter 5 — Eyes, ears and hands (Day 4)
+
+Restaurant picture: until now Mistri could only read the order slip. Day 4 gives it eyes (a photo
+of the nameplate), ears (a voice note), a smoke alarm (live stream) and a notepad for the
+manager (work orders). And a front door anyone can walk into (FastAPI, web UI, MCP).
+
+### 5.1 The nameplate photo (`intake/nameplate.py`)
+Every motor has a metal plate with its model, speed (rpm) and bearing numbers. Gemini vision
+reads it and returns JSON. Why it matters: the bearing number (6205-2RS) gives the geometry, the
+geometry gives the defect frequencies, and the rpm scales them. One photo removes two questions.
+
+### 5.2 The voice note (`intake/voice.py`, `intake/lexicon.py`)
+Whisper turns Hindi speech into text on the Mac's own chip, so the audio never leaves the
+machine. It hears well but spells English machine words the way they sound ("मोतर"). A short
+word list fixes them before anything else sees the text.
+
+### 5.3 The live stream (`live/stream.py`)
+A recording is replayed one second at a time, as if a sensor were sending it. Every second is
+diagnosed. An alert fires only after **3 seconds in a row agree**. One odd second is noise;
+three is a pattern.
+
+### 5.4 Work orders (`actions/work_orders.py`)
+The agent can write a work order (fault, cause, steps, parts, manual pages), but always as a
+**draft**. A person approves it. An agent that orders spare parts on its own is a liability.
+
+### 5.5 The doors in (`api/app.py`, `mcp_server/server.py`)
+- **FastAPI**: the web UI and any app talk to Mistri over HTTP. Sessions are kept in memory.
+- **MCP**: the same tools exposed so another AI assistant (Claude Desktop, an IDE) can call
+  `diagnose_vibration` or `search_manuals` directly. Same kitchen, a second door.
+
+### Counter-questions
+1. The nameplate says 1797 rpm, but the motor really runs at 1750. Which numbers in the diagnosis
+   move, and by how much?
+2. Why fix Whisper's spelling with a word list instead of asking the LLM to "fix spelling"?
+3. Why 3 agreeing seconds before an alert, and not 1 or 10? What do you trade?
+4. Why are work orders drafts? Name one thing that could go wrong if they weren't.
+5. What is the difference between calling Mistri over FastAPI and over MCP? Who is the caller?
+
+---
+
+## Chapter 6 — Proving it (Day 5)
+
+A good demo is not proof. Day 5 is about evidence a sceptical engineer would accept.
+
+### 6.1 A second test rig (`vibration/mfpt.py`, `scripts/eval_cross_dataset.py`)
+Everything so far was tuned on one dataset (CWRU). The MFPT rig is different: a different
+bearing (8 rollers), different sample rates (97,656 and 48,828 per second instead of 12,000),
+a different sensor. We changed **nothing** except looking up the new bearing's geometry, exactly
+like a technician would. Check first: our formula gives BPFO 81.125 Hz at 25 Hz shaft speed,
+which is MFPT's own published number. Then we measure.
+
+### 6.2 CI and the eval gate (`.github/workflows/ci.yml`, `scripts/ci_gate.py`)
+CI = a robot that runs on every push: lint, tests, then the agent evaluation. The **gate** reads
+the numbers and fails the build if a change makes questioning worse. So the README numbers can't
+silently rot. CI installs only light packages: the tests never need the GB-sized models.
+
+### 6.3 Docker (`Dockerfile`, `docker compose --profile app up`)
+The app in a box that runs on any Linux server. CPU-only torch (the default one bundles CUDA,
+~2.5 GB we don't use). Runs as a non-root user. Voice falls back to CPU Whisper off the Mac.
+
+### 6.4 Teaching the reranker (`scripts/finetune_reranker.py`)
+The reranker is a judge that reads (question, passage) and scores how well it answers.
+Off the shelf it had never seen Hinglish, and it made Hinglish search worse (79% -> 71%).
+- **Data**: Gemini writes a question (EN / HI / Hinglish) for a manual passage. That passage is
+  the right answer. "Hard negatives" are passages our search ranked high but that are wrong.
+- **No cheating**: pages used by the retrieval eval are never used for training, not even as
+  negatives. Validation is split by passage.
+- **Training**: show [right, wrong, wrong, wrong]; push the right one's score up (softmax
+  cross-entropy over the group). Only the top 6 of 24 layers learn: fits in 16 GB and does not
+  erase what the model already knew.
+- **Keep it only if it wins** on validation; then run the real eval.
+
+### Counter-questions
+1. Why does a second dataset matter more than a higher score on the first one?
+2. Why does the gate allow fixed order to win on top-1 with noisy technicians?
+3. Why are negatives taken from our own search results and not picked at random?
+4. What would go wrong if an eval page were used as a training negative?
+5. Why train only the top layers? What would you expect if you trained all 24?

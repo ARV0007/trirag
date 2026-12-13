@@ -66,5 +66,8 @@ def compose(question: str, lang: str, facts: dict, sources: list[dict]) -> dict:
         text = json_call(prompt)["answer"]
     except Exception as e:  # noqa: BLE001
         text = f"(LLM unavailable: {e}) " + facts.get("summary", "")
+    from mistri.intake.lexicon import fix_terms
+
+    text = fix_terms(text)
     text, kept, removed = check_citations(text, allowed_citations(sources))
     return {"answer": text.strip(), "citations_kept": kept, "citations_removed": removed}
