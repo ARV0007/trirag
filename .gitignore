@@ -17,8 +17,8 @@ data/neo4j/
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 
-# eval run outputs
-evals/results/
+# scratch eval runs (summary reports in evals/results/ ARE committed)
+evals/results/runs/
 
 # mac
 .DS_Store

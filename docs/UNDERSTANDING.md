@@ -73,3 +73,51 @@ Picture a small workshop with one brilliant senior mechanic. Mistri copies how h
 3. Why keep models and datasets out of git?
 4. The smoke test checks that a Hindi sentence lands closer to the right English sentence than to an
    unrelated one. Why is that the single most important check for Mistri?
+
+---
+
+## Chapter 2 — The vibration brain (Day 1)
+
+### The idea in one picture
+A bearing is two rings with balls between them. Put a tiny crack on the outer ring, and every
+ball that rolls over it goes *tick*. The ticks are faint, but they are regular, and their rate
+is fixed by geometry. Mistri listens for that rate.
+
+### Step by step (files in `src/mistri/vibration/`)
+1. **`bearings.py` — what rate to listen for.** From the bearing's size (9 balls, ball 0.3126 in,
+   pitch circle 1.537 in for a 6205) and the shaft speed, it calculates four tick rates:
+   BPFO (outer ring), BPFI (inner ring), BSF (ball), FTF (cage). At 1797 rpm a 6205's inner-ring
+   crack ticks 162 times a second. Our numbers match the ones CWRU publishes exactly, which is
+   the first test in `tests/test_vibration.py`.
+2. **`loader.py` — clean, comparable data.** Every recording becomes 12,000 samples per second.
+   The "healthy" CWRU files were secretly recorded at 48,000 per second; without fixing that,
+   every healthy file would look broken. (Story worth telling in interviews: we caught it because
+   the shaft peaks showed up at exactly a quarter of where physics said they should be.)
+3. **`envelope.py` — hear the ticks through the noise.** Each tick rings the metal like a bell at
+   a few thousand Hz. We filter to the band that is most "spiky" (highest kurtosis), take the
+   outline of the ringing (Hilbert envelope), and look at how often that outline bumps (FFT).
+4. **`diagnose.py` — decide, and show your evidence.** For each fault type we check the expected
+   rate and its 2x and 3x harmonics: how many times taller than the surrounding noise is the
+   peak? The clearest winner, if clear enough, is the diagnosis. Otherwise: healthy. The answer
+   carries the peaks it used, so it can say *"1x BPFI at 162 Hz, 22.9x the noise"*.
+5. **`features.py` + `scripts/eval_vibration.py` — keep ourselves honest.** The physics method's
+   one setting (the threshold) is tuned on 0 HP data only and tested on 1-3 HP. A random forest is
+   tested on loads and fault sizes it never trained on.
+
+### What we learned
+- Physics nails inner-race faults (100%) and healthy bearings (100%), half of outer-race faults,
+  and almost no ball faults. Ball faults are a known hard case on this dataset.
+- Machine learning does better on familiar conditions, but when the fault size is new it drops to
+  31.5% on generic statistics. Adding the physics scores lifts it to 70.9%. Physics knowledge is
+  what lets the model generalise.
+- So the agent will trust physics when the evidence is strong, and ask a question when it is not.
+
+### Counter-questions
+1. Why does an inner-race crack tick faster than an outer-race crack on the same bearing?
+2. Why filter to a high-frequency band *before* taking the envelope, instead of just doing an FFT
+   of the raw signal?
+3. Why did we tune the threshold on 0 HP and test on 1-3 HP instead of using all the data?
+4. Leave-one-load-out gave 96% but leave-one-size-out gave 71%. Which number would you put on
+   your resume, and why?
+5. If the shaft speed reading is 3% wrong, what happens to the diagnosis? Where in the code is
+   that handled?

@@ -3,7 +3,8 @@
 > A senior mechanic in every technician's pocket. It listens to the machine, reads the manual,
 > and explains in Hindi.
 
-Status: Day 0 (13 Dec 2026). Environment and data. No application code yet.
+Status: Day 1 done (13 Dec 2026). Environment ready; vibration brain built and evaluated
+(`evals/results/vibration_day1.md`).
 
 ---
 
@@ -72,6 +73,12 @@ page.
   and a spectrum plot.
 - Comparison: a small classic ML classifier on the same features, to show where physics alone is
   enough and where it is not.
+- Day 1 results (unseen data): physics alone catches 100% of inner-race and normal windows and
+  50% of outer-race; ball faults are the known weak spot. A random forest using stats + physics
+  features reaches 96.4% on an unseen motor load and 70.9% on an unseen fault size, against
+  92.3% and 31.5% without the physics features.
+- How the agent uses it: physics verdict when its evidence is strong; ML vote plus a follow-up
+  question when physics is unsure.
 
 ### 4.2 Document ingestion (`src/mistri/ingest/`)
 - Public maintenance documents: a bearing maintenance handbook, a centrifugal pump manual with a
@@ -196,8 +203,8 @@ Ports: Qdrant 6333/6334, Neo4j 7474/7687, Mistri API 8090. (Transakt uses 8080/5
 
 ## 10. Known risks and things to verify
 
-- CWRU normal-baseline files may be recorded at a different sampling rate from the 12k fault files.
-  Check on Day 1 and resample if needed.
+- CWRU normal-baseline files are 48 kHz while fault files are 12 kHz (confirmed Day 1); the
+  loader resamples them.
 - FlagEmbedding with the latest transformers release: the Day 0 smoke test confirms they load.
 - Gemini free-tier rate limits: cache every LLM call; use Ollama for bulk/eval steps.
 - Keep all data public or synthetic. Nothing from Stryker.

@@ -1,0 +1,97 @@
+{
+  "dataset": "CWRU 12k drive end + normal baseline (resampled 48k->12k)",
+  "recordings": 40,
+  "windows": 395,
+  "physics": {
+    "threshold_calibrated_on_load0": 1.3,
+    "test_windows": 300,
+    "accuracy": 0.603,
+    "balanced_accuracy": 0.669,
+    "recall_per_class": {
+      "normal": 1.0,
+      "inner_race": 1.0,
+      "outer_race": 0.667,
+      "ball": 0.011
+    },
+    "accuracy_by_fault_size": {
+      "0.0": 1.0,
+      "0.007": 0.667,
+      "0.014": 0.333,
+      "0.021": 0.678
+    },
+    "confusion_rows_true_cols_pred": {
+      "labels": [
+        "normal",
+        "inner_race",
+        "outer_race",
+        "ball"
+      ],
+      "matrix": [
+        [
+          30,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          90,
+          0,
+          0
+        ],
+        [
+          29,
+          1,
+          60,
+          0
+        ],
+        [
+          60,
+          23,
+          6,
+          1
+        ]
+      ]
+    }
+  },
+  "ml": {
+    "leave_one_load_out": {
+      "stats_only": {
+        "accuracy": 0.952,
+        "recall_per_class": {
+          "normal": 1.0,
+          "inner_race": 0.975,
+          "outer_race": 0.942,
+          "ball": 0.925
+        }
+      },
+      "stats_plus_physics": {
+        "accuracy": 0.965,
+        "recall_per_class": {
+          "normal": 1.0,
+          "inner_race": 0.958,
+          "outer_race": 0.933,
+          "ball": 0.992
+        }
+      }
+    },
+    "leave_one_fault_size_out": {
+      "stats_only": {
+        "accuracy": 0.325,
+        "recall_per_class": {
+          "inner_race": 0.008,
+          "outer_race": 0.333,
+          "ball": 0.633
+        }
+      },
+      "stats_plus_physics": {
+        "accuracy": 0.736,
+        "recall_per_class": {
+          "inner_race": 0.925,
+          "outer_race": 0.5,
+          "ball": 0.783
+        }
+      }
+    }
+  }
+}
