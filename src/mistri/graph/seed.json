@@ -1,81 +1,412 @@
 {
-  "_note": "Curated core of the fault graph: links what the vibration brain can detect to root causes (SKF / ISO 15243 failure modes), the follow-up check that confirms each cause, and the fix. Every cause, check and fix cites a page. Troubleshooting tables from the pump and motor manuals are added on top by graph/extract.py.",
+  "_note": "Curated core of the fault graph: links what the vibration brain can detect to root causes (SKF / ISO 15243 failure modes), the follow-up check that confirms each cause, and the fix. Every cause, check and fix cites a page. Troubleshooting tables from the pump and motor manuals are added on top by graph/extract.py. Each check states how reliable its answer is: p_yes_if_cause / p_yes_if_not (assumed, documented, used by the question picker).",
   "machines": [
-    {"id": "induction_motor", "name": "Induction motor", "name_hi": "इंडक्शन मोटर"},
-    {"id": "centrifugal_pump", "name": "Centrifugal pump", "name_hi": "सेंट्रीफ्यूगल पंप"}
+    {
+      "id": "induction_motor",
+      "name": "Induction motor",
+      "name_hi": "इंडक्शन मोटर"
+    },
+    {
+      "id": "centrifugal_pump",
+      "name": "Centrifugal pump",
+      "name_hi": "सेंट्रीफ्यूगल पंप"
+    }
   ],
   "components": [
-    {"id": "bearing_6205", "name": "Deep groove ball bearing 6205-2RS", "machines": ["induction_motor", "centrifugal_pump"], "bearing_designation": "6205"},
-    {"id": "bearing_6203", "name": "Deep groove ball bearing 6203-2RS", "machines": ["induction_motor"], "bearing_designation": "6203"}
+    {
+      "id": "bearing_6205",
+      "name": "Deep groove ball bearing 6205-2RS",
+      "machines": [
+        "induction_motor",
+        "centrifugal_pump"
+      ],
+      "bearing_designation": "6205"
+    },
+    {
+      "id": "bearing_6203",
+      "name": "Deep groove ball bearing 6203-2RS",
+      "machines": [
+        "induction_motor"
+      ],
+      "bearing_designation": "6203"
+    }
   ],
   "failure_modes": [
-    {"id": "fm_inner_race", "name": "Inner race defect", "name_hi": "बेयरिंग की अंदरूनी रेस में खराबी", "diagnosis_label": "inner_race",
-     "components": ["bearing_6205", "bearing_6203"],
-     "symptoms": ["sym_bpfi_peaks", "sym_noise_grinding", "sym_bearing_hot"]},
-    {"id": "fm_outer_race", "name": "Outer race defect", "name_hi": "बेयरिंग की बाहरी रेस में खराबी", "diagnosis_label": "outer_race",
-     "components": ["bearing_6205", "bearing_6203"],
-     "symptoms": ["sym_bpfo_peaks", "sym_noise_grinding", "sym_bearing_hot"]},
-    {"id": "fm_ball", "name": "Rolling element (ball) defect", "name_hi": "बेयरिंग की गोली (बॉल) में खराबी", "diagnosis_label": "ball",
-     "components": ["bearing_6205", "bearing_6203"],
-     "symptoms": ["sym_bsf_peaks", "sym_noise_grinding"]}
+    {
+      "id": "fm_inner_race",
+      "name": "Inner race defect",
+      "name_hi": "बेयरिंग की अंदरूनी रेस में खराबी",
+      "diagnosis_label": "inner_race",
+      "components": [
+        "bearing_6205",
+        "bearing_6203"
+      ],
+      "symptoms": [
+        "sym_bpfi_peaks",
+        "sym_noise_grinding",
+        "sym_bearing_hot"
+      ]
+    },
+    {
+      "id": "fm_outer_race",
+      "name": "Outer race defect",
+      "name_hi": "बेयरिंग की बाहरी रेस में खराबी",
+      "diagnosis_label": "outer_race",
+      "components": [
+        "bearing_6205",
+        "bearing_6203"
+      ],
+      "symptoms": [
+        "sym_bpfo_peaks",
+        "sym_noise_grinding",
+        "sym_bearing_hot"
+      ]
+    },
+    {
+      "id": "fm_ball",
+      "name": "Rolling element (ball) defect",
+      "name_hi": "बेयरिंग की गोली (बॉल) में खराबी",
+      "diagnosis_label": "ball",
+      "components": [
+        "bearing_6205",
+        "bearing_6203"
+      ],
+      "symptoms": [
+        "sym_bsf_peaks",
+        "sym_noise_grinding"
+      ]
+    }
   ],
   "symptoms": [
-    {"id": "sym_bpfi_peaks", "name": "Envelope spectrum peaks at BPFI and harmonics", "kind": "signal"},
-    {"id": "sym_bpfo_peaks", "name": "Envelope spectrum peaks at BPFO and harmonics", "kind": "signal"},
-    {"id": "sym_bsf_peaks", "name": "Envelope spectrum peaks at 2x BSF, cage sidebands", "kind": "signal"},
-    {"id": "sym_noise_grinding", "name": "Grinding / rumbling noise from the bearing", "name_hi": "बेयरिंग से घर्र-घर्र की आवाज़", "kind": "observed"},
-    {"id": "sym_bearing_hot", "name": "Bearing running hot", "name_hi": "बेयरिंग गरम हो रहा है", "kind": "observed"}
+    {
+      "id": "sym_bpfi_peaks",
+      "name": "Envelope spectrum peaks at BPFI and harmonics",
+      "kind": "signal"
+    },
+    {
+      "id": "sym_bpfo_peaks",
+      "name": "Envelope spectrum peaks at BPFO and harmonics",
+      "kind": "signal"
+    },
+    {
+      "id": "sym_bsf_peaks",
+      "name": "Envelope spectrum peaks at 2x BSF, cage sidebands",
+      "kind": "signal"
+    },
+    {
+      "id": "sym_noise_grinding",
+      "name": "Grinding / rumbling noise from the bearing",
+      "name_hi": "बेयरिंग से घर्र-घर्र की आवाज़",
+      "kind": "observed"
+    },
+    {
+      "id": "sym_bearing_hot",
+      "name": "Bearing running hot",
+      "name_hi": "बेयरिंग गरम हो रहा है",
+      "kind": "observed"
+    }
   ],
   "causes": [
-    {"id": "c_lubrication", "name": "Inadequate lubrication (wrong grease, too little, overdue relubrication)", "name_hi": "ग्रीसिंग की कमी या गलत ग्रीस",
-     "iso_mode": "Surface initiated fatigue", "source": {"doc_id": "skf_bearing_damage", "pages": [64, 65]},
-     "failure_modes": {"fm_inner_race": 0.30, "fm_outer_race": 0.30, "fm_ball": 0.30},
-     "check": "chk_greasing", "fix": "fix_relubricate"},
-    {"id": "c_contamination", "name": "Contamination: dirt or particles entering through damaged or missing seals", "name_hi": "सील खराब होने से धूल/कचरा अंदर जाना",
-     "iso_mode": "Abrasive wear / indentations from particles", "source": {"doc_id": "skf_bearing_damage", "pages": [66, 67, 79, 80]},
-     "failure_modes": {"fm_inner_race": 0.20, "fm_outer_race": 0.20, "fm_ball": 0.30},
-     "check": "chk_seal_dust", "fix": "fix_seal_clean"},
-    {"id": "c_misalignment", "name": "Misalignment between motor and driven machine (edge loading)", "name_hi": "मोटर और पंप का अलाइनमेंट बिगड़ना",
-     "iso_mode": "Subsurface initiated fatigue", "source": {"doc_id": "skf_bearing_damage", "pages": [63]},
-     "failure_modes": {"fm_inner_race": 0.20, "fm_outer_race": 0.20, "fm_ball": 0.10},
-     "check": "chk_alignment", "fix": "fix_align"},
-    {"id": "c_overload", "name": "Overload or shock load (including faulty mounting with hammer blows)", "name_hi": "ओवरलोड या फिटिंग के समय ठोकना",
-     "iso_mode": "Overload deformation", "source": {"doc_id": "skf_bearing_damage", "pages": [77, 78]},
-     "failure_modes": {"fm_inner_race": 0.15, "fm_outer_race": 0.15, "fm_ball": 0.15},
-     "check": "chk_overload", "fix": "fix_load_mounting"},
-    {"id": "c_current", "name": "Electric current passing through the bearing (inverter / VFD drives, poor earthing)", "name_hi": "बेयरिंग से करंट गुज़रना (VFD/अर्थिंग की कमी)",
-     "iso_mode": "Excessive current erosion / current leakage erosion", "source": {"doc_id": "skf_bearing_damage", "pages": [74, 75, 76]},
-     "failure_modes": {"fm_inner_race": 0.10, "fm_outer_race": 0.10, "fm_ball": 0.10},
-     "check": "chk_vfd", "fix": "fix_earthing"},
-    {"id": "c_false_brinelling", "name": "Vibration at standstill (machine idle near other running machines or during transport)", "name_hi": "बंद मशीन पर लगातार कंपन (आस-पास की मशीनों से)",
-     "iso_mode": "False brinelling", "source": {"doc_id": "skf_bearing_damage", "pages": [73]},
-     "failure_modes": {"fm_inner_race": 0.05, "fm_outer_race": 0.05, "fm_ball": 0.05},
-     "check": "chk_standstill", "fix": "fix_standstill"}
+    {
+      "id": "c_lubrication",
+      "name": "Inadequate lubrication (wrong grease, too little, overdue relubrication)",
+      "name_hi": "ग्रीसिंग की कमी या गलत ग्रीस",
+      "iso_mode": "Surface initiated fatigue",
+      "source": {
+        "doc_id": "skf_bearing_damage",
+        "pages": [
+          64,
+          65
+        ]
+      },
+      "failure_modes": {
+        "fm_inner_race": 0.3,
+        "fm_outer_race": 0.3,
+        "fm_ball": 0.3
+      },
+      "check": "chk_greasing",
+      "fix": "fix_relubricate"
+    },
+    {
+      "id": "c_contamination",
+      "name": "Contamination: dirt or particles entering through damaged or missing seals",
+      "name_hi": "सील खराब होने से धूल/कचरा अंदर जाना",
+      "iso_mode": "Abrasive wear / indentations from particles",
+      "source": {
+        "doc_id": "skf_bearing_damage",
+        "pages": [
+          66,
+          67,
+          79,
+          80
+        ]
+      },
+      "failure_modes": {
+        "fm_inner_race": 0.2,
+        "fm_outer_race": 0.2,
+        "fm_ball": 0.3
+      },
+      "check": "chk_seal_dust",
+      "fix": "fix_seal_clean"
+    },
+    {
+      "id": "c_misalignment",
+      "name": "Misalignment between motor and driven machine (edge loading)",
+      "name_hi": "मोटर और पंप का अलाइनमेंट बिगड़ना",
+      "iso_mode": "Subsurface initiated fatigue",
+      "source": {
+        "doc_id": "skf_bearing_damage",
+        "pages": [
+          63
+        ]
+      },
+      "failure_modes": {
+        "fm_inner_race": 0.2,
+        "fm_outer_race": 0.2,
+        "fm_ball": 0.1
+      },
+      "check": "chk_alignment",
+      "fix": "fix_align"
+    },
+    {
+      "id": "c_overload",
+      "name": "Overload or shock load (including faulty mounting with hammer blows)",
+      "name_hi": "ओवरलोड या फिटिंग के समय ठोकना",
+      "iso_mode": "Overload deformation",
+      "source": {
+        "doc_id": "skf_bearing_damage",
+        "pages": [
+          77,
+          78
+        ]
+      },
+      "failure_modes": {
+        "fm_inner_race": 0.15,
+        "fm_outer_race": 0.15,
+        "fm_ball": 0.15
+      },
+      "check": "chk_overload",
+      "fix": "fix_load_mounting"
+    },
+    {
+      "id": "c_current",
+      "name": "Electric current passing through the bearing (inverter / VFD drives, poor earthing)",
+      "name_hi": "बेयरिंग से करंट गुज़रना (VFD/अर्थिंग की कमी)",
+      "iso_mode": "Excessive current erosion / current leakage erosion",
+      "source": {
+        "doc_id": "skf_bearing_damage",
+        "pages": [
+          74,
+          75,
+          76
+        ]
+      },
+      "failure_modes": {
+        "fm_inner_race": 0.1,
+        "fm_outer_race": 0.1,
+        "fm_ball": 0.1
+      },
+      "check": "chk_vfd",
+      "fix": "fix_earthing"
+    },
+    {
+      "id": "c_false_brinelling",
+      "name": "Vibration at standstill (machine idle near other running machines or during transport)",
+      "name_hi": "बंद मशीन पर लगातार कंपन (आस-पास की मशीनों से)",
+      "iso_mode": "False brinelling",
+      "source": {
+        "doc_id": "skf_bearing_damage",
+        "pages": [
+          73
+        ]
+      },
+      "failure_modes": {
+        "fm_inner_race": 0.05,
+        "fm_outer_race": 0.05,
+        "fm_ball": 0.05
+      },
+      "check": "chk_standstill",
+      "fix": "fix_standstill"
+    }
   ],
   "checks": [
-    {"id": "chk_greasing", "question": "When was the bearing last greased, and with which grease?", "question_hi": "पिछली बार बेयरिंग में ग्रीसिंग कब हुई थी, और कौन सा ग्रीस डाला था?",
-     "answers": {"overdue_or_unknown": {"c_lubrication": 3.0}, "recent_correct": {"c_lubrication": 0.3}}},
-    {"id": "chk_seal_dust", "question": "Is the bearing seal damaged, or does the machine work in a dusty or wet area?", "question_hi": "क्या बेयरिंग की सील खराब है, या मशीन धूल वाली या गीली जगह पर चलती है?",
-     "answers": {"yes": {"c_contamination": 3.0}, "no": {"c_contamination": 0.3}}},
-    {"id": "chk_alignment", "question": "Was the motor or the coupling moved, repaired or realigned recently?", "question_hi": "क्या हाल ही में मोटर या कपलिंग को हटाया, ठीक किया या दोबारा अलाइन किया गया था?",
-     "answers": {"yes": {"c_misalignment": 3.0}, "no": {"c_misalignment": 0.4}}},
-    {"id": "chk_overload", "question": "Is the machine running above its rated load, or was the bearing fitted by hammering?", "question_hi": "क्या मशीन अपनी क्षमता से ज़्यादा लोड पर चल रही है, या बेयरिंग हथौड़े से ठोककर लगाया गया था?",
-     "answers": {"yes": {"c_overload": 3.0}, "no": {"c_overload": 0.4}}},
-    {"id": "chk_vfd", "question": "Is the motor driven by a VFD / inverter drive?", "question_hi": "क्या मोटर VFD / इन्वर्टर ड्राइव से चलती है?",
-     "answers": {"yes": {"c_current": 3.0}, "no": {"c_current": 0.2}}},
-    {"id": "chk_standstill", "question": "Does the machine stay switched off for long periods next to other running machines?", "question_hi": "क्या मशीन लंबे समय तक बंद रहती है जबकि पास की मशीनें चलती रहती हैं?",
-     "answers": {"yes": {"c_false_brinelling": 3.0}, "no": {"c_false_brinelling": 0.3}}}
+    {
+      "id": "chk_greasing",
+      "question": "When was the bearing last greased, and with which grease?",
+      "question_hi": "पिछली बार बेयरिंग में ग्रीसिंग कब हुई थी, और कौन सा ग्रीस डाला था?",
+      "answers": {
+        "overdue_or_unknown": {
+          "c_lubrication": 3.0
+        },
+        "recent_correct": {
+          "c_lubrication": 0.3
+        }
+      },
+      "question_hinglish": "Bearing me last greasing kab hui thi, aur kaunsa grease dala tha?",
+      "p_yes_if_cause": 0.7,
+      "p_yes_if_not": 0.35,
+      "reliability_note": "technicians often do not know the last greasing date"
+    },
+    {
+      "id": "chk_seal_dust",
+      "question": "Is the bearing seal damaged, or does the machine work in a dusty or wet area?",
+      "question_hi": "क्या बेयरिंग की सील खराब है, या मशीन धूल वाली या गीली जगह पर चलती है?",
+      "answers": {
+        "yes": {
+          "c_contamination": 3.0
+        },
+        "no": {
+          "c_contamination": 0.3
+        }
+      },
+      "question_hinglish": "Kya bearing ki seal kharab hai, ya machine dhool wali ya geeli jagah pe chalti hai?",
+      "p_yes_if_cause": 0.8,
+      "p_yes_if_not": 0.3,
+      "reliability_note": "visible, but dusty shops are common"
+    },
+    {
+      "id": "chk_alignment",
+      "question": "Was the motor or the coupling moved, repaired or realigned recently?",
+      "question_hi": "क्या हाल ही में मोटर या कपलिंग को हटाया, ठीक किया या दोबारा अलाइन किया गया था?",
+      "answers": {
+        "yes": {
+          "c_misalignment": 3.0
+        },
+        "no": {
+          "c_misalignment": 0.4
+        }
+      },
+      "question_hinglish": "Kya haal hi me motor ya coupling ko hataya, repair ya dobara align kiya gaya tha?",
+      "p_yes_if_cause": 0.75,
+      "p_yes_if_not": 0.2,
+      "reliability_note": "only known if someone touched the coupling"
+    },
+    {
+      "id": "chk_overload",
+      "question": "Is the machine running above its rated load, or was the bearing fitted by hammering?",
+      "question_hi": "क्या मशीन अपनी क्षमता से ज़्यादा लोड पर चल रही है, या बेयरिंग हथौड़े से ठोककर लगाया गया था?",
+      "answers": {
+        "yes": {
+          "c_overload": 3.0
+        },
+        "no": {
+          "c_overload": 0.4
+        }
+      },
+      "question_hinglish": "Kya machine apni capacity se zyada load pe chal rahi hai, ya bearing hathode se thok ke lagaya tha?",
+      "p_yes_if_cause": 0.65,
+      "p_yes_if_not": 0.25,
+      "reliability_note": "load is rarely measured on small shop floors"
+    },
+    {
+      "id": "chk_vfd",
+      "question": "Is the motor driven by a VFD / inverter drive?",
+      "question_hi": "क्या मोटर VFD / इन्वर्टर ड्राइव से चलती है?",
+      "answers": {
+        "yes": {
+          "c_current": 3.0
+        },
+        "no": {
+          "c_current": 0.2
+        }
+      },
+      "question_hinglish": "Kya motor VFD / inverter drive se chalti hai?",
+      "p_yes_if_cause": 0.95,
+      "p_yes_if_not": 0.1,
+      "reliability_note": "a hard fact: there is a drive panel or there is not"
+    },
+    {
+      "id": "chk_standstill",
+      "question": "Does the machine stay switched off for long periods next to other running machines?",
+      "question_hi": "क्या मशीन लंबे समय तक बंद रहती है जबकि पास की मशीनें चलती रहती हैं?",
+      "answers": {
+        "yes": {
+          "c_false_brinelling": 3.0
+        },
+        "no": {
+          "c_false_brinelling": 0.3
+        }
+      },
+      "question_hinglish": "Kya machine lambe time tak band rehti hai jab paas ki machines chal rahi hoti hain?",
+      "p_yes_if_cause": 0.85,
+      "p_yes_if_not": 0.15,
+      "reliability_note": "easy to observe"
+    }
   ],
   "fixes": [
-    {"id": "fix_relubricate", "name": "Relubricate with the specified grease and quantity at the specified interval; replace the bearing if the raceway is already damaged", "source": {"doc_id": "skf_bearing_damage", "pages": [64]}},
-    {"id": "fix_seal_clean", "name": "Replace the bearing, restore or upgrade the sealing arrangement, keep lubricant and fitting area clean", "source": {"doc_id": "skf_bearing_damage", "pages": [66, 79]}},
-    {"id": "fix_align", "name": "Replace the bearing and realign motor and driven machine; check adjacent components", "source": {"doc_id": "skf_bearing_damage", "pages": [63]}},
-    {"id": "fix_load_mounting", "name": "Use correct mounting methods and tools (no hammer blows through rolling elements); keep load within rating", "source": {"doc_id": "skf_bearing_damage", "pages": [77]}},
-    {"id": "fix_earthing", "name": "Check earthing connections and cabling; use insulated or hybrid bearings on inverter-fed motors", "source": {"doc_id": "skf_bearing_damage", "pages": [74, 75]}},
-    {"id": "fix_standstill", "name": "Avoid vibration at standstill; rotate the shaft periodically during long stops; secure for transport", "source": {"doc_id": "skf_bearing_damage", "pages": [73]}}
+    {
+      "id": "fix_relubricate",
+      "name": "Relubricate with the specified grease and quantity at the specified interval; replace the bearing if the raceway is already damaged",
+      "source": {
+        "doc_id": "skf_bearing_damage",
+        "pages": [
+          64
+        ]
+      }
+    },
+    {
+      "id": "fix_seal_clean",
+      "name": "Replace the bearing, restore or upgrade the sealing arrangement, keep lubricant and fitting area clean",
+      "source": {
+        "doc_id": "skf_bearing_damage",
+        "pages": [
+          66,
+          79
+        ]
+      }
+    },
+    {
+      "id": "fix_align",
+      "name": "Replace the bearing and realign motor and driven machine; check adjacent components",
+      "source": {
+        "doc_id": "skf_bearing_damage",
+        "pages": [
+          63
+        ]
+      }
+    },
+    {
+      "id": "fix_load_mounting",
+      "name": "Use correct mounting methods and tools (no hammer blows through rolling elements); keep load within rating",
+      "source": {
+        "doc_id": "skf_bearing_damage",
+        "pages": [
+          77
+        ]
+      }
+    },
+    {
+      "id": "fix_earthing",
+      "name": "Check earthing connections and cabling; use insulated or hybrid bearings on inverter-fed motors",
+      "source": {
+        "doc_id": "skf_bearing_damage",
+        "pages": [
+          74,
+          75
+        ]
+      }
+    },
+    {
+      "id": "fix_standstill",
+      "name": "Avoid vibration at standstill; rotate the shaft periodically during long stops; secure for transport",
+      "source": {
+        "doc_id": "skf_bearing_damage",
+        "pages": [
+          73
+        ]
+      }
+    }
   ],
   "spare_parts": [
-    {"id": "sp_6205_2rs", "name": "Bearing 6205-2RS (deep groove ball, double sealed)", "for_component": "bearing_6205"},
-    {"id": "sp_6203_2rs", "name": "Bearing 6203-2RS (deep groove ball, double sealed)", "for_component": "bearing_6203"}
+    {
+      "id": "sp_6205_2rs",
+      "name": "Bearing 6205-2RS (deep groove ball, double sealed)",
+      "for_component": "bearing_6205"
+    },
+    {
+      "id": "sp_6203_2rs",
+      "name": "Bearing 6203-2RS (deep groove ball, double sealed)",
+      "for_component": "bearing_6203"
+    }
   ]
 }

@@ -1,0 +1,153 @@
+{
+  "questions": 14,
+  "k": 5,
+  "results": {
+    "dense": {
+      "en": {
+        "hit@5": 0.857,
+        "mrr@5": 0.821
+      },
+      "hi": {
+        "hit@5": 0.786,
+        "mrr@5": 0.702
+      },
+      "hinglish": {
+        "hit@5": 0.714,
+        "mrr@5": 0.607
+      }
+    },
+    "sparse": {
+      "en": {
+        "hit@5": 0.929,
+        "mrr@5": 0.702
+      },
+      "hi": {
+        "hit@5": 0.0,
+        "mrr@5": 0.0
+      },
+      "hinglish": {
+        "hit@5": 0.786,
+        "mrr@5": 0.61
+      }
+    },
+    "hybrid": {
+      "en": {
+        "hit@5": 0.929,
+        "mrr@5": 0.821
+      },
+      "hi": {
+        "hit@5": 0.786,
+        "mrr@5": 0.649
+      },
+      "hinglish": {
+        "hit@5": 0.786,
+        "mrr@5": 0.625
+      }
+    },
+    "hybrid_rerank": {
+      "en": {
+        "hit@5": 0.929,
+        "mrr@5": 0.77
+      },
+      "hi": {
+        "hit@5": 0.786,
+        "mrr@5": 0.621
+      },
+      "hinglish": {
+        "hit@5": 0.714,
+        "mrr@5": 0.621
+      }
+    },
+    "hybrid_rewrite": {
+      "en": {
+        "hit@5": 0.929,
+        "mrr@5": 0.857
+      },
+      "hi": {
+        "hit@5": 0.857,
+        "mrr@5": 0.768
+      },
+      "hinglish": {
+        "hit@5": 1.0,
+        "mrr@5": 0.832
+      }
+    }
+  },
+  "misses_hybrid_rewrite": [
+    {
+      "id": "q10",
+      "lang": "en",
+      "question": "Dirt got into the bearing. What damage does it cause and what should I do?",
+      "got": [
+        [
+          "skf_bearing_damage",
+          [
+            12
+          ]
+        ],
+        [
+          "skf_bearing_damage",
+          [
+            40
+          ]
+        ],
+        [
+          "skf_bearing_damage",
+          [
+            23
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "q10",
+      "lang": "hi",
+      "question": "बेयरिंग में धूल-मिट्टी चली गई है। इससे क्या नुकसान होता है और क्या करें?",
+      "got": [
+        [
+          "skf_bearing_damage",
+          [
+            23
+          ]
+        ],
+        [
+          "skf_bearing_damage",
+          [
+            23
+          ]
+        ],
+        [
+          "skf_bearing_damage",
+          [
+            24
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "q14",
+      "lang": "hi",
+      "question": "मोटर और पंप का अलाइनमेंट गलत होने से बेयरिंग पर क्या असर पड़ता है?",
+      "got": [
+        [
+          "pump_om_guyer",
+          [
+            53
+          ]
+        ],
+        [
+          "pump_om_guyer",
+          [
+            15
+          ]
+        ],
+        [
+          "weg_motor_iom",
+          [
+            36
+          ]
+        ]
+      ]
+    }
+  ]
+}

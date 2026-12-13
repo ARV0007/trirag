@@ -28,7 +28,10 @@ load_dotenv()
 ROOT = Path(__file__).resolve().parents[3]
 SEED = Path(__file__).with_name("seed.json")
 EXTRACTED = ROOT / "data" / "processed" / "graph" / "extracted.json"
-LINK_THRESHOLD = 0.72
+LINK_THRESHOLD = 0.78
+# A link also needs a shared key word, so "bearing running hot" cannot match
+# "stator winding very hot" just because both are about heat (a Day 2 finding).
+KEY_TERMS = {"bearing", "noise", "noisy", "vibration", "vibrating", "grinding", "rumbling"}
 
 LABELS = ["Machine", "Component", "FailureMode", "Symptom", "Cause", "Check", "Fix",
           "SparePart", "Source"]
@@ -68,8 +71,8 @@ def seed_statements(seed: dict) -> list[tuple[str, dict]]:
             st.append(("MATCH (f:FailureMode {id:$f}),(s:Symptom {id:$s}) MERGE (f)-[:SHOWS]->(s)",
                        {"f": f["id"], "s": s}))
     for k in seed["checks"]:
-        st.append(("MERGE (n:Check {id:$id}) SET n.question=$q, n.question_hi=$qh, n.answers=$a",
-                   {"id": k["id"], "q": k["question"], "qh": k["question_hi"],
+        st.append(("MERGE (n:Check {id:$id}) SET n.question=$q, n.question_hi=$qh, n.question_hinglish=$qg, n.answers=$a, n.tp=$tp, n.fp=$fp",
+                   {"id": k["id"], "q": k["question"], "qh": k["question_hi"], "qg": k.get("question_hinglish"), "tp": k.get("p_yes_if_cause", 0.8), "fp": k.get("p_yes_if_not", 0.2),
                     "a": json.dumps(k["answers"])}))
     for x in seed["fixes"]:
         src = x["source"]
@@ -137,7 +140,9 @@ def link_symptoms(session) -> int:
     n = 0
     for i, s in enumerate(seed):
         for j, m in enumerate(manual):
-            if sims[i, j] >= LINK_THRESHOLD:
+            shared = set(re.findall(r"[a-z]+", s["name"].lower())) & \
+                set(re.findall(r"[a-z]+", m["name"].lower())) & KEY_TERMS
+            if sims[i, j] >= LINK_THRESHOLD and shared:
                 session.run("MATCH (a:Symptom {id:$a}),(b:Symptom {id:$b}) MERGE (a)-[r:SIMILAR_TO]->(b) SET r.score=$s",
                             a=s["id"], b=m["id"], s=float(sims[i, j]))
                 n += 1

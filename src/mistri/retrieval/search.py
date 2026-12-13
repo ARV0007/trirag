@@ -63,12 +63,10 @@ class HybridSearcher:
                                        limit=self.candidates, with_payload=True)
         return res.points
 
-    def search(self, question: str, k: int = 5, mode: str = "hybrid_rerank") -> list[Hit]:
+    def _lists(self, question: str, mode: str, lists: list, payloads: dict) -> None:
         from qdrant_client import models
 
         q = self.embedder.encode([question], return_dense=True, return_sparse=True)
-        payloads: dict[str, dict] = {}
-        lists: list[list[str]] = []
         if mode in ("dense", "hybrid", "hybrid_rerank"):
             pts = self._query(q["dense_vecs"][0].tolist(), "dense")
             lists.append([p.payload["chunk_id"] for p in pts])
@@ -78,6 +76,14 @@ class HybridSearcher:
             pts = self._query(models.SparseVector(indices=idx, values=val), "sparse")
             lists.append([p.payload["chunk_id"] for p in pts])
             payloads.update({p.payload["chunk_id"]: p.payload for p in pts})
+
+    def search(self, question: str, k: int = 5, mode: str = "hybrid_rerank",
+               extra_queries: list[str] | None = None) -> list[Hit]:
+        """extra_queries: e.g. an English rewrite of a Hindi question; all lists are RRF-merged."""
+        payloads: dict[str, dict] = {}
+        lists: list[list[str]] = []
+        for q in [question] + [x for x in (extra_queries or []) if x and x != question]:
+            self._lists(q, mode, lists, payloads)
 
         fused = rrf(lists) if len(lists) > 1 else [(cid, 1.0 / (RRF_K + r))
                                                     for r, cid in enumerate(lists[0], 1)]

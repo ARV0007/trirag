@@ -4,7 +4,7 @@
 
 For 14 questions x 3 languages (English, Hindi, Hinglish) and 4 retrieval modes
 (dense, sparse, hybrid RRF, hybrid + reranker) it reports Hit@5 and MRR@5.
-Writes evals/results/retrieval_day2.{json,md}.
+Writes evals/results/retrieval.{json,md}.
 """
 
 from __future__ import annotations
@@ -16,9 +16,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
+from mistri.agent.lang import rewrite_query  # noqa: E402
 from mistri.retrieval.search import HybridSearcher  # noqa: E402
 
-MODES = ["dense", "sparse", "hybrid", "hybrid_rerank"]
+MODES = ["dense", "sparse", "hybrid", "hybrid_rerank", "hybrid_rewrite"]
 LANGS = ["en", "hi", "hinglish"]
 K = 5
 
@@ -36,12 +37,16 @@ def main() -> int:
     for q in qs:
         for lang in LANGS:
             for mode in MODES:
-                hits = searcher.search(q[lang], k=K, mode=mode)
+                if mode == "hybrid_rewrite":   # original + LLM English rewrite, RRF-merged
+                    hits = searcher.search(q[lang], k=K, mode="hybrid",
+                                           extra_queries=[rewrite_query(q[lang])])
+                else:
+                    hits = searcher.search(q[lang], k=K, mode=mode)
                 rank = next((i for i, h in enumerate(hits, 1) if is_hit(h, q["expected"])), None)
                 if rank:
                     table[mode][lang]["hit"] += 1
                     table[mode][lang]["rr"] += 1 / rank
-                elif mode == "hybrid_rerank":
+                elif mode == "hybrid_rewrite":
                     misses.append({"id": q["id"], "lang": lang, "question": q[lang],
                                    "got": [(h.doc_id, h.pages) for h in hits[:3]]})
     n = len(qs)
@@ -49,10 +54,10 @@ def main() -> int:
                   for l, v in langs.items()} for m, langs in table.items()}
     out = ROOT / "evals" / "results"
     out.mkdir(parents=True, exist_ok=True)
-    (out / "retrieval_day2.json").write_text(json.dumps({"questions": n, "k": K, "results": result,
-                                                         "misses_hybrid_rerank": misses},
+    (out / "retrieval.json").write_text(json.dumps({"questions": n, "k": K, "results": result,
+                                                         "misses_hybrid_rewrite": misses},
                                                         indent=2, ensure_ascii=False))
-    lines = ["# Retrieval — Day 2 results", "",
+    lines = ["# Retrieval results", "",
              f"{n} questions, each asked in English, Hindi and Hinglish. Hit@{K} = the right manual "
              f"page is in the top {K}. MRR = how high it ranks (1.0 = always first).", "",
              "| mode | English hit@5 | Hindi hit@5 | Hinglish hit@5 | English MRR | Hindi MRR | Hinglish MRR |",
@@ -61,9 +66,9 @@ def main() -> int:
         r = result[m]
         lines.append(f"| {m} | " + " | ".join(f"{r[l]['hit@5']:.0%}" for l in LANGS) + " | "
                      + " | ".join(f"{r[l]['mrr@5']:.2f}" for l in LANGS) + " |")
-    lines += ["", f"Misses with hybrid + rerank: {len(misses)}", ""]
+    lines += ["", f"Misses with hybrid + rewrite: {len(misses)}", ""]
     lines += [f"- {m['id']} ({m['lang']}): {m['question']} -> got {m['got']}" for m in misses]
-    (out / "retrieval_day2.md").write_text("\n".join(lines) + "\n")
+    (out / "retrieval.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
     print("RETRIEVAL_EVAL_OK")
     return 0
