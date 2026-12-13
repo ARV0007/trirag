@@ -1,0 +1,267 @@
+{
+  "questions": 14,
+  "k": 5,
+  "results": {
+    "dense": {
+      "en": {
+        "hit@5": 0.857,
+        "mrr@5": 0.821
+      },
+      "hi": {
+        "hit@5": 0.786,
+        "mrr@5": 0.702
+      },
+      "hinglish": {
+        "hit@5": 0.714,
+        "mrr@5": 0.607
+      }
+    },
+    "sparse": {
+      "en": {
+        "hit@5": 0.929,
+        "mrr@5": 0.702
+      },
+      "hi": {
+        "hit@5": 0.0,
+        "mrr@5": 0.0
+      },
+      "hinglish": {
+        "hit@5": 0.786,
+        "mrr@5": 0.61
+      }
+    },
+    "hybrid": {
+      "en": {
+        "hit@5": 0.929,
+        "mrr@5": 0.821
+      },
+      "hi": {
+        "hit@5": 0.786,
+        "mrr@5": 0.649
+      },
+      "hinglish": {
+        "hit@5": 0.786,
+        "mrr@5": 0.625
+      }
+    },
+    "hybrid_rerank": {
+      "en": {
+        "hit@5": 0.929,
+        "mrr@5": 0.77
+      },
+      "hi": {
+        "hit@5": 0.786,
+        "mrr@5": 0.621
+      },
+      "hinglish": {
+        "hit@5": 0.714,
+        "mrr@5": 0.621
+      }
+    }
+  },
+  "misses_hybrid_rerank": [
+    {
+      "id": "q01",
+      "lang": "hinglish",
+      "question": "pump chalu karne ke baad bilkul paani nahi de raha, kya check karu?",
+      "got": [
+        [
+          "pump_om_guyer",
+          [
+            39
+          ]
+        ],
+        [
+          "pump_om_guyer",
+          [
+            32
+          ]
+        ],
+        [
+          "pump_om_guyer",
+          [
+            8
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "q08",
+      "lang": "hi",
+      "question": "क्या इन्वर्टर ड्राइव का करंट बेयरिंग को खराब कर सकता है?",
+      "got": [
+        [
+          "skf_bearing_damage",
+          [
+            23
+          ]
+        ],
+        [
+          "skf_bearing_damage",
+          [
+            102
+          ]
+        ],
+        [
+          "skf_bearing_damage",
+          [
+            18
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "q09",
+      "lang": "hinglish",
+      "question": "machine band padi thi, paas ki machine chal rahi thi, ab bearing pe nishan aa gaye",
+      "got": [
+        [
+          "skf_bearing_damage",
+          [
+            25
+          ]
+        ],
+        [
+          "skf_bearing_damage",
+          [
+            7
+          ]
+        ],
+        [
+          "skf_bearing_damage",
+          [
+            8,
+            9
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "q10",
+      "lang": "en",
+      "question": "Dirt got into the bearing. What damage does it cause and what should I do?",
+      "got": [
+        [
+          "skf_bearing_damage",
+          [
+            10
+          ]
+        ],
+        [
+          "skf_bearing_damage",
+          [
+            21
+          ]
+        ],
+        [
+          "skf_bearing_damage",
+          [
+            100
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "q10",
+      "lang": "hi",
+      "question": "बेयरिंग में धूल-मिट्टी चली गई है। इससे क्या नुकसान होता है और क्या करें?",
+      "got": [
+        [
+          "skf_bearing_damage",
+          [
+            10
+          ]
+        ],
+        [
+          "skf_bearing_damage",
+          [
+            24
+          ]
+        ],
+        [
+          "skf_bearing_damage",
+          [
+            23
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "q10",
+      "lang": "hinglish",
+      "question": "bearing me dhool mitti chali gayi, isse kya nuksaan hota hai aur kya kare?",
+      "got": [
+        [
+          "skf_bearing_damage",
+          [
+            2
+          ]
+        ],
+        [
+          "skf_bearing_damage",
+          [
+            100
+          ]
+        ],
+        [
+          "skf_bearing_damage",
+          [
+            90
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "q13",
+      "lang": "hinglish",
+      "question": "pump bahut awaaz kar raha hai aur zyada vibrate ho raha hai",
+      "got": [
+        [
+          "pump_om_guyer",
+          [
+            47,
+            48
+          ]
+        ],
+        [
+          "weg_motor_iom",
+          [
+            38
+          ]
+        ],
+        [
+          "pump_om_guyer",
+          [
+            14
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "q14",
+      "lang": "hi",
+      "question": "मोटर और पंप का अलाइनमेंट गलत होने से बेयरिंग पर क्या असर पड़ता है?",
+      "got": [
+        [
+          "weg_motor_iom",
+          [
+            36
+          ]
+        ],
+        [
+          "pump_om_guyer",
+          [
+            53,
+            54
+          ]
+        ],
+        [
+          "pump_om_guyer",
+          [
+            53
+          ]
+        ]
+      ]
+    }
+  ]
+}

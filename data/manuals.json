@@ -1,0 +1,45 @@
+{
+  "_note": "Public maintenance documents Mistri indexes. Downloaded locally by scripts/download_manuals.py into data/raw/manuals/ (gitignored: we use them for retrieval, we do not redistribute them). Each answer cites doc_id + page.",
+  "documents": [
+    {
+      "doc_id": "skf_bearing_damage",
+      "title": "SKF - Bearing damage and failure analysis",
+      "publisher": "SKF",
+      "machine": "bearing",
+      "url": "https://cdn.skfmediahub.skf.com/api/public/093168a92d25cc46/pdf_preview_medium/093168a92d25cc46_pdf_preview_medium.pdf",
+      "why": "ISO 15243 failure modes, their causes and corrective actions for rolling bearings"
+    },
+    {
+      "doc_id": "weg_motor_iom",
+      "title": "WEG - Low and high voltage three phase induction motors, M line, horizontal - Installation, Operation and Maintenance Manual",
+      "publisher": "WEG",
+      "machine": "induction_motor",
+      "url": "https://static.weg.net/medias/downloadcenter/h73/hee/WEG-low-and-high-voltage-three-phase-induction-motors-m-line-squirrel-cage-rotor-horizontal-11171349-manual-english-dc.pdf",
+      "why": "Motor bearings, lubrication intervals, vibration limits, troubleshooting tables"
+    },
+    {
+      "doc_id": "pump_om_guyer",
+      "title": "J. Paul Guyer - Water System Pumps: Operation and Maintenance",
+      "publisher": "CED Engineering",
+      "machine": "centrifugal_pump",
+      "url": "https://www.cedengineering.com/userfiles/MC%20Water%20System%20Pumps%20O&M.pdf",
+      "why": "Troubleshooting checklist tables for centrifugal pumps (symptom -> cause -> remedy)"
+    },
+    {
+      "doc_id": "crane_pump_troubleshooting",
+      "title": "Centrifugal Pump Troubleshooting Guide",
+      "publisher": "Crane Pumps",
+      "machine": "centrifugal_pump",
+      "url": "https://www.inspectapedia.com/water/Crane-Pump-Troubleshooting-Guide.pdf",
+      "why": "Compact symptom -> possible cause -> remedy table"
+    },
+    {
+      "doc_id": "centrifugal_pump_basics",
+      "title": "Centrifugal Pumps: Basic Concepts of Operation, Maintenance and Troubleshooting (Part I)",
+      "publisher": "Chemical Engineers' Resource Page (hosted by University of Utah)",
+      "machine": "centrifugal_pump",
+      "url": "https://www.che.utah.edu/~ring/Design%20I/Articles/centrifugalpumps.pdf",
+      "why": "Plain explanations of cavitation, NPSH, recirculation, bearing and seal problems"
+    }
+  ]
+}
