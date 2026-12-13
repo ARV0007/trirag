@@ -1,0 +1,212 @@
+# Mistri — Architecture & Design
+
+> A senior mechanic in every technician's pocket. It listens to the machine, reads the manual,
+> and explains in Hindi.
+
+Status: Day 0 (13 Dec 2026). Environment and data. No application code yet.
+
+---
+
+## 1. The problem in one paragraph
+
+Small Indian factories (MSMEs) run motors, pumps, fans and compressors every day. When one starts
+making a strange noise, the technician on shift usually speaks Hindi or Hinglish, the manuals are
+in English, and the one senior mechanic who "just knew" has retired. Large plants buy predictive
+maintenance platforms; small workshops get nothing. Mistri is the open, Hindi-first, voice-friendly
+version: give it the machine's vibration data, a photo of the nameplate and a complaint in your own
+words, and it tells you what is failing, why, and how to fix it, with every step traced to a manual
+page.
+
+## 2. What one session looks like
+
+1. Technician says or types: "motor se ghar-ghar awaaz aa rahi hai".
+2. Uploads the vibration recording and a photo of the motor nameplate.
+3. Mistri reads the nameplate, finds the bearing number (for example 6205), looks that bearing up to
+   get its geometry, and calculates the bearing's defect frequencies.
+4. It runs envelope analysis on the vibration signal and finds energy at the inner-race frequency:
+   inner-race defect.
+5. It walks the fault graph: inner-race defect -> likely causes (lubrication, misalignment, overload).
+6. It asks the one follow-up question that best separates the remaining causes:
+   "Pichhle 3 mahine mein greasing hui thi?"
+7. It answers in Hindi: what is wrong, the repair steps, the manual page and diagram, the spare part.
+   Optionally raises a work order.
+
+## 3. System map
+
+```
+  Technician (Hindi / Hinglish / English, text or voice)
+        |            |                    |
+     voice        nameplate photo     vibration file / live stream
+   (Whisper)     (Gemini vision)            |
+        \            |                      |
+         v           v                      v
+   +----------------------------------------------------------+
+   |                 LangGraph agent ("the mistri")           |
+   |  intake -> diagnose -> retrieve -> enough? -> ask/answer |
+   +----------------------------------------------------------+
+     |              |                  |               |
+     v              v                  v               v
+  Vibration     Fault graph        Manual search     Actions
+  brain         (Neo4j)            (Qdrant)          (work order API,
+  FFT, envelope Machine->Part->    BGE-M3 dense +     spare-part request)
+  fault freqs   Fault->Cause->Fix  sparse, RRF merge,
+                                   reranker
+        \             |                 /
+         v            v                v
+        Answer composer: Hindi/English, citations, physics check
+                         |
+                 FastAPI (port 8090)  +  MCP server  +  web UI
+```
+
+## 4. Components
+
+### 4.1 Vibration brain (`src/mistri/vibration/`)
+- Input: a vibration recording (CWRU `.mat` files for development; CSV for the live stream).
+- Steps: load signal -> remove the mean -> band-pass around the bearing's resonance -> envelope
+  (Hilbert transform) -> spectrum of the envelope -> look for peaks at the bearing defect
+  frequencies and their harmonics.
+- Bearing defect frequencies come from geometry (number of balls, ball diameter, pitch diameter,
+  contact angle) and shaft speed. Geometry is *retrieved*, not hard-coded: this is the
+  "retrieval feeds the physics" idea.
+- Output: a diagnosis object with the fault type, confidence, the evidence (which peaks, how strong)
+  and a spectrum plot.
+- Comparison: a small classic ML classifier on the same features, to show where physics alone is
+  enough and where it is not.
+
+### 4.2 Document ingestion (`src/mistri/ingest/`)
+- Public maintenance documents: a bearing maintenance handbook, a centrifugal pump manual with a
+  "Trouble / Possible cause / Remedy" table, a motor maintenance manual, and bearing catalogue pages.
+- Docling parses PDFs and keeps tables as tables. Text is split by section; every chunk keeps
+  document, section, page and table id so answers can cite them.
+
+### 4.3 Fault graph (`src/mistri/graph/`, Neo4j)
+Nodes:
+- `Machine` (motor, centrifugal pump), `Component` (bearing 6205, impeller, seal),
+  `FailureMode` (inner-race defect, cavitation), `Symptom` (vibration at BPFI, noise, heat),
+  `Cause` (poor lubrication, misalignment), `Check` (a question or test), `Fix` (procedure),
+  `SparePart`, `Source` (document + page).
+
+Relationships:
+- `(Machine)-[:HAS_COMPONENT]->(Component)`
+- `(Component)-[:CAN_FAIL_AS]->(FailureMode)`
+- `(FailureMode)-[:SHOWS]->(Symptom)`
+- `(FailureMode)-[:CAUSED_BY]->(Cause)`
+- `(Cause)-[:CONFIRMED_BY]->(Check)`
+- `(FailureMode)-[:FIXED_BY]->(Fix)` and `(Fix)-[:NEEDS]->(SparePart)`
+- every node and edge `-[:FROM]->(Source)` so the graph is citable
+
+How it is built: troubleshooting tables become edges almost directly (row = symptom, cells = causes
+and remedies). The LLM is only used to normalise wording and label edge types, not to invent facts.
+FMEA-style structure (failure mode -> effect -> cause -> action) is the industry standard this
+follows.
+
+### 4.4 Manual search (`src/mistri/retrieval/`, Qdrant)
+- BGE-M3 gives each chunk a dense vector (meaning) and a sparse vector (important words). Both are
+  stored in one Qdrant collection.
+- A query runs both searches, merges the ranked lists with Reciprocal Rank Fusion (RRF, written by
+  hand), then a multilingual reranker (bge-reranker-v2-m3) re-orders the top candidates.
+- Graph expansion: the top chunks point to graph nodes; Mistri follows 1-2 hops to pull in linked
+  causes, checks and fixes that plain similarity search would miss.
+
+### 4.5 The agent (`src/mistri/agent/`, LangGraph)
+Nodes: `intake` (language, voice, photo, signal) -> `diagnose` (vibration brain) -> `retrieve`
+(hybrid + graph) -> `sufficient?` -> either `ask` (pick the follow-up question with the highest
+information gain over the remaining candidate causes) or `answer`.
+Guards:
+- Physics check: if the text-based reasoning disagrees with the signal evidence, say "not sure" and
+  ask, rather than guessing.
+- Citation check: every repair step must point at a retrieved chunk or graph source.
+- The LLM never does arithmetic; frequencies and scores are computed in Python.
+
+### 4.6 Language and voice
+- Questions in Hindi, Hinglish or English. BGE-M3 retrieves English pages directly from Hindi
+  queries (no translation step); a translate-first baseline is kept for comparison.
+- Answers in the user's language. Technical words stay in English where workshops use them
+  ("bearing", "grease").
+- Voice: mlx-whisper on the Mac (Apple Silicon) turns speech into text.
+
+### 4.7 Live stream and actions
+- A replay service streams a recording chunk by chunk as if from a sensor; when energy at a defect
+  frequency crosses a threshold, it triggers a diagnosis automatically.
+- A mock work-order API (create order, request spare part) the agent can call.
+
+### 4.8 Interfaces
+- FastAPI on port 8090.
+- MCP server exposing `diagnose_vibration`, `search_manuals`, `walk_fault_graph`, `create_work_order`.
+- Web UI: chat, the envelope spectrum with defect-frequency lines drawn on it, and the graph path the
+  agent walked.
+
+## 5. Models and services
+
+| Piece | Choice | Why |
+|---|---|---|
+| Embeddings | BAAI/bge-m3 (local) | Dense + sparse from one model, 100+ languages, cross-lingual |
+| Reranker | BAAI/bge-reranker-v2-m3 (local) | Multilingual; later fine-tuned on Mistri's own pairs |
+| Vision + Hindi answers | Gemini (`gemini-3.1-flash-lite`) | Reads nameplate photos; strong Hindi |
+| Offline / cheap steps | Ollama (local) | No rate limits, works offline |
+| Vector store | Qdrant (Docker) | Native dense + sparse vectors in one collection |
+| Graph store | Neo4j 5 Community (Docker) | Cypher, the recognised graph standard |
+| PDF parsing | Docling | Keeps tables as tables |
+| Agent | LangGraph | Explicit state machine, loops, easy to test |
+| Voice | mlx-whisper | Fast Whisper on Apple Silicon |
+
+Ports: Qdrant 6333/6334, Neo4j 7474/7687, Mistri API 8090. (Transakt uses 8080/5432, ForgeFlow
+8081/5433, so nothing clashes.)
+
+## 6. Data
+
+| Data | Use |
+|---|---|
+| CWRU Bearing Data Center: normal + 12k drive-end inner race, ball, outer race @6:00, sizes 0.007/0.014/0.021 in, loads 0-3 HP (40 files) | Build and tune the vibration brain |
+| A second public bearing dataset (MFPT or Paderborn) | Test on data the system has never seen |
+| Public manuals and handbooks (to be picked on Day 2) | Manual search + fault graph |
+| Hand-written scenarios (EN / HI / Hinglish) with known root causes | End-to-end evaluation |
+
+## 7. Evaluation
+
+1. Fault diagnosis accuracy on held-out CWRU recordings (physics-only vs ML classifier).
+2. Cross-dataset accuracy: tuned on CWRU, tested on the second dataset.
+3. Retrieval Hit@5 and MRR for English vs Hindi vs Hinglish questions; BGE-M3 cross-lingual vs
+   translate-first.
+4. End-to-end: correct root cause in top-1 / top-3 on ~30 scenarios.
+5. Questions needed to reach a diagnosis: information-gain picker vs fixed order.
+6. Ablations: no graph, no signal, no follow-up questions, no reranker.
+7. CI runs the fast subset on every push and fails the build if key metrics drop.
+
+## 8. Build plan
+
+| Day | Date | Build |
+|---|---|---|
+| 0 | Sun 13 Dec | Environment, databases, CWRU data, models, docs |
+| 1 | Mon 14 Dec | Vibration brain: load CWRU, defect frequencies from geometry, envelope analysis, diagnosis + accuracy report, ML comparison |
+| 2 | Tue 15 Dec | Pick and parse manuals (Docling), troubleshooting tables -> fault graph in Neo4j, BGE-M3 hybrid index in Qdrant, test question set (EN/HI/Hinglish) |
+| 3 | Wed 16 Dec | Retrieval pipeline (RRF + reranker + graph hops), LangGraph agent with follow-up picker, physics and citation checks, Hindi answers |
+| 4 | Thu 17 Dec | Nameplate photo intake, Hindi voice, live stream + auto-alert, work-order API, MCP server |
+| 5 | Fri 18 Dec | Eval harness + ablations + cross-dataset test + CI, web UI, README |
+| +  | Sat 19 - Mon 21 | Fine-tuned reranker, deployment, demo video, LinkedIn post, polish |
+
+## 9. Decisions log
+
+- **Python, not Java, for this project.** The signal processing, embedding and graph libraries are
+  all Python-first. Transakt and ForgeFlow already show Java/Spring.
+- **The LLM never does maths.** Frequencies, scores and thresholds are code.
+- **Graph built mostly from tables, cheaply.** No expensive LLM extraction over whole documents.
+- **Physics before ML.** Envelope analysis is explainable; the ML classifier is the comparison.
+- **uv + lockfile.** `uv.lock` pins all ~200 packages so the setup is reproducible.
+
+## 10. Known risks and things to verify
+
+- CWRU normal-baseline files may be recorded at a different sampling rate from the 12k fault files.
+  Check on Day 1 and resample if needed.
+- FlagEmbedding with the latest transformers release: the Day 0 smoke test confirms they load.
+- Gemini free-tier rate limits: cache every LLM call; use Ollama for bulk/eval steps.
+- Keep all data public or synthetic. Nothing from Stryker.
+
+## 11. Related work (cite in the README)
+
+- PARAM (2025): serialises bearing fault frequencies into text for an LLM and uses RAG over manuals
+  for maintenance plans.
+- BearLLM (AAAI): combines vibration signals and text in one LLM for bearing health management.
+- Bahr et al. (Fraunhofer): knowledge-graph-enhanced RAG over FMEA data.
+- Mistri's addition: open, Hindi-first, for small workshops, with signal physics + fault graph +
+  cross-lingual retrieval in one system, and an evaluation that includes unseen data.
