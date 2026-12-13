@@ -3,8 +3,8 @@
 > A senior mechanic in every technician's pocket. It listens to the machine, reads the manual,
 > and explains in Hindi.
 
-Status: Day 1 done (13 Dec 2026). Environment ready; vibration brain built and evaluated
-(`evals/results/vibration_day1.md`).
+Status: Day 3 done (13 Dec 2026). Vibration brain, manuals + fault graph + hybrid index, and the
+LangGraph agent are built and evaluated (`evals/results/`). Next: photo, voice, live stream, API.
 
 ---
 
@@ -102,6 +102,11 @@ Relationships:
 - `(FailureMode)-[:FIXED_BY]->(Fix)` and `(Fix)-[:NEEDS]->(SparePart)`
 - every node and edge `-[:FROM]->(Source)` so the graph is citable
 
+As built (Day 2): seed layer `(FailureMode)-[:CAUSED_BY {prior}]->(Cause)-[:CONFIRMED_BY]->(Check)`,
+`(Cause)-[:REMEDY]->(Fix)`; manual layer `(Machine)-[:HAS_SYMPTOM]->(Symptom)-[:POSSIBLE_CAUSE]->(Cause)-[:REMEDY]->(Fix)`;
+the two joined by `(Symptom)-[:SIMILAR_TO]->(Symptom)` (BGE-M3 >= 0.78 and a shared key term).
+Checks carry their reliability (tp, fp) used by the question picker.
+
 How it is built: troubleshooting tables become edges almost directly (row = symptom, cells = causes
 and remedies). The LLM is only used to normalise wording and label edge types, not to invent facts.
 FMEA-style structure (failure mode -> effect -> cause -> action) is the industry standard this
@@ -116,6 +121,9 @@ follows.
   causes, checks and fixes that plain similarity search would miss.
 
 ### 4.5 The agent (`src/mistri/agent/`, LangGraph)
+Day 3 results: query rewrite lifts Hinglish retrieval to 100% hit@5; the information-gain picker
+puts the true cause in the top 3 in 87% of simulated conversations (fixed order 80%).
+
 Nodes: `intake` (language, voice, photo, signal) -> `diagnose` (vibration brain) -> `retrieve`
 (hybrid + graph) -> `sufficient?` -> either `ask` (pick the follow-up question with the highest
 information gain over the remaining candidate causes) or `answer`.

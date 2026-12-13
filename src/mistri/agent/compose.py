@@ -32,7 +32,8 @@ MANUAL PASSAGES:
 
 Return JSON only: {{"answer": "..."}}"""
 
-CITE = re.compile(r"\[([a-z0-9_]+) p\.?\s?(\d+)\]")
+# one citation may list several pages: [doc_id p.1, p.2] or [doc_id p.1, 2]
+CITE = re.compile(r"\[([a-z0-9_]+) p\.?\s?(\d+(?:\s*,\s*(?:p\.?\s?)?\d+)*)\]")
 
 
 def allowed_citations(sources: list[dict]) -> set[tuple[str, int]]:
@@ -45,11 +46,13 @@ def check_citations(answer: str, allowed: set[tuple[str, int]]) -> tuple[str, in
 
     def repl(m):
         nonlocal kept, removed
-        if (m.group(1), int(m.group(2))) in allowed:
-            kept += 1
-            return m.group(0)
-        removed += 1
-        return ""
+        pages = [int(x) for x in re.findall(r"\d+", m.group(2))]
+        good = [p for p in pages if (m.group(1), p) in allowed]
+        removed += len(pages) - len(good)
+        kept += len(good)
+        if not good:
+            return ""
+        return f"[{m.group(1)} " + ", ".join(f"p.{p}" for p in good) + "]"
 
     return CITE.sub(repl, answer), kept, removed
 

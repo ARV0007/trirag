@@ -92,3 +92,20 @@ def test_text_only_non_bearing_question_answers_from_manuals():
     s = session()
     out = s.start("The pump gives no water after starting")
     assert out["type"] == "answer" and not s.state["belief"]
+
+
+def test_volunteered_fact_is_used_and_unrelated_no_is_ignored():
+    ev = R.interpret_reply("6 mahine se greasing nahi hui", "chk_alignment")
+    assert ev == {"chk_greasing": True}          # the real clue, not "no misalignment"
+
+
+def test_dont_know_is_no_evidence():
+    assert R.interpret_reply("pata nahi", "chk_seal_dust") == {}
+    assert R.interpret_reply("पता नहीं", "chk_vfd") == {}
+
+
+def test_multi_page_citations_are_checked_page_by_page():
+    from mistri.agent.compose import check_citations
+    text, kept, removed = check_citations("Prime it [crane p.1, p.9] and [skf p.4]",
+                                          {("crane", 1)})
+    assert text == "Prime it [crane p.1] and " and kept == 1 and removed == 2

@@ -28,6 +28,8 @@ dependencies = [
     "pydantic",
     "python-dotenv",
     "python-multipart",
+    # --- MCP server (other agents can call Mistri as a tool) ---
+    "mcp",
 ]
 
 [dependency-groups]
@@ -49,6 +51,7 @@ packages = ["src/mistri"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src", "."]
 
 [tool.ruff]
 line-length = 100

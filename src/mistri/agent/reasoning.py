@@ -82,6 +82,43 @@ NO = r"\b(no|nope|nahi|nahin|nai|na|never)\b|नहीं|नही|ना\b"
 OVERDUE = r"(long|months?|saal|mahine|mahina|pata nahi|don'?t know|not sure|kabhi nahi|never|yaad nahi|महीने|साल|पता नहीं|याद नहीं)"
 
 
+UNSURE = r"(pata nahi|pata nahin|maloom nahi|malum nahi|don'?t know|not sure|no idea|पता नहीं|मालूम नहीं)"
+
+# Words that show which question a reply is really about. Technicians often answer a
+# different question than the one asked ("6 mahine se greasing nahi hui" when asked about
+# alignment): that is volunteered evidence and must not be wasted. (Found in the Day 3 demo.)
+TOPICS = {
+    "chk_greasing": r"(greas|grease|lubric|ग्रीस|tel|oil)",
+    "chk_seal_dust": r"(seal|dust|dhool|mitti|geela|geeli|wet|पानी|धूल|सील)",
+    "chk_alignment": r"(align|coupling|kapling|अलाइन|कपलिंग)",
+    "chk_overload": r"(overload|load|hathoda|hammer|thok|ठोक|लोड)",
+    "chk_vfd": r"(vfd|inverter|drive|इन्वर्टर)",
+    "chk_standstill": r"(band pad|idle|standstill|बंद पड़ी|band rehti)",
+}
+
+
+def topics_in(text: str) -> set[str]:
+    t = text.lower()
+    return {k for k, rx in TOPICS.items() if re.search(rx, t)}
+
+
+def interpret_reply(text: str, asked_check: str) -> dict[str, bool]:
+    """Evidence in one reply: {check_id: positive?}. Handles volunteered facts and 'don't know'."""
+    mentioned = topics_in(text)
+    other = mentioned - {asked_check}
+    evidence: dict[str, bool] = {}
+    for k in other:                                  # volunteered facts about other checks
+        v = classify_reply(text, k)
+        if v is not None:
+            evidence[k] = v
+    if other and asked_check not in mentioned:
+        return evidence                              # reply was about something else
+    v = classify_reply(text, asked_check)
+    if v is not None:
+        evidence[asked_check] = v
+    return evidence
+
+
 def classify_reply(text: str, check_id: str) -> bool | None:
     """True = answer points TO the cause, False = away from it, None = unclear.
 
@@ -89,6 +126,8 @@ def classify_reply(text: str, check_id: str) -> bool | None:
     LLM only when this returns None.
     """
     t = text.lower().strip()
+    if check_id != "chk_greasing" and re.search(UNSURE, t):
+        return None
     if check_id == "chk_greasing":
         if re.search(r"(recent|last week|kal|parso|abhi|haal hi|हाल ही|पिछले हफ्ते|ho gayi thi|kiya tha)", t) \
                 and not re.search(OVERDUE, t):

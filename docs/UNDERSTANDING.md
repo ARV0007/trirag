@@ -121,3 +121,88 @@ is fixed by geometry. Mistri listens for that rate.
    your resume, and why?
 5. If the shaft speed reading is 3% wrong, what happens to the diagnosis? Where in the code is
    that handled?
+
+---
+
+## Chapter 3 — Manuals, the fault graph and search (Day 2)
+
+### 3.1 Reading the manuals (`ingest/parse.py`)
+Docling reads a PDF like a person: headings, paragraphs, and tables with their rows and columns.
+Some pump tables were photos of paper, so Docling runs OCR on them. Then the text is cut into
+**chunks** (pieces of up to 400 tokens) that never cross a section boundary, and each chunk
+remembers its page numbers. That is what lets an answer say "SKF handbook, page 64".
+
+### 3.2 The fault graph (`graph/`)
+Two layers on the "workshop wall chart":
+- **Seed layer (hand-checked):** what the vibration brain detects (inner race, outer race, ball)
+  -> 6 root causes from the SKF handbook -> one check question per cause -> the fix. Every
+  arrow cites a page.
+- **Manual layer (extracted):** the pump and motor troubleshooting tables, copied row by row by
+  an LLM: symptom -> possible cause -> remedy.
+**Grounding check:** an LLM can invent text, so each extracted phrase must share most of its words
+with the real page. 97% passed; 8 rows were dropped. That number goes in the README because it
+proves the graph is faithful, not just big.
+
+### 3.3 Search (`retrieval/`)
+Each chunk is stored twice in Qdrant: a **dense** vector (meaning) and a **sparse** vector (key
+words). A question searches both, and **RRF** merges the two ranked lists: a chunk ranked high in
+either list rises to the top. Then a **reranker** re-reads the best 20 and re-orders them.
+
+What the test showed (14 questions x 3 languages):
+- Keyword search gets **0%** in Hindi: Hindi words never appear in English manuals.
+- Meaning search works across languages (79% in Hindi).
+- The reranker did not help on this data. Measured, not assumed.
+
+### Counter-questions
+1. Why store page numbers with every chunk instead of just the text?
+2. Why does keyword search fail completely in Hindi, while meaning search still works?
+3. RRF uses ranks, not scores. Why is that safer than adding the two scores together?
+4. The graph linked "bearing hot" to "stator winding hot". Why did that happen, and why is a
+   shared key word a sensible extra rule?
+5. What would you check first if the grounding rate suddenly dropped to 70%?
+
+---
+
+## Chapter 4 — The agent (Day 3)
+
+### 4.1 The flow (`agent/graph.py`)
+```
+first message:  intake -> diagnose -> plan -> retrieve -> decide -> ask | answer
+follow-up:      absorb -> decide -> ask | answer
+```
+- **intake**: which language? Then an English search query (LLM rewrite).
+- **diagnose**: the vibration verdict. Physics first; if physics sees nothing but the ML model is
+  60%+ sure of a fault, report it as "uncertain".
+- **plan**: from the graph, the possible causes and a starting probability for each (the *belief*).
+- **retrieve**: search with the original text AND the English rewrite, merged by RRF.
+- **decide**: confident enough (60%) or 3 questions asked? Then answer. Otherwise ask.
+- **ask**: the question that clears up the most doubt (information gain).
+- **absorb**: read the reply and update the belief with Bayes' rule.
+- **answer**: the LLM writes the reply in the technician's language from facts we already worked
+  out, cites pages, and every citation is checked against the pages we gave it.
+
+### 4.2 Choosing the question (`agent/reasoning.py`)
+*Entropy* measures doubt: 6 equally likely causes = 2.6 bits, one certain cause = 0 bits. For each
+question we imagine both answers, compute the doubt left afterwards, and pick the question that
+leaves the least. Each question also has a stated reliability: "Is there a VFD?" is a hard fact
+(0.95 / 0.10), "When was it last greased?" is often a guess (0.70 / 0.35).
+Result (5,400 simulated conversations): true cause in the top 3 87% of the time, against 80% for a
+fixed question order.
+
+### 4.3 Reading replies
+"haan", "nahi", "हाँ", "नहीं", "6 mahine se greasing nahi hui", "pata nahi". Two lessons from the
+demo conversations: a technician often answers a *different* question than the one asked (use
+that fact for the right cause), and "don't know" is not "no".
+
+### 4.4 Why the LLM does not decide
+The LLM only writes the final sentence. The diagnosis, the cause ranking and the fix come from
+physics, the graph and Bayes, so they are explainable and testable. The LLM cannot change them,
+and its citations are checked.
+
+### Counter-questions
+1. Why ask the most informative question instead of the most likely cause's question?
+2. With all questions equally reliable, information gain behaved exactly like a fixed order. Why?
+3. What should happen to the belief when the technician says "pata nahi"? Why not treat it as "no"?
+4. Why rewrite Hinglish into English before searching, but still keep the original query?
+5. The answer cited `[crane_pump_troubleshooting p.9]` but we only gave it pages 1-2. What does
+   the system do, and why does it matter?

@@ -11,6 +11,18 @@ repair steps traced to the exact manual page.
 > Work in progress. See [`docs/architecture.md`](docs/architecture.md) for the design and
 > [`docs/WORKLOG.md`](docs/WORKLOG.md) for progress.
 
+## Results so far (all measured on data the system did not tune on)
+
+| What | Result |
+|---|---|
+| Bearing fault from vibration physics, no training | inner race 100%, healthy 100% |
+| ML on an unseen fault size: generic stats -> + physics features | 31.5% -> **70.9%** |
+| Manual search, right page in top 5 (English / Hindi / Hinglish) | 93% / 86% / **100%** |
+| Troubleshooting rows extracted from manuals that are grounded in the page | **97%** |
+| Root cause in top 3 after <= 3 follow-up questions (info gain vs fixed order) | **87%** vs 80% |
+
+Example conversations: [`evals/results/demo_conversations.md`](evals/results/demo_conversations.md)
+
 ## Quick start (macOS, Apple Silicon)
 
 ```bash

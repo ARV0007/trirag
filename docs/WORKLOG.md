@@ -34,4 +34,37 @@ Open
 - Re-download CWRU 235-237.
 - Second dataset for cross-dataset test (MFPT / Paderborn).
 
-Next (Day 2): manuals -> Docling -> fault graph (Neo4j) + BGE-M3 hybrid index (Qdrant).
+## Day 2 — Sun 13 Dec 2026 — Manuals, fault graph, search index
+
+Done
+- `data/manuals.json` + `scripts/download_manuals.py`: 5 public maintenance documents.
+- `ingest/parse.py`: Docling (tables + OCR) -> markdown, tables, page-cited chunks (900).
+- `graph/seed.json`: curated core — 3 failure modes, 6 root causes (SKF / ISO 15243), 6 checks
+  (EN / HI / Hinglish), 6 fixes, all with page citations.
+- `graph/extract.py`: troubleshooting tables -> symptom/cause/remedy via LLM + grounding check.
+- `graph/build.py`, `graph/query.py`: Neo4j load, symptom linking, graph walks.
+- `retrieval/index.py`, `retrieval/search.py`: BGE-M3 dense + sparse in Qdrant, hand-written RRF,
+  reranker. `evals/retrieval_questions.json`: 14 questions x 3 languages.
+- `llm.py`: Gemini first, Ollama fallback, disk cache.
+
+Results
+- Extraction 97.0% grounded (258 kept / 8 dropped). Retrieval hybrid: EN 93%, HI 79%, Hinglish 79%.
+
+## Day 3 — Sun 13 Dec 2026 — The agent
+
+Done
+- `agent/graph.py`: LangGraph agent + `MistriSession` (start / reply).
+- `agent/reasoning.py`: belief, Bayes update, information-gain question picker, reply reader
+  (Hindi / Hinglish / English, volunteered facts, "don't know").
+- `agent/lang.py`: language detection + LLM query rewrite. `agent/compose.py`: answer in the
+  user's language + citation check.
+- `vibration/model.py`: physics-first verdict with the random forest as second opinion.
+- `scripts/chat.py` (CLI + `--demo`), `scripts/eval_agent.py`, `tests/test_agent.py`.
+
+Results
+- Retrieval with rewrite: EN 93%, HI 86%, Hinglish 100% hit@5.
+- Root cause in top 3: 87% (info gain) vs 80% (fixed order); 30% top-1 with no questions.
+- Demo transcripts: `evals/results/demo_conversations.md`. 27 tests passing.
+
+Next (Day 4): nameplate photo -> bearing lookup, Hindi voice (mlx-whisper), live sensor stream +
+auto-alert, work-order API, FastAPI, MCP server.

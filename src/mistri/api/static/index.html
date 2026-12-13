@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mistri — मिस्त्री</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root{--bg:#14161a;--panel:#1c1f25;--line:#2b3039;--ink:#e8e6e1;--mute:#9aa0a8;--accent:#f2b705;--ok:#4caf7a;--bad:#e2574c;--blue:#5aa9e6}
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Inter",system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}
+  header{display:flex;align-items:baseline;gap:14px;padding:14px 22px;border-bottom:1px solid var(--line)}
+  header h1{margin:0;font-size:22px;letter-spacing:.5px} header h1 span{color:var(--accent)}
+  header p{margin:0;color:var(--mute);font-size:13px}
+  main{display:grid;grid-template-columns:minmax(360px,1fr) minmax(420px,1.2fr);gap:16px;padding:16px 22px;height:calc(100vh - 62px)}
+  .col{display:flex;flex-direction:column;gap:14px;min-height:0}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .panel h2{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--mute);font-weight:600}
+  #chat{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px}
+  .msg{max-width:88%;padding:10px 12px;border-radius:10px;white-space:pre-wrap}
+  .me{align-self:flex-end;background:#2a3240}
+  .mi{align-self:flex-start;background:#23272e;border-left:3px solid var(--accent)}
+  .mi.q{border-left-color:var(--blue)} .cite{color:var(--accent);font-size:12px}
+  .compose{display:flex;flex-direction:column;gap:8px}
+  textarea{width:100%;min-height:64px;resize:vertical;background:#15181d;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  button,select,label.file{background:#262b33;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer}
+  button.primary{background:var(--accent);color:#1a1a1a;border-color:var(--accent);font-weight:600}
+  button.rec{border-color:var(--bad)} button.rec.on{background:var(--bad);color:#fff}
+  label.file input{display:none} .tag{font-size:12px;color:var(--mute)}
+  .verdict{display:flex;align-items:center;gap:12px} .badge{font-weight:700;padding:4px 10px;border-radius:999px;background:#2d333b}
+  .badge.strong{background:var(--bad);color:#fff}.badge.uncertain{background:var(--accent);color:#1a1a1a}.badge.healthy{background:var(--ok);color:#10301f}
+  .bar{display:grid;grid-template-columns:1fr 54px;gap:8px;align-items:center;font-size:13px;margin:4px 0}
+  .bar .track{grid-column:1/3;height:6px;background:#2a2f37;border-radius:3px;overflow:hidden}.bar .fill{height:100%;background:var(--blue)}
+  #trace{font:12px/1.5 ui-monospace,Menlo,monospace;color:var(--mute);max-height:170px;overflow:auto;white-space:pre-wrap}
+  .right{overflow:auto} canvas{max-height:230px} .live{display:flex;gap:3px;align-items:flex-end;height:60px;margin-top:8px}
+  .live div{flex:1;background:#2f3640;border-radius:2px 2px 0 0}.live div.alert{background:var(--bad)}
+  #alert{color:var(--bad);font-weight:600;min-height:20px;margin-top:6px}
+  .wo{font-size:13px;border-top:1px dashed var(--line);padding-top:8px;margin-top:8px}
+</style>
+</head>
+<body>
+<header><h1>Mistri <span>मिस्त्री</span></h1><p>Listens to the machine · reads the manual · explains in Hindi</p></header>
+<main>
+  <section class="col">
+    <div class="panel" style="flex:1;display:flex;flex-direction:column;min-height:0">
+      <h2>Conversation</h2>
+      <div id="chat"><div class="msg mi">Namaste! Machine ki problem batao — Hindi, Hinglish ya English mein. Vibration data ya nameplate ki photo bhi de sakte ho.</div></div>
+    </div>
+    <div class="panel compose">
+      <textarea id="text" placeholder="e.g. motor se ghar-ghar awaaz aa rahi hai aur bearing garam ho raha hai"></textarea>
+      <div class="row">
+        <select id="demo"><option value="">Vibration: none</option></select>
+        <label class="file">📈 Upload .mat/.csv<input type="file" id="vib" accept=".mat,.csv"></label>
+        <label class="file">📷 Nameplate<input type="file" id="plate" accept="image/*"></label>
+        <button class="rec" id="rec">🎙 Hold to speak</button>
+        <button class="primary" id="send">Send</button>
+      </div>
+      <div class="tag" id="attached"></div>
+    </div>
+  </section>
+  <section class="col right">
+    <div class="panel"><h2>Vibration verdict</h2>
+      <div class="verdict"><span class="badge" id="badge">—</span><span id="explain" class="tag">No vibration data yet.</span></div>
+      <canvas id="spec"></canvas>
+    </div>
+    <div class="panel"><h2>Root cause belief</h2><div id="belief" class="tag">Appears once a bearing fault is suspected.</div></div>
+    <div class="panel"><h2>Live sensor monitor</h2>
+      <div class="row"><select id="liveFile"></select><button id="liveGo">Start stream</button><span class="tag">1 bar = 1 second · alert after 3 s in a row</span></div>
+      <div class="live" id="live"></div><div id="alert"></div>
+    </div>
+    <div class="panel"><h2>Work order</h2><div id="wo" class="tag">A draft appears after a diagnosis. A person approves it.</div></div>
+    <div class="panel"><h2>Agent trace</h2><div id="trace"></div></div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let session = null, chart = null, audioBlob = null, recorder = null;
+
+fetch('/api/demo-files').then(r => r.json()).then(files => {
+  for (const f of files) {
+    const t = `${f.file_id} · ${f.label}${f.size_in > 0 ? ' ' + f.size_in + '"' : ''} · ${f.load_hp} HP`;
+    $('demo').add(new Option('Vibration: CWRU ' + t, f.file_id));
+    $('liveFile').add(new Option(t, f.file_id));
+  }
+});
+
+function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+function cite(text) { return esc(text).replace(/\[([a-z0-9_]+) (p\.[^\]]+)\]/g, '<span class="cite">[$1 $2]</span>'); }
+function say(who, text, cls = '') {
+  const d = document.createElement('div'); d.className = 'msg ' + who + ' ' + cls;
+  d.innerHTML = who === 'mi' ? cite(text) : esc(text); $('chat').append(d); $('chat').scrollTop = 1e9;
+}
+
+function render(st) {
+  const a = st.answer || {};
+  say('mi', a.answer || '', a.type === 'question' ? 'q' : '');
+  const v = st.verdict || {};
+  if (v.label) {
+    $('badge').textContent = v.label.replace('_', ' ') + ' · ' + v.certainty; $('badge').className = 'badge ' + v.certainty;
+    $('explain').textContent = v.explain;
+    if (v.spectrum && v.spectrum.freqs) drawSpectrum(v.spectrum);
+  }
+  const b = st.belief || {};
+  const keys = Object.keys(b).sort((x, y) => b[y] - b[x]);
+  if (keys.length) $('belief').innerHTML = keys.map(k => `<div class="bar"><span>${esc(k)}</span><b>${Math.round(b[k]*100)}%</b><div class="track"><div class="fill" style="width:${b[k]*100}%"></div></div></div>`).join('');
+  $('trace').textContent = (st.trace || []).join('\n');
+  if (a.work_order_draft) showWO(a.work_order_draft);
+  if (st.nameplate) say('mi', 'Nameplate read: ' + JSON.stringify(st.nameplate));
+}
+
+function drawSpectrum(s) {
+  const colors = {BPFO: '#e2574c', BPFI: '#5aa9e6', BSF: '#4caf7a'};
+  const top = Math.max(...s.amps), lines = [];
+  for (const [k, f] of Object.entries(s.lines)) if (colors[k]) for (const h of [1, 2, 3])
+    lines.push({label: h === 1 ? k : '', data: [{x: f*h, y: 0}, {x: f*h, y: top}], borderColor: colors[k], borderDash: [5, 4], borderWidth: 1, pointRadius: 0, showLine: true});
+  const data = {datasets: [{label: 'envelope spectrum', data: s.freqs.map((f, i) => ({x: f, y: s.amps[i]})), borderColor: '#cfcac0', borderWidth: 1, pointRadius: 0, showLine: true}, ...lines]};
+  if (chart) chart.destroy();
+  chart = new Chart($('spec'), {type: 'scatter', data, options: {animation: false, plugins: {legend: {labels: {color: '#9aa0a8', filter: i => i.text}}},
+    scales: {x: {title: {display: true, text: 'Hz', color: '#9aa0a8'}, ticks: {color: '#9aa0a8'}, grid: {color: '#2b3039'}}, y: {ticks: {color: '#9aa0a8'}, grid: {color: '#2b3039'}}}}});
+}
+
+function showWO(w) {
+  $('wo').innerHTML = `<div><b>${esc(w.fault.replace('_',' '))}</b> on ${esc(w.machine)}</div><div>Cause: ${esc(w.cause)}</div><div>Steps: ${esc(w.steps.join('; '))}</div><div>Parts: ${esc(w.parts.join(', ') || '—')}</div><div class="tag">Source: ${esc(w.sources.join(', '))}</div><div class="wo"><button id="woCreate">Create draft work order</button></div>`;
+  $('woCreate').onclick = async () => {
+    const r = await fetch('/api/work-orders', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(w)});
+    const o = await r.json(); $('wo').innerHTML += `<div class="wo">Work order #${o.id} created as <b>${o.status}</b>.</div>`;
+  };
+}
+
+$('send').onclick = async () => {
+  const text = $('text').value.trim();
+  if (!text && !audioBlob) return;
+  if (text) say('me', text); if (audioBlob) say('me', '🎙 voice note');
+  const fd = new FormData();
+  fd.append('text', text);
+  if (audioBlob) fd.append('audio', audioBlob, 'note.webm');
+  let url;
+  if (session && session.status === 'asking') url = `/api/sessions/${session.session_id}/reply`;
+  else if ($('vib').files[0] || $('plate').files[0] || audioBlob || !$('demo').value) {
+    url = '/api/sessions';
+    if ($('vib').files[0]) fd.append('vibration', $('vib').files[0]);
+    if ($('plate').files[0]) fd.append('nameplate', $('plate').files[0]);
+  } else { url = '/api/sessions/demo'; fd.append('file_id', $('demo').value); }
+  $('text').value = ''; audioBlob = null; $('attached').textContent = 'Thinking…';
+  const r = await fetch(url, {method: 'POST', body: fd});
+  $('attached').textContent = '';
+  if (!r.ok) { say('mi', 'Error: ' + (await r.text())); return; }
+  session = await r.json(); render(session);
+};
+$('text').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('send').click(); } });
+for (const id of ['vib', 'plate']) $(id).onchange = () => $('attached').textContent = 'Attached: ' + [...$('vib').files, ...$('plate').files].map(f => f.name).join(', ');
+
+$('rec').onpointerdown = async () => {
+  const stream = await navigator.mediaDevices.getUserMedia({audio: true});
+  const chunks = []; recorder = new MediaRecorder(stream);
+  recorder.ondataavailable = e => chunks.push(e.data);
+  recorder.onstop = () => { audioBlob = new Blob(chunks, {type: 'audio/webm'}); stream.getTracks().forEach(t => t.stop()); $('attached').textContent = 'Voice note ready — press Send'; };
+  recorder.start(); $('rec').classList.add('on');
+};
+$('rec').onpointerup = () => { if (recorder) recorder.stop(); $('rec').classList.remove('on'); };
+
+$('liveGo').onclick = () => {
+  $('live').innerHTML = ''; $('alert').textContent = '';
+  const es = new EventSource('/api/stream/' + $('liveFile').value);
+  es.onmessage = e => {
+    const ev = JSON.parse(e.data); if (ev.done) { es.close(); return; }
+    const top = Math.max(...Object.values(ev.scores));
+    const d = document.createElement('div'); d.style.height = Math.min(100, Math.max(6, top * 22)) + '%';
+    if (ev.label !== 'normal') d.className = 'alert'; d.title = `t=${ev.t}s ${ev.label}`; $('live').append(d);
+    if (ev.alert) $('alert').textContent = '⚠ ' + ev.message;
+  };
+};
+</script>
+</body>
+</html>

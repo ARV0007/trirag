@@ -44,6 +44,7 @@ class State(TypedDict, total=False):
     fs: int
     rpm: float
     bearing: str
+    machine: str
     verdict: dict
     causes: dict                # cause_id -> row from the graph
     checks: dict                # check_id -> cause_id
@@ -56,6 +57,19 @@ class State(TypedDict, total=False):
     status: str                 # "asking" | "answered"
     answer: dict
     trace: list                 # what happened, step by step (shown in the UI)
+
+
+def spectrum_for_ui(s: State, v) -> dict:
+    """Envelope spectrum of the first second (0-500 Hz) + defect lines, for the UI chart."""
+    try:
+        from mistri.vibration.envelope import envelope_spectrum
+        fs = s.get("fs", 12000)
+        spec = envelope_spectrum(s["signal"][:fs], fs, max_freq=500)
+        return {"freqs": [round(float(f), 1) for f in spec.freqs],
+                "amps": [round(float(a), 6) for a in spec.amps],
+                "lines": v.physics.defect_frequencies}
+    except Exception:  # noqa: BLE001 - UI extra, never break the diagnosis
+        return {}
 
 
 class Tools:
@@ -85,10 +99,14 @@ def build_agent(tools: Tools):
         if s.get("signal") is None:
             return {"verdict": {}, "trace": s["trace"] + ["no vibration data: text-only mode"]}
         bearing = tools.lookup_bearing(s.get("bearing") or "6205")
+        if bearing is None:
+            return {"verdict": {}, "trace": s["trace"] + [
+                f"bearing {s.get('bearing')!r} not in the catalogue: cannot compute defect "
+                "frequencies, so no vibration diagnosis (no guessing)"]}
         v = tools.verdict(s["signal"], s.get("fs", 12000), s.get("rpm", 1797.0), bearing)
         vd = {"label": v.label, "certainty": v.certainty, "explain": v.physics.explain(),
               "defect_frequencies": v.physics.defect_frequencies, "ml_probs": v.ml_probs,
-              "bearing": bearing.name}
+              "bearing": bearing.name, "spectrum": spectrum_for_ui(s, v)}
         return {"verdict": vd, "trace": s["trace"] + [f"vibration verdict: {v.summary()}"]}
 
     def plan(s: State) -> State:
@@ -122,14 +140,21 @@ def build_agent(tools: Tools):
 
     def absorb(s: State) -> State:
         k = s["pending_check"]
-        positive = R.classify_reply(s["reply"], k)
-        belief = s["belief"]
-        if positive is not None:
-            belief = R.update(belief, s["checks"][k], positive, s["likes"].get(k, R.DEFAULT_LIKE))
-        note = {True: "points to", False: "points away from", None: "unclear about"}[positive]
-        return {"belief": belief, "pending_check": None,
-                "trace": s["trace"] + [f"reply {s['reply']!r} {note} {s['checks'][k]}; "
-                                       f"top cause now {max(belief, key=belief.get)} {max(belief.values()):.0%}"]}
+        evidence = R.interpret_reply(s["reply"], k)
+        belief, asked, notes = s["belief"], list(s["asked"]), []
+        for check, positive in evidence.items():
+            if check not in s["checks"]:
+                continue
+            belief = R.update(belief, s["checks"][check], positive, s["likes"].get(check, R.DEFAULT_LIKE))
+            notes.append(f"{'points to' if positive else 'points away from'} {s['checks'][check]}"
+                         + ("" if check == k else " (volunteered)"))
+            if check not in asked:
+                asked.append(check)                  # answered already: do not ask it again
+        if not evidence:
+            notes.append(f"unclear about {s['checks'][k]}")
+        return {"belief": belief, "pending_check": None, "asked": asked,
+                "trace": s["trace"] + [f"reply {s['reply']!r}: " + "; ".join(notes) +
+                                       f"; top cause now {max(belief, key=belief.get)} {max(belief.values()):.0%}"]}
 
     def decide(s: State) -> State:
         return {}
@@ -168,6 +193,14 @@ def build_agent(tools: Tools):
             facts["summary"] = f"Most likely cause: {s['causes'][ranked[0][0]]['cause']} ({ranked[0][1]:.0%})."
         out = compose(s["question"], s["lang"], facts, sources)
         out["type"] = "answer"
+        if s.get("belief") and s.get("verdict", {}).get("label") not in (None, "normal"):
+            top = s["causes"][max(s["belief"], key=s["belief"].get)]
+            bearing = s["verdict"].get("bearing", "")
+            out["work_order_draft"] = {
+                "machine": s.get("machine", "induction_motor"),
+                "fault": s["verdict"]["label"], "cause": top["cause"],
+                "steps": [top["fix"]], "parts": [bearing.split(" JEM")[0]] if bearing else [],
+                "sources": [f"{top['doc_id']} p.{top['pages'][0]}"]}
         return {"status": "answered", "answer": out, "sources": sources,
                 "trace": s["trace"] + [f"answer written; citations kept {out['citations_kept']}, "
                                        f"removed {out['citations_removed']}"]}
@@ -197,9 +230,9 @@ class MistriSession:
         self.state: State = {}
 
     def start(self, question: str, signal=None, fs: int = 12000, rpm: float = 1797.0,
-              bearing: str = "6205") -> dict:
+              bearing: str = "6205", machine: str = "induction_motor") -> dict:
         self.state = self.agent.invoke({"question": question, "signal": signal, "fs": fs,
-                                        "rpm": rpm, "bearing": bearing})
+                                        "rpm": rpm, "bearing": bearing, "machine": machine})
         return self.state["answer"]
 
     def reply(self, text: str) -> dict:

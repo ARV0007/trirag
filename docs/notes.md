@@ -37,3 +37,39 @@
 - Design consequence for the agent: physics is trusted for race faults; when physics is
   unsure (ball faults, weak outer-race), the agent should use the ML vote + ask a follow-up
   question rather than say "healthy" with confidence.
+
+## Day 2 — Sun 13 Dec 2026 — Manuals, fault graph, search index
+
+- Corpus (data/manuals.json, PDFs gitignored): SKF bearing damage & failure analysis (106 pp),
+  WEG M-line motor IOM (59 pp), Guyer water-system pumps O&M (57 pp, troubleshooting tables are
+  scanned images -> OCR), Crane pump troubleshooting guide (3 pp), centrifugal pump basics (31 pp).
+  SKF's skf.com link 404'd; the SKF media-hub copy works.
+- My workspace cannot reach these sites or Hugging Face: downloads, Docling and all model work
+  run on the Mac via scripts/*.command; logs come back through logs/.
+- Docling: 900 chunks, 60 tables, ~10 min total on the M4 (SKF and WEG ~3.5 min each).
+- Extraction: 258 cause rows kept, 8 dropped by the grounding check (97.0% grounded). All 8
+  drops were on Crane p1, where the LLM merged the remedy into the cause text.
+- Graph: 300+ nodes (145 Cause, 79 Fix, 61 Symptom...), 253 POSSIBLE_CAUSE edges.
+- Bug found: SIMILAR_TO linked "Bearing running hot" to "Stator winding becomes very hot"
+  (cosine 0.72, both about heat). Fix: threshold 0.78 + must share a key term (bearing, noise...).
+- Retrieval: sparse (keyword) search scores 0% on Hindi — the words simply don't occur in English
+  manuals; dense handles cross-lingual. Hybrid best overall. Reranker did not help here (slightly
+  lower MRR) — worth revisiting with a fine-tuned reranker.
+
+## Day 3 — Sun 13 Dec 2026 — The agent
+
+- LangGraph: intake -> diagnose -> plan -> retrieve -> decide -> ask | answer; follow-ups enter
+  at absorb. State is a plain dict, tools injectable (tests run with fakes).
+- Query rewrite (LLM -> English query, RRF-merged with the original): Hinglish hit@5 79% -> 100%,
+  Hindi 79% -> 86%, English MRR 0.82 -> 0.86. Biggest single retrieval win so far.
+- Question picking: with equally reliable questions, information gain == "ask the most common
+  cause first". Gave each check a stated reliability (VFD question 0.95/0.10, greasing date
+  0.70/0.35...). Then info gain: top-3 87% vs fixed order 80% vs random 84%; top-1 ~50%.
+  With very noisy answers fixed order wins slightly on top-1. Limit = answer reliability.
+- Also tried "maximise expected top posterior": slightly better top-1 with 4 questions, worse
+  top-3. Kept entropy.
+- Demo conversations (real models) exposed 3 bugs, all fixed + tested:
+  1. volunteered facts ("6 mahine se greasing nahi hui" when asked about alignment) were read as a
+     "no" to the asked question -> now used as evidence for the topic actually mentioned
+  2. "pata nahi" counted as "no" -> now no evidence
+  3. citations like [doc p.1, p.2] skipped the checker -> now checked page by page
