@@ -1,0 +1,136 @@
+{
+ "dataset": "MFPT",
+ "bearing": "MFPT NICE test-rig bearing",
+ "threshold": 1.3,
+ "windows": 36,
+ "window_accuracy": 1.0,
+ "file_accuracy": 1.0,
+ "recall": {
+  "normal": 1.0,
+  "inner_race": 1.0,
+  "outer_race": 1.0
+ },
+ "confusion": {
+  "inner_race": {
+   "inner_race": 12
+  },
+  "outer_race": {
+   "outer_race": 18
+  },
+  "normal": {
+   "normal": 6
+  }
+ },
+ "files": [
+  {
+   "file": "InnerRaceFault_vload_1.mat",
+   "truth": "inner_race",
+   "fs": 48828,
+   "load_lbs": 0.0,
+   "windows": 3,
+   "votes": {
+    "inner_race": 3
+   },
+   "file_verdict": "inner_race"
+  },
+  {
+   "file": "InnerRaceFault_vload_2.mat",
+   "truth": "inner_race",
+   "fs": 48828,
+   "load_lbs": 50.0,
+   "windows": 3,
+   "votes": {
+    "inner_race": 3
+   },
+   "file_verdict": "inner_race"
+  },
+  {
+   "file": "InnerRaceFault_vload_4.mat",
+   "truth": "inner_race",
+   "fs": 48828,
+   "load_lbs": 150.0,
+   "windows": 3,
+   "votes": {
+    "inner_race": 3
+   },
+   "file_verdict": "inner_race"
+  },
+  {
+   "file": "InnerRaceFault_vload_7.mat",
+   "truth": "inner_race",
+   "fs": 48828,
+   "load_lbs": 300.0,
+   "windows": 3,
+   "votes": {
+    "inner_race": 3
+   },
+   "file_verdict": "inner_race"
+  },
+  {
+   "file": "OuterRaceFault_1.mat",
+   "truth": "outer_race",
+   "fs": 97656,
+   "load_lbs": 270.0,
+   "windows": 6,
+   "votes": {
+    "outer_race": 6
+   },
+   "file_verdict": "outer_race"
+  },
+  {
+   "file": "OuterRaceFault_vload_1.mat",
+   "truth": "outer_race",
+   "fs": 48828,
+   "load_lbs": 25.0,
+   "windows": 3,
+   "votes": {
+    "outer_race": 3
+   },
+   "file_verdict": "outer_race"
+  },
+  {
+   "file": "OuterRaceFault_vload_2.mat",
+   "truth": "outer_race",
+   "fs": 48828,
+   "load_lbs": 50.0,
+   "windows": 3,
+   "votes": {
+    "outer_race": 3
+   },
+   "file_verdict": "outer_race"
+  },
+  {
+   "file": "OuterRaceFault_vload_4.mat",
+   "truth": "outer_race",
+   "fs": 48828,
+   "load_lbs": 150.0,
+   "windows": 3,
+   "votes": {
+    "outer_race": 3
+   },
+   "file_verdict": "outer_race"
+  },
+  {
+   "file": "OuterRaceFault_vload_7.mat",
+   "truth": "outer_race",
+   "fs": 48828,
+   "load_lbs": 300.0,
+   "windows": 3,
+   "votes": {
+    "outer_race": 3
+   },
+   "file_verdict": "outer_race"
+  },
+  {
+   "file": "baseline_1.mat",
+   "truth": "normal",
+   "fs": 97656,
+   "load_lbs": 270.0,
+   "windows": 6,
+   "votes": {
+    "normal": 6
+   },
+   "file_verdict": "normal"
+  }
+ ]
+}

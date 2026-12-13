@@ -108,6 +108,13 @@ Done (code written and tested in the cloud; the Mac run is `scripts/day5-run.com
   hard negatives from our own search, listwise loss, top 6 layers trained.
 - 40 tests passing in the cloud; lint clean.
 
-Results: filled in from `logs/day5-run.log` after the Mac run.
+Results (Mac run, 13 Dec evening)
+- Graph: SIMILAR_TO links 0 -> 7. Voice: "मोटर ... बेयरिंग" now spelled right.
+- Lint clean, 40 tests, CI gate 4/4 PASS.
+- MFPT: figshare served a non-zip to the script; downloaded by hand (10 files). Physics with no
+  re-tuning: 100% of 36 windows (normal 6, inner race 12, outer race 18), every file correct.
+- Reranker data: 541 groups (EN 178 / HI 180 / Hinglish 183) from 192 held-out passages.
+  Validation MRR before training 0.814. Training crashed: Apple GPU's fast attention can't do
+  dropout -> switched to eager attention; re-run with `scripts/day5b-rerank.command`.
 
 Next: push to GitHub (CI goes green), demo video, LinkedIn post, Hugging Face Space.

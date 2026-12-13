@@ -1,0 +1,23 @@
+{
+  "base_model": "BAAI/bge-reranker-v2-m3",
+  "train_groups": 462,
+  "val_groups": 79,
+  "trainable_layers": 6,
+  "epochs": 2,
+  "lr": 1e-05,
+  "history": [
+    {
+      "epoch": 0,
+      "val_mrr": 0.8143
+    },
+    {
+      "epoch": 1,
+      "val_mrr": 0.8882
+    },
+    {
+      "epoch": 2,
+      "val_mrr": 0.9156
+    }
+  ],
+  "improved": true
+}

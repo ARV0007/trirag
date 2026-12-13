@@ -207,7 +207,9 @@ def stage_train() -> int:
     torch.manual_seed(SEED)
     device = _device()
     tok = AutoTokenizer.from_pretrained(BASE_MODEL)
-    model = AutoModelForSequenceClassification.from_pretrained(BASE_MODEL).to(device)
+    # "eager" attention: on the Apple GPU the fast (sdpa) kernel can't apply dropout while training
+    model = AutoModelForSequenceClassification.from_pretrained(
+        BASE_MODEL, attn_implementation="eager").to(device)
 
     # Freeze everything, then unfreeze the top layers and the scoring head.
     for p in model.parameters():

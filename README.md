@@ -58,13 +58,15 @@ Full design: [`docs/architecture.md`](docs/architecture.md).
 |---|---|
 | Physics diagnosis on unseen motor loads (CWRU), no training | healthy 100%, inner race 100%, outer race 50%, ball 1% |
 | Random forest, unseen fault size: generic stats -> + physics features | 31.5% -> **70.9%** |
-| Same physics on a different test rig (MFPT), nothing re-tuned | see [`cross_dataset.md`](evals/results/cross_dataset.md) |
+| Same physics on a different test rig (MFPT: other bearing, 48.8 / 97.7 kHz), nothing re-tuned | **100%** of 36 one-second windows, 10 files ([details](evals/results/cross_dataset.md)) |
 | Manual search, right page in top 5 (English / Hindi / Hinglish) | 93% / 86% / **100%** |
 | Troubleshooting rows extracted from manuals that are grounded in the page | **97%** |
 | Root cause in top 3 after <= 3 questions: information gain vs fixed order | **87%** vs 80% |
 | Live stream: outer-race fault confirmed (3 agreeing seconds) | at second 2 |
 
 What does not work yet, said plainly:
+- The MFPT test is small (10 files from the public mirror, only 1 healthy recording) and has no
+  ball faults, the class physics finds hardest.
 - Ball faults are almost invisible to the envelope physics on CWRU (a known hard case); the
   random forest is the second opinion there.
 - With noisy answers from the technician, a fixed question order wins on top-1; information gain

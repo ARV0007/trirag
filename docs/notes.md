@@ -108,3 +108,11 @@
 - Reranker: off-the-shelf it made Hinglish worse (79% -> 71%). Fine-tune design:
   questions are generated only for pages the eval never uses, negatives never come from eval
   pages, validation split by chunk, and the model is kept only if validation MRR improves.
+
+- Day 5 run: MFPT physics 100% (36/36 windows, 10 files) with zero re-tuning. Small set, no ball
+  faults, but a different bearing and 4-8x higher sample rates: the physics transfers.
+- Python buffers print output when piped into `tee`; the screen looked frozen for 10 minutes.
+  `PYTHONUNBUFFERED=1` in the runner fixes it.
+- `scaled_dot_product_attention` on MPS raises NotImplementedError with dropout during training.
+  `attn_implementation="eager"` avoids it (slower, but works).
+- Reranker validation MRR before fine-tuning: 0.814 on 79 held-out groups.
