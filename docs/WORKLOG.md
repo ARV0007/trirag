@@ -116,5 +116,10 @@ Results (Mac run, 13 Dec evening)
 - Reranker data: 541 groups (EN 178 / HI 180 / Hinglish 183) from 192 held-out passages.
   Validation MRR before training 0.814. Training crashed: Apple GPU's fast attention can't do
   dropout -> switched to eager attention; re-run with `scripts/day5b-rerank.command`.
+- Day 5b (eager attention, M4 GPU, ~32 min, 2 epochs): validation MRR 0.814 -> 0.888 -> 0.916.
+  Eval (42 questions), original vs fine-tuned reranker: MRR EN 0.77 -> 0.73, HI 0.62 -> 0.65,
+  Hinglish 0.62 -> 0.66; hit@5 unchanged. Hybrid + rewrite (no reranker) still best -> kept.
+- 40 tests, committed.
 
-Next: push to GitHub (CI goes green), demo video, LinkedIn post, Hugging Face Space.
+Next: push to GitHub (add `.github/workflows/ci.yml`), test rewrite + fine-tuned reranker together,
+bigger eval set, demo video, LinkedIn post.

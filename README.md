@@ -59,7 +59,8 @@ Full design: [`docs/architecture.md`](docs/architecture.md).
 | Physics diagnosis on unseen motor loads (CWRU), no training | healthy 100%, inner race 100%, outer race 50%, ball 1% |
 | Random forest, unseen fault size: generic stats -> + physics features | 31.5% -> **70.9%** |
 | Same physics on a different test rig (MFPT: other bearing, 48.8 / 97.7 kHz), nothing re-tuned | **100%** of 36 one-second windows, 10 files ([details](evals/results/cross_dataset.md)) |
-| Manual search, right page in top 5 (English / Hindi / Hinglish) | 93% / 86% / **100%** |
+| Manual search, right page in top 5 (English / Hindi / Hinglish), hybrid + LLM rewrite | 93% / 86% / **100%** |
+| Fine-tuned multilingual reranker, held-out validation MRR | 0.81 -> **0.92** |
 | Troubleshooting rows extracted from manuals that are grounded in the page | **97%** |
 | Root cause in top 3 after <= 3 questions: information gain vs fixed order | **87%** vs 80% |
 | Live stream: outer-race fault confirmed (3 agreeing seconds) | at second 2 |
@@ -71,8 +72,11 @@ What does not work yet, said plainly:
   random forest is the second opinion there.
 - With noisy answers from the technician, a fixed question order wins on top-1; information gain
   still wins on top-3. The CI gate checks exactly these claims.
-- The off-the-shelf reranker made Hinglish search *worse* (79% -> 71%). Mistri fixes this with an
-  LLM rewrite today and a fine-tuned reranker (trained only on pages the eval never uses):
+- The off-the-shelf reranker made Hinglish search *worse* (79% -> 71% hit@5). I fine-tuned it on
+  541 EN/HI/Hinglish question groups from pages the eval never uses: validation MRR 0.81 -> **0.92**,
+  but on the 42 eval questions only Hindi/Hinglish MRR moved (0.62 -> 0.65 / 0.66), English
+  dropped (0.77 -> 0.73) and hit@5 didn't change. The LLM query rewrite, with no reranker, is still
+  the best setup, so that's what Mistri ships:
   [`retrieval_finetuned.md`](evals/results/retrieval_finetuned.md).
 
 Evidence: [`evals/results/`](evals/results/) · example conversations:

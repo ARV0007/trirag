@@ -281,9 +281,17 @@ Off the shelf it had never seen Hinglish, and it made Hinglish search worse (79%
   erase what the model already knew.
 - **Keep it only if it wins** on validation; then run the real eval.
 
+### 6.5 What actually happened
+- Second rig (MFPT): 36 of 36 windows right with nothing changed. The physics carries over.
+- Reranker: on held-out passages it got much better (MRR 0.81 -> 0.92). On the real eval questions
+  it barely moved (Hindi/Hinglish slightly up, English slightly down). The training questions were
+  written by Gemini while looking at the passage, so they're easier than a real technician's
+  question. Mistri keeps the simpler winner: hybrid search + LLM rewrite, no reranker.
+
 ### Counter-questions
 1. Why does a second dataset matter more than a higher score on the first one?
 2. Why does the gate allow fixed order to win on top-1 with noisy technicians?
 3. Why are negatives taken from our own search results and not picked at random?
 4. What would go wrong if an eval page were used as a training negative?
 5. Why train only the top layers? What would you expect if you trained all 24?
+6. Validation MRR went 0.81 -> 0.92 but the real eval barely moved. Give two reasons.

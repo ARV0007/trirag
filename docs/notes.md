@@ -116,3 +116,9 @@
 - `scaled_dot_product_attention` on MPS raises NotImplementedError with dropout during training.
   `attn_implementation="eager"` avoids it (slower, but works).
 - Reranker validation MRR before fine-tuning: 0.814 on 79 held-out groups.
+- Reranker fine-tune result: big jump on held-out passages (0.81 -> 0.92 MRR) but small, mixed
+  change on the real eval. Why: the training questions are Gemini-made and "look like" their
+  passage; real technician questions are vaguer. Also 42 questions is tiny: 0.03 MRR is about one
+  question moving one rank. Lesson: a validation set built the same way as the training set
+  flatters the model. Hybrid + rewrite (no reranker) stays the shipped path.
+- Untested combination: rewrite + fine-tuned reranker. Next experiment.
