@@ -1,0 +1,415 @@
+{
+ "images": 61,
+ "accuracy": 0.279,
+ "unclear": 0.098,
+ "evidence_moves_toward_true_cause": 0.372,
+ "confusion": {
+  "adhesive_wear": {
+   "true_brinelling": 1,
+   "fluting": 1
+  },
+  "abrasive_indentations": {
+   "spalling_unclear": 4,
+   "adhesive_wear": 1,
+   "unclear": 2,
+   "abrasive_indentations": 2,
+   "offset_wear_path": 1
+  },
+  "true_brinelling": {
+   "true_brinelling": 2,
+   "spalling_unclear": 1,
+   "unclear": 2,
+   "abrasive_indentations": 1,
+   "offset_wear_path": 1
+  },
+  "fluting": {
+   "spalling_unclear": 7,
+   "fluting": 5,
+   "abrasive_indentations": 4,
+   "adhesive_wear": 2,
+   "offset_wear_path": 1,
+   "true_brinelling": 1,
+   "unclear": 1,
+   "false_brinelling": 1
+  },
+  "false_brinelling": {
+   "true_brinelling": 3,
+   "adhesive_wear": 2,
+   "fluting": 2
+  },
+  "spalling_unclear": {
+   "abrasive_indentations": 2,
+   "fluting": 2,
+   "spalling_unclear": 8,
+   "unclear": 1
+  }
+ },
+ "rows": [
+  {
+   "image": "p049_0_adhesive_wear.jpg",
+   "truth": "adhesive_wear",
+   "got": "true_brinelling",
+   "seen": "The image shows distinct, evenly spaced indentations on the bearing raceway surface, characteristic of true brinelling."
+  },
+  {
+   "image": "p049_1_adhesive_wear.jpg",
+   "truth": "adhesive_wear",
+   "got": "fluting",
+   "seen": "The image shows a circular metal surface with distinct, regular, wave-like ripples or craters characteristic of electrical erosion."
+  },
+  {
+   "image": "p058_0_abrasive_indentations.jpg",
+   "truth": "abrasive_indentations",
+   "got": "spalling_unclear",
+   "seen": "The image shows a localized area of surface material removal or flaking on a metallic surface, characteristic of spalling."
+  },
+  {
+   "image": "p058_1_abrasive_indentations.jpg",
+   "truth": "abrasive_indentations",
+   "got": "spalling_unclear",
+   "seen": "The image shows a localized area of surface material loss or pitting on a metallic component, characteristic of spalling."
+  },
+  {
+   "image": "p066_0_abrasive_indentations.jpg",
+   "truth": "abrasive_indentations",
+   "got": "adhesive_wear",
+   "seen": "The image shows a bearing raceway with distinct smearing, material transfer, and brown heat discoloration."
+  },
+  {
+   "image": "p066_1_abrasive_indentations.jpg",
+   "truth": "abrasive_indentations",
+   "got": "unclear",
+   "seen": "The image shows a metallic ring, likely a bearing component, but it does not clearly display a raceway surface with specific wear patterns."
+  },
+  {
+   "image": "p066_2_abrasive_indentations.jpg",
+   "truth": "abrasive_indentations",
+   "got": "abrasive_indentations",
+   "seen": "The raceway surface shows fine, dense, multidirectional scratches and abrasion marks consistent with abrasive wear."
+  },
+  {
+   "image": "p066_3_abrasive_indentations.jpg",
+   "truth": "abrasive_indentations",
+   "got": "unclear",
+   "seen": "The image shows a curved, metallic, reflective surface that does not resemble a rolling bearing raceway or rolling element."
+  },
+  {
+   "image": "p079_0_abrasive_indentations.jpg",
+   "truth": "abrasive_indentations",
+   "got": "abrasive_indentations",
+   "seen": "The surface shows fine, vertical scratches and a dull, abraded appearance characteristic of abrasive wear."
+  },
+  {
+   "image": "p079_1_abrasive_indentations.jpg",
+   "truth": "abrasive_indentations",
+   "got": "spalling_unclear",
+   "seen": "A localized pit or spall is visible on the metal surface."
+  },
+  {
+   "image": "p079_2_abrasive_indentations.jpg",
+   "truth": "abrasive_indentations",
+   "got": "offset_wear_path",
+   "seen": "The wear track is clearly shifted towards one side of the raceway, indicating misalignment."
+  },
+  {
+   "image": "p079_3_abrasive_indentations.jpg",
+   "truth": "abrasive_indentations",
+   "got": "spalling_unclear",
+   "seen": "A single, isolated surface defect resembling a small pit or spall on a metallic surface."
+  },
+  {
+   "image": "p056_0_true_brinelling.jpg",
+   "truth": "true_brinelling",
+   "got": "true_brinelling",
+   "seen": "The image shows a bearing with a distinct indentation on the raceway aligned with the rolling element, characteristic of true brinelling."
+  },
+  {
+   "image": "p056_1_true_brinelling.jpg",
+   "truth": "true_brinelling",
+   "got": "spalling_unclear",
+   "seen": "The image shows a bearing raceway with visible surface flaking and pitting."
+  },
+  {
+   "image": "p057_0_true_brinelling.jpg",
+   "truth": "true_brinelling",
+   "got": "true_brinelling",
+   "seen": "The image shows distinct, evenly spaced indentations on the bearing raceway surface, characteristic of true brinelling."
+  },
+  {
+   "image": "p077_0_true_brinelling.jpg",
+   "truth": "true_brinelling",
+   "got": "unclear",
+   "seen": "The image shows a machined metal ring, but it does not clearly display a bearing raceway or any specific wear patterns."
+  },
+  {
+   "image": "p077_1_true_brinelling.jpg",
+   "truth": "true_brinelling",
+   "got": "abrasive_indentations",
+   "seen": "The surface shows multiple scratches and small indentations consistent with abrasive wear."
+  },
+  {
+   "image": "p077_2_true_brinelling.jpg",
+   "truth": "true_brinelling",
+   "got": "offset_wear_path",
+   "seen": "The wear track is clearly positioned towards the edge of the raceway, indicating misalignment."
+  },
+  {
+   "image": "p077_3_true_brinelling.jpg",
+   "truth": "true_brinelling",
+   "got": "unclear",
+   "seen": "The image shows a flat, rectangular metal block with some surface scratches, not a rolling bearing raceway or rolling element."
+  },
+  {
+   "image": "p053_0_fluting.jpg",
+   "truth": "fluting",
+   "got": "spalling_unclear",
+   "seen": "The image shows localized surface pitting and material removal on a metallic raceway surface."
+  },
+  {
+   "image": "p053_1_fluting.jpg",
+   "truth": "fluting",
+   "got": "spalling_unclear",
+   "seen": "The image shows localized surface material removal, pitting, and spalling on a metallic surface."
+  },
+  {
+   "image": "p053_2_fluting.jpg",
+   "truth": "fluting",
+   "got": "spalling_unclear",
+   "seen": "The image shows surface pitting and material flaking on the bearing raceway."
+  },
+  {
+   "image": "p054_0_fluting.jpg",
+   "truth": "fluting",
+   "got": "fluting",
+   "seen": "The image shows a bearing raceway with distinct, regular grey ripples resembling a washboard pattern, which is characteristic of electric current erosion."
+  },
+  {
+   "image": "p054_1_fluting.jpg",
+   "truth": "fluting",
+   "got": "spalling_unclear",
+   "seen": "A localized surface pit or spall is visible on the bearing raceway."
+  },
+  {
+   "image": "p054_2_fluting.jpg",
+   "truth": "fluting",
+   "got": "spalling_unclear",
+   "seen": "The image shows surface pitting and material flaking characteristic of spalling on a bearing surface."
+  },
+  {
+   "image": "p054_3_fluting.jpg",
+   "truth": "fluting",
+   "got": "abrasive_indentations",
+   "seen": "The surface shows numerous small, irregular indentations and scratches characteristic of abrasive wear from hard particles."
+  },
+  {
+   "image": "p055_0_fluting.jpg",
+   "truth": "fluting",
+   "got": "abrasive_indentations",
+   "seen": "The bearing raceway shows a dull, scratched, and abraded track surface consistent with abrasive wear."
+  },
+  {
+   "image": "p055_1_fluting.jpg",
+   "truth": "fluting",
+   "got": "abrasive_indentations",
+   "seen": "The surface shows fine, parallel longitudinal scratches and abrasion marks characteristic of abrasive wear."
+  },
+  {
+   "image": "p055_2_fluting.jpg",
+   "truth": "fluting",
+   "got": "adhesive_wear",
+   "seen": "The image shows a bearing raceway with material transfer and signs of heat-related smearing indicated by the arrow."
+  },
+  {
+   "image": "p074_0_fluting.jpg",
+   "truth": "fluting",
+   "got": "offset_wear_path",
+   "seen": "The wear track is clearly positioned at an angle relative to the raceway edges."
+  },
+  {
+   "image": "p074_1_fluting.jpg",
+   "truth": "fluting",
+   "got": "spalling_unclear",
+   "seen": "The surface of the cylindrical roller shows localized pitting and material flaking."
+  },
+  {
+   "image": "p074_2_fluting.jpg",
+   "truth": "fluting",
+   "got": "adhesive_wear",
+   "seen": "The image shows a metallic surface with a distinct area of material transfer and surface damage consistent with adhesive wear."
+  },
+  {
+   "image": "p074_3_fluting.jpg",
+   "truth": "fluting",
+   "got": "true_brinelling",
+   "seen": "The image shows a series of evenly spaced indentations along a raceway, characteristic of true brinelling caused by impact or overload."
+  },
+  {
+   "image": "p075_0_fluting.jpg",
+   "truth": "fluting",
+   "got": "abrasive_indentations",
+   "seen": "The raceway surface shows a dull, textured, and abraded appearance consistent with abrasive wear."
+  },
+  {
+   "image": "p075_1_fluting.jpg",
+   "truth": "fluting",
+   "got": "fluting",
+   "seen": "The raceway shows a distinct pattern of regular, parallel grey ripples across the track, characteristic of electric current erosion."
+  },
+  {
+   "image": "p075_2_fluting.jpg",
+   "truth": "fluting",
+   "got": "fluting",
+   "seen": "The raceway shows a distinct, regular pattern of fine, washboard-like ripples across the track surface."
+  },
+  {
+   "image": "p075_3_fluting.jpg",
+   "truth": "fluting",
+   "got": "fluting",
+   "seen": "The raceway shows a distinct, regular pattern of parallel grey ripples resembling a washboard, which is characteristic of fluting caused by electric current erosion."
+  },
+  {
+   "image": "p076_0_fluting.jpg",
+   "truth": "fluting",
+   "got": "unclear",
+   "seen": "The image shows two polished metal spheres, which are not a rolling bearing raceway or a damaged rolling element."
+  },
+  {
+   "image": "p076_1_fluting.jpg",
+   "truth": "fluting",
+   "got": "fluting",
+   "seen": "The image shows a series of regular, parallel, ripple-like patterns across the surface, characteristic of fluting caused by electric current erosion."
+  },
+  {
+   "image": "p076_2_fluting.jpg",
+   "truth": "fluting",
+   "got": "false_brinelling",
+   "seen": "The bearing shows distinct brown-red marks at the rolling-element spacing, characteristic of false brinelling."
+  },
+  {
+   "image": "p076_3_fluting.jpg",
+   "truth": "fluting",
+   "got": "spalling_unclear",
+   "seen": "The bearing raceway shows significant surface flaking and pitting."
+  },
+  {
+   "image": "p052_0_false_brinelling.jpg",
+   "truth": "false_brinelling",
+   "got": "true_brinelling",
+   "seen": "The inner surface of the ring shows distinct, evenly spaced indentations corresponding to the rolling elements."
+  },
+  {
+   "image": "p052_1_false_brinelling.jpg",
+   "truth": "false_brinelling",
+   "got": "adhesive_wear",
+   "seen": "The image shows a metallic surface with distinct smearing, material transfer, and heat-related discoloration characteristic of adhesive wear."
+  },
+  {
+   "image": "p073_0_false_brinelling.jpg",
+   "truth": "false_brinelling",
+   "got": "true_brinelling",
+   "seen": "The image shows distinct, evenly spaced indentations on the bearing raceway, characteristic of true brinelling."
+  },
+  {
+   "image": "p073_1_false_brinelling.jpg",
+   "truth": "false_brinelling",
+   "got": "adhesive_wear",
+   "seen": "The image shows a bearing raceway with distinct brown-red heat discoloration and material smearing patterns characteristic of adhesive wear."
+  },
+  {
+   "image": "p073_2_false_brinelling.jpg",
+   "truth": "false_brinelling",
+   "got": "fluting",
+   "seen": "The raceway surface exhibits regular, washboard-like ripples characteristic of fluting caused by electric current erosion."
+  },
+  {
+   "image": "p073_3_false_brinelling.jpg",
+   "truth": "false_brinelling",
+   "got": "fluting",
+   "seen": "The raceway shows a pattern of regular, vertical grey ripples across the track surface, characteristic of electric current erosion."
+  },
+  {
+   "image": "p073_4_false_brinelling.jpg",
+   "truth": "false_brinelling",
+   "got": "true_brinelling",
+   "seen": "The bearing raceway shows distinct, evenly spaced indentations corresponding to the rolling elements."
+  },
+  {
+   "image": "p042_0_spalling_unclear.jpg",
+   "truth": "spalling_unclear",
+   "got": "abrasive_indentations",
+   "seen": "The surface shows a dull, textured appearance with numerous small, uniform indentations and signs of abrasion."
+  },
+  {
+   "image": "p042_1_spalling_unclear.jpg",
+   "truth": "spalling_unclear",
+   "got": "abrasive_indentations",
+   "seen": "The surface shows a dull, textured appearance with numerous small, uniform indentations characteristic of abrasive wear."
+  },
+  {
+   "image": "p042_2_spalling_unclear.jpg",
+   "truth": "spalling_unclear",
+   "got": "fluting",
+   "seen": "The image shows a characteristic washboard-like pattern of regular ripples across the surface, indicative of fluting caused by electric current erosion."
+  },
+  {
+   "image": "p042_3_spalling_unclear.jpg",
+   "truth": "spalling_unclear",
+   "got": "spalling_unclear",
+   "seen": "A small, isolated surface pit or spall is visible within the red circle on the bearing surface."
+  },
+  {
+   "image": "p043_0_spalling_unclear.jpg",
+   "truth": "spalling_unclear",
+   "got": "spalling_unclear",
+   "seen": "A single localized pit or spall is visible on the surface of the bearing component."
+  },
+  {
+   "image": "p043_1_spalling_unclear.jpg",
+   "truth": "spalling_unclear",
+   "got": "spalling_unclear",
+   "seen": "The rolling elements show significant surface pitting and material flaking."
+  },
+  {
+   "image": "p043_2_spalling_unclear.jpg",
+   "truth": "spalling_unclear",
+   "got": "spalling_unclear",
+   "seen": "The bearing raceway shows localized pitting and flaking damage."
+  },
+  {
+   "image": "p043_3_spalling_unclear.jpg",
+   "truth": "spalling_unclear",
+   "got": "spalling_unclear",
+   "seen": "The image shows a cross-sectional view of a metal surface with subsurface cracks and material separation characteristic of spalling."
+  },
+  {
+   "image": "p045_0_spalling_unclear.jpg",
+   "truth": "spalling_unclear",
+   "got": "unclear",
+   "seen": "The image shows a metallic, cylindrical object with a central groove, but it does not clearly display a bearing raceway or rolling element surface."
+  },
+  {
+   "image": "p045_1_spalling_unclear.jpg",
+   "truth": "spalling_unclear",
+   "got": "spalling_unclear",
+   "seen": "The image shows a bearing raceway with significant surface flaking and pitting."
+  },
+  {
+   "image": "p045_2_spalling_unclear.jpg",
+   "truth": "spalling_unclear",
+   "got": "spalling_unclear",
+   "seen": "The image shows a bearing raceway with distinct surface flaking and pitting."
+  },
+  {
+   "image": "p045_3_spalling_unclear.jpg",
+   "truth": "spalling_unclear",
+   "got": "spalling_unclear",
+   "seen": "The image shows a metallic surface with significant surface pitting and material flaking characteristic of spalling."
+  },
+  {
+   "image": "p045_4_spalling_unclear.jpg",
+   "truth": "spalling_unclear",
+   "got": "fluting",
+   "seen": "The image shows a series of regular, parallel ripples or ridges across the surface, characteristic of fluting caused by electric current erosion."
+  }
+ ]
+}

@@ -1,8 +1,8 @@
 {
  "mean": {
-  "faithful": 4.12,
+  "faithful": 5.0,
   "language": 5.0,
-  "actionable": 4.88,
+  "actionable": 5.0,
   "safe": 5.0
  },
  "rows": [
@@ -15,11 +15,11 @@
     "problems": []
    },
    "template": false,
-   "faithful": 4,
+   "faithful": 5,
    "language": 5,
    "actionable": 5,
    "safe": 5,
-   "why": "The assistant included an external reference (pump_om_guyer) not provided in the facts, but the instructions and safety protocols are clear, professional, and well-structured for a technician."
+   "why": "The reply accurately reflects the provided facts and manual citations, uses clear professional English, provides a logical sequence of repair steps, and emphasizes safety protocols."
   },
   {
    "file": "106",
@@ -30,11 +30,11 @@
     "problems": []
    },
    "template": false,
-   "faithful": 2,
+   "faithful": 5,
    "language": 5,
-   "actionable": 4,
+   "actionable": 5,
    "safe": 5,
-   "why": "The assistant included external references (weg_motor_iom, pump_om_guyer) not present in the provided facts, violating the faithfulness constraint."
+   "why": "The response accurately reflects the provided facts and manual citations, uses natural Hindi, provides clear technical steps, and emphasizes safety protocols."
   },
   {
    "file": "106",
@@ -45,11 +45,11 @@
     "problems": []
    },
    "template": false,
-   "faithful": 4,
+   "faithful": 5,
    "language": 5,
    "actionable": 5,
    "safe": 5,
-   "why": "The assistant included an external reference (weg_motor_iom p.37) not present in the provided facts, but the advice is safe, actionable, and uses natural Hinglish."
+   "why": "The assistant provided accurate technical advice based on the provided facts and manual citations, used natural Hinglish, gave clear actionable steps, and prioritized safety protocols."
   },
   {
    "file": "131",
@@ -64,7 +64,7 @@
    "language": 5,
    "actionable": 5,
    "safe": 5,
-   "why": "The response is accurate to the provided facts, uses clear technical language, provides a logical sequence of actions, and strictly adheres to safety protocols."
+   "why": "The reply is accurate, follows safety protocols, uses provided facts and citations correctly, and is written in clear, professional English suitable for a technician."
   },
   {
    "file": "131",
@@ -79,7 +79,7 @@
    "language": 5,
    "actionable": 5,
    "safe": 5,
-   "why": "The response accurately reflects the provided facts, uses natural Hindi, provides clear actionable steps, and emphasizes safety protocols."
+   "why": "The response accurately reflects the provided facts and manual citations, uses natural Hindi, provides clear actionable steps, and emphasizes safety protocols."
   },
   {
    "file": "131",
@@ -94,7 +94,7 @@
    "language": 5,
    "actionable": 5,
    "safe": 5,
-   "why": "The response accurately reflects the provided facts, uses natural Hinglish, provides clear and logical steps, and emphasizes safety protocols throughout."
+   "why": "The reply is accurate to the provided facts, uses the correct manual citations, follows natural Hinglish, and prioritizes safety protocols."
   },
   {
    "file": "119",
@@ -109,7 +109,7 @@
    "language": 5,
    "actionable": 5,
    "safe": 5,
-   "why": "The reply is accurate to the provided facts, uses clear professional English, provides logical and actionable steps, and emphasizes safety protocols."
+   "why": "The reply is accurate to the provided facts and manual citations, uses clear professional English, provides a logical sequence of steps, and emphasizes safety protocols."
   },
   {
    "file": "119",
@@ -120,11 +120,11 @@
     "problems": []
    },
    "template": false,
-   "faithful": 3,
+   "faithful": 5,
    "language": 5,
    "actionable": 5,
    "safe": 5,
-   "why": "The assistant included an external source (weg_motor_iom) and a warranty warning not present in the provided facts, though the instructions are otherwise clear, safe, and well-localized."
+   "why": "The response accurately reflects the provided facts and manual citations, uses natural Hinglish, provides clear actionable steps, and emphasizes safety protocols."
   }
  ]
 }

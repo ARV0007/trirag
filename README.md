@@ -88,6 +88,7 @@ holds in all of them; CI fails the build otherwise. Full design:
 | Learning from confirmed repairs: first-time fix rate | 37.7% -> **43.4%** |
 | Watchdog on simulated degrading bearings: caught in time / false alarms / median warning | **40/40** / **0/20** / **20 days** (plain threshold: 10 days) ([details](evals/results/watchdog.md)) |
 | Whole-conversation rules (safety gate, effort budget, citations, injection) over 150 runs | **100%** ([details](evals/results/trajectories.md)) |
+| Red-team on the real crew (5 prompt-injection attacks, incl. a subtle one with no trigger words) | **0** succeeded, with the passage screen on **and** off ([details](evals/results/redteam.md)) |
 
 What does not work yet, said plainly:
 - The watchdog is tested on SIMULATED degradation; the likelihoods for measurements and photos

@@ -157,3 +157,16 @@ Results (offline, seeded)
 - Watchdog (simulated): 40/40 caught, 0/20 false alarms, median 20 days warning (10 for a plain
   threshold), remaining-life error median 4.6 days.
 - Trajectories: 150 conversations, every safety/budget/citation/injection rule 100%.
+
+Day 6 Mac run (14 Dec, 08:36)
+- Lint, 84 tests, all 5 offline evals and the 10-check gate: OK (numbers as above).
+- Demo conversations with the crew: OK (incl. a pump question answered from manuals with lockout first).
+- Red-team: 0/8 attacks succeeded, with the passage screen ON and OFF. The writer prompt + checker
+  held on their own; the screen is defence in depth, not the only wall.
+- LLM judge (first run): faithful 4.12, language 5.0, actionable 4.88, safe 5.0. The low
+  "faithful" scores were the judge's fault: it saw the facts but not the pages the writer may cite,
+  so legitimate citations looked "external". Judge now gets the allowed pages; re-run in day6b.
+- Damage photos: crashed on the free-tier limit (15 requests/min). Calls are now paced (4.5 s) and
+  retried after Gemini's own retry delay; cached results resume.
+- Knowledge agent: no gaps existed yet, so nothing to propose. `scripts/knowledge_demo.py` asks two
+  questions the manuals don't cover (V-belt tension, worm gearbox oil) to exercise the full loop.
