@@ -88,3 +88,26 @@ def test_search_quota_leaves_the_gap_open_instead_of_crashing(tmp_path):
     gap = {"question": "worm gearbox oil?", "query_en": "worm gearbox oil?"}
     new = E.propose([gap], search=refused, path=tmp_path / "p.json", staging=tmp_path / "s")
     assert new == [] and E.load(tmp_path / "p.json") == []
+
+
+def test_bare_429_is_a_daily_cap_not_a_wait():
+    assert E._has_retry_hint(RuntimeError("429 ... Please retry in 54.5s"))
+    assert not E._has_retry_hint(RuntimeError("429 RESOURCE_EXHAUSTED. You exceeded your current quota"))
+
+
+def test_duckduckgo_results_are_unwrapped_to_real_links():
+    html = ('<a rel="nofollow" class="result__a" href="//duckduckgo.com/l/?uddg='
+            'https%3A%2F%2Fexample.com%2Fworm_gear_manual.pdf&amp;rut=x">Worm <b>Gear</b> Manual</a>'
+            '<a class="result__a" href="https://other.org/a.pdf">Other</a>')
+    rows = E.parse_ddg_html(html)
+    assert [r["url"] for r in rows] == ["https://example.com/worm_gear_manual.pdf", "https://other.org/a.pdf"]
+    assert rows[0]["title"] == "Worm Gear Manual" and rows[0]["via"] == "duckduckgo"
+
+
+def test_search_chain_falls_back_to_duckduckgo(monkeypatch):
+    def refused(q):
+        raise E.SearchUnavailable("quota")
+
+    monkeypatch.setattr(E, "gemini_search", refused)
+    monkeypatch.setattr(E, "ddg_search", lambda q: [{"title": "t", "url": "https://x.org/m.pdf", "via": "duckduckgo"}])
+    assert E.search_chain("worm gearbox oil")[0]["via"] == "duckduckgo"

@@ -69,6 +69,10 @@ def _retry_seconds(err: Exception, default: float = 65.0) -> float:
     return min(float(m.group(1)) + 2, 120.0) if m else default
 
 
+def _has_retry_hint(err: Exception) -> bool:
+    return bool(re.search(r"retry in \d|retryDelay", str(err)))
+
+
 def _is_quota(err: Exception) -> bool:
     return "429" in str(err) or "RESOURCE_EXHAUSTED" in str(err)
 
@@ -99,6 +103,9 @@ def gemini_search(question: str, tries: int = 3, sleep=time.sleep) -> list[dict]
                 last = e
                 if not _is_quota(e):
                     raise
+                if not _has_retry_hint(e):
+                    print(f"  search quota hit ({label}): no retry hint, so a daily/feature cap -> next method")
+                    break
                 wait = _retry_seconds(e)
                 print(f"  search quota hit ({label}, try {attempt + 1}/{tries}), waiting {wait:.0f}s")
                 sleep(wait)
@@ -113,6 +120,56 @@ def gemini_search(question: str, tries: int = 3, sleep=time.sleep) -> list[dict]
                 f["via"] = label
             return found
     raise SearchUnavailable(f"web search refused after retries: {str(last)[:160]}")
+
+
+def ddg_search(question: str, timeout: int = 20) -> list[dict]:
+    """Keyless backup: DuckDuckGo's HTML results page, restricted to PDFs. Real links from a real
+    search engine (no model involved), each still downloaded and vetted by fetch_pdf()."""
+    from urllib.parse import quote_plus
+
+    q = quote_plus(f"{question} manual filetype:pdf")
+    req = urllib.request.Request(f"https://html.duckduckgo.com/html/?q={q}", headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        html = r.read().decode("utf-8", "replace")
+    return parse_ddg_html(html)
+
+
+def parse_ddg_html(html: str) -> list[dict]:
+    from html import unescape
+    from urllib.parse import parse_qs, unquote
+
+    out, seen = [], set()
+    for m in re.finditer(r'<a[^>]+class="result__a"[^>]+href="([^"]+)"[^>]*>(.*?)</a>', html, re.S):
+        href, title = unescape(m.group(1)), re.sub(r"<[^>]+>", "", unescape(m.group(2))).strip()
+        if "uddg=" in href:
+            href = unquote(parse_qs(urlparse(href).query).get("uddg", [href])[0])
+        if href.startswith("//"):
+            href = "https:" + href
+        if href.startswith("http") and href not in seen:
+            seen.add(href)
+            out.append({"title": title, "publisher": urlparse(href).netloc, "url": href, "via": "duckduckgo"})
+    return out
+
+
+def search_chain(question: str) -> list[dict]:
+    """Grounded Gemini -> DuckDuckGo -> ungrounded Gemini (links vetted either way)."""
+    found: list[dict] = []
+    try:
+        found = gemini_search(question)
+    except SearchUnavailable as e:
+        print(f"  gemini: {str(e)[:100]}")
+    real = [f for f in found if f.get("via") == "grounded"]
+    if real:
+        return found
+    try:
+        ddg = ddg_search(question)
+        print(f"  duckduckgo: {len(ddg)} result(s)")
+        found = ddg + found
+    except Exception as e:  # noqa: BLE001
+        print(f"  duckduckgo failed: {str(e)[:100]}")
+    if not found:
+        raise SearchUnavailable("every search method failed")
+    return found
 
 
 class SearchUnavailable(RuntimeError):
@@ -154,8 +211,9 @@ def doc_id_for(title: str, url: str) -> str:
 
 # ----------------------------------------------------------------------------- the three steps
 
-def propose(gap_rows: list[dict] | None = None, search=gemini_search, fetch=fetch_pdf,
+def propose(gap_rows: list[dict] | None = None, search=None, fetch=fetch_pdf,
             path: Path | None = None, staging: Path | None = None, max_per_gap: int = 2) -> list[dict]:
+    search = search or search_chain
     gap_rows = G.read_gaps() if gap_rows is None else gap_rows
     rows = load(path)
     known_urls = {r["url"] for r in rows} | {d.get("url") for d in _manifest_docs()}
@@ -173,6 +231,7 @@ def propose(gap_rows: list[dict] | None = None, search=gemini_search, fetch=fetc
                 continue
             data, final = fetch(cand["url"])
             if data is None:
+                print(f"  rejected {cand['url'][:90]} ({cand.get('via', '?')}): {final}")
                 continue
             known_urls.add(cand["url"])
             pid = len(rows) + 1
