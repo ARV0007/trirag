@@ -1,0 +1,59 @@
+# Runs on every push and pull request. Fast: no models, no databases, no GPU.
+#  1. lint (ruff)          2. unit tests (pytest, offline)
+#  3. offline evals + gate - fails the build if a change breaks a claim in the README
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-ci.txt
+
+      # Light install on purpose: the full project pulls torch, Docling and BGE-M3 (several GB).
+      # The unit tests never load those; they test the physics, reasoning, parsing and API logic.
+      - name: install
+        run: pip install -r requirements-ci.txt
+
+      - name: lint
+        run: ruff check src tests scripts
+
+      - name: unit tests
+        env:
+          PYTHONPATH: src:.
+        run: pytest -q
+
+      - name: offline evals (seeded, no models, a few minutes)
+        env:
+          PYTHONPATH: src:.
+        run: |
+          python scripts/eval_agent.py
+          python scripts/eval_next_action.py
+          python scripts/eval_learning.py
+          python scripts/eval_trajectories.py
+          python scripts/eval_watchdog.py
+
+      - name: eval gate
+        run: python scripts/ci_gate.py
+
+      - name: upload eval results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: |
+            evals/results/agent_reasoning.*
+            evals/results/next_action.*
+            evals/results/learning.*
+            evals/results/trajectories.*
+            evals/results/watchdog.*
