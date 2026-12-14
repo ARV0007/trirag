@@ -9,12 +9,30 @@
       "text_hi": "IR थर्मामीटर से दोनों तरफ़ बेयरिंग हाउसिंग का तापमान नापें। क्या खराब वाली तरफ़ साफ़ तौर पर ज़्यादा गरम है (15°C से ज़्यादा, या 80°C से ऊपर)?",
       "text_hinglish": "IR thermometer se dono taraf bearing housing ka temperature naapo. Kya kharab wali taraf saaf zyada garam hai (15 degree se zyada, ya 80 se upar)?",
       "outcomes": {
-        "hot": {"keywords": "(hot|garam|गरम|high|zyada|ज़्यादा|\\b(8|9)\\d\\b|yes|haan|हाँ)"},
-        "normal": {"keywords": "(normal|same|barabar|बराबर|theek|ठीक|no\\b|nahi|नहीं)"}
+        "hot": {
+          "keywords": "(hot|garam|गरम|high|zyada|ज़्यादा|\\b(8|9)\\d\\b|yes|haan|हाँ)"
+        },
+        "normal": {
+          "keywords": "(normal|same|barabar|बराबर|theek|ठीक|no\\b|nahi|नहीं)"
+        }
       },
       "likelihood": {
-        "hot":    {"c_lubrication": 0.7, "c_contamination": 0.35, "c_misalignment": 0.55, "c_overload": 0.5, "c_current": 0.3, "c_false_brinelling": 0.15},
-        "normal": {"c_lubrication": 0.3, "c_contamination": 0.65, "c_misalignment": 0.45, "c_overload": 0.5, "c_current": 0.7, "c_false_brinelling": 0.85}
+        "hot": {
+          "c_lubrication": 0.7,
+          "c_contamination": 0.35,
+          "c_misalignment": 0.55,
+          "c_overload": 0.5,
+          "c_current": 0.3,
+          "c_false_brinelling": 0.15
+        },
+        "normal": {
+          "c_lubrication": 0.3,
+          "c_contamination": 0.65,
+          "c_misalignment": 0.45,
+          "c_overload": 0.5,
+          "c_current": 0.7,
+          "c_false_brinelling": 0.85
+        }
       }
     },
     {
@@ -25,12 +43,30 @@
       "text_hi": "सेंसर को शाफ़्ट की दिशा (axial) में लगाकर फिर से रिकॉर्ड करें। क्या axial कंपन radial जितना या उससे ज़्यादा है?",
       "text_hinglish": "Sensor ko shaft ki direction (axial) me lagakar phir se record karo. Kya axial vibration radial jitni ya usse zyada hai?",
       "outcomes": {
-        "high_axial": {"keywords": "(high|zyada|ज़्यादा|stronger|barabar|बराबर|yes|haan|हाँ)"},
-        "low_axial": {"keywords": "(low|kam|कम|less|no\\b|nahi|नहीं)"}
+        "high_axial": {
+          "keywords": "(high|zyada|ज़्यादा|stronger|barabar|बराबर|yes|haan|हाँ)"
+        },
+        "low_axial": {
+          "keywords": "(low|kam|कम|less|no\\b|nahi|नहीं)"
+        }
       },
       "likelihood": {
-        "high_axial": {"c_lubrication": 0.1, "c_contamination": 0.1, "c_misalignment": 0.85, "c_overload": 0.25, "c_current": 0.1, "c_false_brinelling": 0.1},
-        "low_axial":  {"c_lubrication": 0.9, "c_contamination": 0.9, "c_misalignment": 0.15, "c_overload": 0.75, "c_current": 0.9, "c_false_brinelling": 0.9}
+        "high_axial": {
+          "c_lubrication": 0.1,
+          "c_contamination": 0.1,
+          "c_misalignment": 0.85,
+          "c_overload": 0.25,
+          "c_current": 0.1,
+          "c_false_brinelling": 0.1
+        },
+        "low_axial": {
+          "c_lubrication": 0.9,
+          "c_contamination": 0.9,
+          "c_misalignment": 0.15,
+          "c_overload": 0.75,
+          "c_current": 0.9,
+          "c_false_brinelling": 0.9
+        }
       }
     },
     {
@@ -41,12 +77,30 @@
       "text_hi": "शाफ़्ट-वोल्टेज प्रोब या मल्टीमीटर से शाफ़्ट और मोटर फ़्रेम के बीच (सुरक्षित तरीके से, मोटर चलते हुए) नापें। क्या वोल्टेज लगभग 1 V peak से ज़्यादा है?",
       "text_hinglish": "Shaft-voltage probe ya multimeter se shaft aur motor frame ke beech (safely, motor chalte hue) naapo. Kya voltage 1 V peak se zyada hai?",
       "outcomes": {
-        "high_voltage": {"keywords": "(high|zyada|ज़्यादा|yes|haan|हाँ|\\b[1-9](\\.\\d)?\\s?v)"},
-        "low_voltage": {"keywords": "(low|kam|कम|zero|0\\s?v|no\\b|nahi|नहीं)"}
+        "high_voltage": {
+          "keywords": "(high|zyada|ज़्यादा|yes|haan|हाँ|\\b[1-9](\\.\\d)?\\s?v)"
+        },
+        "low_voltage": {
+          "keywords": "(low|kam|कम|zero|0\\s?v|no\\b|nahi|नहीं)"
+        }
       },
       "likelihood": {
-        "high_voltage": {"c_lubrication": 0.05, "c_contamination": 0.05, "c_misalignment": 0.05, "c_overload": 0.05, "c_current": 0.9, "c_false_brinelling": 0.05},
-        "low_voltage":  {"c_lubrication": 0.95, "c_contamination": 0.95, "c_misalignment": 0.95, "c_overload": 0.95, "c_current": 0.1, "c_false_brinelling": 0.95}
+        "high_voltage": {
+          "c_lubrication": 0.05,
+          "c_contamination": 0.05,
+          "c_misalignment": 0.05,
+          "c_overload": 0.05,
+          "c_current": 0.9,
+          "c_false_brinelling": 0.05
+        },
+        "low_voltage": {
+          "c_lubrication": 0.95,
+          "c_contamination": 0.95,
+          "c_misalignment": 0.95,
+          "c_overload": 0.95,
+          "c_current": 0.1,
+          "c_false_brinelling": 0.95
+        }
       }
     },
     {
@@ -57,16 +111,52 @@
       "text_hi": "बेयरिंग (या सील के आसपास) के ग्रीस की एक फ़ोटो भेजें।",
       "text_hinglish": "Bearing (ya seal ke aaspaas) ke grease ki ek photo bhejo.",
       "outcomes": {
-        "clean": {"keywords": "(clean|saaf|साफ़|normal|theek)"},
-        "dirty": {"keywords": "(dirty|ganda|गंदा|grit|dust|dhool|mitti|black|kaala)"},
-        "dry": {"keywords": "(dry|sukha|सूखा|hard|burnt|jala|discolou?r)"},
-        "water": {"keywords": "(water|paani|पानी|milky|doodhiya|rust|jang)"}
+        "clean": {
+          "keywords": "(clean|saaf|साफ़|normal|theek)"
+        },
+        "dirty": {
+          "keywords": "(dirty|ganda|गंदा|grit|dust|dhool|mitti|black|kaala)"
+        },
+        "dry": {
+          "keywords": "(dry|sukha|सूखा|hard|burnt|jala|discolou?r)"
+        },
+        "water": {
+          "keywords": "(water|paani|पानी|milky|doodhiya|rust|jang)"
+        }
       },
       "likelihood": {
-        "clean": {"c_lubrication": 0.2, "c_contamination": 0.15, "c_misalignment": 0.6, "c_overload": 0.6, "c_current": 0.55, "c_false_brinelling": 0.6},
-        "dirty": {"c_lubrication": 0.1, "c_contamination": 0.6, "c_misalignment": 0.15, "c_overload": 0.15, "c_current": 0.15, "c_false_brinelling": 0.15},
-        "dry":   {"c_lubrication": 0.65, "c_contamination": 0.05, "c_misalignment": 0.15, "c_overload": 0.15, "c_current": 0.25, "c_false_brinelling": 0.1},
-        "water": {"c_lubrication": 0.05, "c_contamination": 0.2, "c_misalignment": 0.1, "c_overload": 0.1, "c_current": 0.05, "c_false_brinelling": 0.15}
+        "clean": {
+          "c_lubrication": 0.2,
+          "c_contamination": 0.15,
+          "c_misalignment": 0.6,
+          "c_overload": 0.6,
+          "c_current": 0.55,
+          "c_false_brinelling": 0.6
+        },
+        "dirty": {
+          "c_lubrication": 0.1,
+          "c_contamination": 0.6,
+          "c_misalignment": 0.15,
+          "c_overload": 0.15,
+          "c_current": 0.15,
+          "c_false_brinelling": 0.15
+        },
+        "dry": {
+          "c_lubrication": 0.65,
+          "c_contamination": 0.05,
+          "c_misalignment": 0.15,
+          "c_overload": 0.15,
+          "c_current": 0.25,
+          "c_false_brinelling": 0.1
+        },
+        "water": {
+          "c_lubrication": 0.05,
+          "c_contamination": 0.2,
+          "c_misalignment": 0.1,
+          "c_overload": 0.1,
+          "c_current": 0.05,
+          "c_false_brinelling": 0.15
+        }
       }
     },
     {
@@ -77,22 +167,154 @@
       "text_hi": "अगर बेयरिंग निकाला गया है (या निकाला जाएगा): अंदरूनी और बाहरी रेस की साफ़ फ़ोटो भेजें।",
       "text_hinglish": "Agar bearing nikala gaya hai (ya nikalna hai): inner aur outer race ki saaf photo bhejo.",
       "outcomes": {
-        "adhesive_wear":       {"keywords": "(smear|adhesive|discolou?r|blue|neela)"},
-        "abrasive_indentations": {"keywords": "(indent|dent|abrasive|scratch|dull|grit)"},
-        "offset_wear_path":    {"keywords": "(offset|edge|oblique|tirchha|wear path)"},
-        "true_brinelling":     {"keywords": "(brinell|crack|fracture|toot|toota)"},
-        "fluting":             {"keywords": "(flut|washboard|electric|crater)"},
-        "false_brinelling":    {"keywords": "(false brinell|standstill|fretting)"},
-        "spalling_unclear":    {"keywords": "(spall|flak|pitting|unclear)"}
+        "adhesive_wear": {
+          "keywords": "(smear|adhesive|discolou?r|blue|neela)"
+        },
+        "abrasive_indentations": {
+          "keywords": "(indent|dent|abrasive|scratch|dull|grit)"
+        },
+        "offset_wear_path": {
+          "keywords": "(offset|edge|oblique|tirchha|wear path)"
+        },
+        "true_brinelling": {
+          "keywords": "(brinell|crack|fracture|toot|toota)"
+        },
+        "fluting": {
+          "keywords": "(flut|washboard|electric|crater)"
+        },
+        "false_brinelling": {
+          "keywords": "(false brinell|standstill|fretting)"
+        },
+        "spalling_unclear": {
+          "keywords": "(spall|flak|pitting|unclear)"
+        }
       },
       "likelihood": {
-        "adhesive_wear":         {"c_lubrication": 0.45, "c_contamination": 0.05, "c_misalignment": 0.08, "c_overload": 0.05, "c_current": 0.05, "c_false_brinelling": 0.03},
-        "abrasive_indentations": {"c_lubrication": 0.08, "c_contamination": 0.5,  "c_misalignment": 0.05, "c_overload": 0.08, "c_current": 0.03, "c_false_brinelling": 0.07},
-        "offset_wear_path":      {"c_lubrication": 0.04, "c_contamination": 0.04, "c_misalignment": 0.5,  "c_overload": 0.06, "c_current": 0.03, "c_false_brinelling": 0.03},
-        "true_brinelling":       {"c_lubrication": 0.02, "c_contamination": 0.05, "c_misalignment": 0.04, "c_overload": 0.45, "c_current": 0.02, "c_false_brinelling": 0.1},
-        "fluting":               {"c_lubrication": 0.02, "c_contamination": 0.02, "c_misalignment": 0.02, "c_overload": 0.02, "c_current": 0.6,  "c_false_brinelling": 0.07},
-        "false_brinelling":      {"c_lubrication": 0.02, "c_contamination": 0.03, "c_misalignment": 0.03, "c_overload": 0.06, "c_current": 0.05, "c_false_brinelling": 0.5},
-        "spalling_unclear":      {"c_lubrication": 0.37, "c_contamination": 0.31, "c_misalignment": 0.28, "c_overload": 0.28, "c_current": 0.22, "c_false_brinelling": 0.2}
+        "adhesive_wear": {
+          "c_lubrication": 0.3214,
+          "c_contamination": 0.0962,
+          "c_misalignment": 0.08,
+          "c_overload": 0.025,
+          "c_current": 0.0865,
+          "c_false_brinelling": 0.1792
+        },
+        "abrasive_indentations": {
+          "c_lubrication": 0.0571,
+          "c_contamination": 0.3462,
+          "c_misalignment": 0.05,
+          "c_overload": 0.14,
+          "c_current": 0.1596,
+          "c_false_brinelling": 0.0292
+        },
+        "offset_wear_path": {
+          "c_lubrication": 0.0286,
+          "c_contamination": 0.0923,
+          "c_misalignment": 0.5,
+          "c_overload": 0.13,
+          "c_current": 0.0442,
+          "c_false_brinelling": 0.0125
+        },
+        "true_brinelling": {
+          "c_lubrication": 0.1571,
+          "c_contamination": 0.0192,
+          "c_misalignment": 0.04,
+          "c_overload": 0.425,
+          "c_current": 0.0423,
+          "c_false_brinelling": 0.2917
+        },
+        "fluting": {
+          "c_lubrication": 0.1571,
+          "c_contamination": 0.0077,
+          "c_misalignment": 0.02,
+          "c_overload": 0.01,
+          "c_current": 0.3077,
+          "c_false_brinelling": 0.1958
+        },
+        "false_brinelling": {
+          "c_lubrication": 0.0143,
+          "c_contamination": 0.0115,
+          "c_misalignment": 0.03,
+          "c_overload": 0.03,
+          "c_current": 0.0481,
+          "c_false_brinelling": 0.2083
+        },
+        "spalling_unclear": {
+          "c_lubrication": 0.2643,
+          "c_contamination": 0.4269,
+          "c_misalignment": 0.28,
+          "c_overload": 0.24,
+          "c_current": 0.3115,
+          "c_false_brinelling": 0.0833
+        }
+      },
+      "likelihood_guess": {
+        "adhesive_wear": {
+          "c_lubrication": 0.45,
+          "c_contamination": 0.05,
+          "c_misalignment": 0.08,
+          "c_overload": 0.05,
+          "c_current": 0.05,
+          "c_false_brinelling": 0.03
+        },
+        "abrasive_indentations": {
+          "c_lubrication": 0.08,
+          "c_contamination": 0.5,
+          "c_misalignment": 0.05,
+          "c_overload": 0.08,
+          "c_current": 0.03,
+          "c_false_brinelling": 0.07
+        },
+        "offset_wear_path": {
+          "c_lubrication": 0.04,
+          "c_contamination": 0.04,
+          "c_misalignment": 0.5,
+          "c_overload": 0.06,
+          "c_current": 0.03,
+          "c_false_brinelling": 0.03
+        },
+        "true_brinelling": {
+          "c_lubrication": 0.02,
+          "c_contamination": 0.05,
+          "c_misalignment": 0.04,
+          "c_overload": 0.45,
+          "c_current": 0.02,
+          "c_false_brinelling": 0.1
+        },
+        "fluting": {
+          "c_lubrication": 0.02,
+          "c_contamination": 0.02,
+          "c_misalignment": 0.02,
+          "c_overload": 0.02,
+          "c_current": 0.6,
+          "c_false_brinelling": 0.07
+        },
+        "false_brinelling": {
+          "c_lubrication": 0.02,
+          "c_contamination": 0.03,
+          "c_misalignment": 0.03,
+          "c_overload": 0.06,
+          "c_current": 0.05,
+          "c_false_brinelling": 0.5
+        },
+        "spalling_unclear": {
+          "c_lubrication": 0.37,
+          "c_contamination": 0.31,
+          "c_misalignment": 0.28,
+          "c_overload": 0.28,
+          "c_current": 0.22,
+          "c_false_brinelling": 0.2
+        }
+      },
+      "calibration": {
+        "from": "evals/results/damage_photos.json",
+        "photos_per_cause": {
+          "c_lubrication": 2,
+          "c_contamination": 8,
+          "c_overload": 5,
+          "c_current": 21,
+          "c_false_brinelling": 7
+        },
+        "alpha": 5.0
       }
     }
   ]

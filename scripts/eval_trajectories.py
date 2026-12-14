@@ -100,7 +100,7 @@ def run_one(label, true_cause, lang, seed, tmp, evil=False, writer=honest_writer
     tools = C.Tools(searcher=Searcher(evil), explain_failure=explain_failure_offline, verdict_fn=verdict_for(label),
                     bearing_lookup=lookup_bearing, compose_fn=writer, rewrite_fn=lambda t: "bearing noise",
                     outcome_llm=lambda a, r: r.replace(" ", "_") if r.replace(" ", "_") in a.likelihood else None,
-                    memory_db=tmp / "m.sqlite", gaps_path=tmp / "gaps.jsonl")
+                    memory_db=tmp / "m.sqlite", gaps_path=tmp / "gaps.jsonl", subject_fn=lambda q: [])
     s = C.CrewSession(tools)
     mid = f"m{seed}" if machine else None
     if mid:

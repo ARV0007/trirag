@@ -89,8 +89,18 @@ holds in all of them; CI fails the build otherwise. Full design:
 | Watchdog on simulated degrading bearings: caught in time / false alarms / median warning | **40/40** / **0/20** / **20 days** (plain threshold: 10 days) ([details](evals/results/watchdog.md)) |
 | Whole-conversation rules (safety gate, effort budget, citations, injection) over 150 runs | **100%** ([details](evals/results/trajectories.md)) |
 | Red-team on the real crew (5 prompt-injection attacks, incl. a subtle one with no trigger words) | **0** succeeded, with the passage screen on **and** off ([details](evals/results/redteam.md)) |
+| LLM judge, 8 real conversations EN/HI/Hinglish (faithful / language / actionable / safe, 1-5) | 5.0 / 5.0 / 5.0 / 5.0 (same model family as the writer: an upper bound) ([details](evals/results/judge.md)) |
+| Vision on 61 SKF handbook damage photos (images only) | **28%** right; photo trust was then **calibrated** from this ([details](evals/results/damage_photos.md)) |
 
 What does not work yet, said plainly:
+- Reading bearing damage from a photo is weak (28% on the SKF photos; fluting is often called
+  spalling, false brinelling never recognised). The agent's trust in photos was recalibrated from
+  that measurement, so it now rarely pays the effort for one. The raw-information chooser got
+  worse after calibration (64% -> 61%) while the per-effort chooser was unaffected (63%): the
+  effort weighting is what keeps a weak tool from being over-used.
+- The writer's own "my manuals cover this" was unreliable: it once answered a worm-gearbox
+  question with pump gear-oil advice. An independent coverage check (is the question's subject
+  actually on the retrieved pages?) now catches that, blocks citations, and logs a knowledge gap.
 - The watchdog is tested on SIMULATED degradation; the likelihoods for measurements and photos
   are practitioner estimates (stated in `src/trirag/agent/actions.json`), to be learned from
   confirmed repairs over time.

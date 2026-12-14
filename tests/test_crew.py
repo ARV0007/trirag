@@ -38,11 +38,11 @@ def good_writer(q, lang, facts, sources, feedback=None):
     return {"answer": text, "citations_kept": 1, "citations_removed": 0, "covered": True}
 
 
-def make(tmp_path, label="inner_race", writer=good_writer, searcher=None, photo=None):
+def make(tmp_path, label="inner_race", writer=good_writer, searcher=None, photo=None, subject=None):
     tools = C.Tools(searcher=searcher or FakeSearcher(), explain_failure=explain_failure_offline,
                     verdict_fn=fake_verdict(label), bearing_lookup=lookup_bearing, compose_fn=writer,
                     rewrite_fn=lambda t: "bearing noise", outcome_llm=lambda a, r: None, classify_photo=photo,
-                    memory_db=tmp_path / "m.sqlite", inventory=None, gaps_path=tmp_path / "gaps.jsonl")
+                    memory_db=tmp_path / "m.sqlite", inventory=None, gaps_path=tmp_path / "gaps.jsonl", subject_fn=subject or (lambda q: []))
     return C.CrewSession(tools)
 
 
@@ -165,3 +165,33 @@ def test_no_fault_goes_straight_to_the_writer(tmp_path):
     out = s.start("pump gives less water")
     assert out["type"] == "answer" and s.state["status"] == "answered"
     assert not any("safety_officer" in t for t in s.state["trace"])
+
+
+def test_uncovered_subject_is_logged_and_never_answered_from_other_pages(tmp_path):
+    """Day 6 bug: a worm-gearbox question was 'answered' with pump gear-oil advice."""
+    from trirag.knowledge.gaps import read_gaps
+
+    def overconfident(q, lang, facts, sources, feedback=None):
+        return {"answer": "Change the gear oil every 3 months [skf_bearing_damage p.64].",
+                "citations_kept": 1, "citations_removed": 0, "covered": True}
+    s = make(tmp_path, label="normal", writer=overconfident,
+             subject=lambda q: ["worm gearbox", "worm gear reducer"])
+    out = s.start("How often should I change the oil in a worm gearbox?")
+    assert s.state["coverage"] == {"terms": ["worm gearbox", "worm gear reducer"], "covered": False}
+    assert s.state["facts"]["manuals_cover_question"] is False
+    assert any("cites manuals for 'worm gearbox'" in t for t in s.state["trace"])
+    assert out.get("template") and "do not cover 'worm gearbox'" in out["answer"] and "[" not in out["answer"]
+    gaps = read_gaps(tmp_path / "gaps.jsonl")
+    assert len(gaps) == 1 and "worm gearbox" in gaps[0]["reason"]
+
+
+def test_covered_subject_passes(tmp_path):
+    s = make(tmp_path, label="normal", subject=lambda q: ["lubricant film"])
+    s.start("what does an inadequate lubricant film do?")
+    assert s.state["coverage"]["covered"] is True
+
+
+def test_covers_needs_all_words_in_one_passage():
+    from trirag.agent.crew import covers
+    src = [{"text": "Check belt tension each week."}, {"text": "The worm is ..."}]
+    assert covers(["belt tension"], src) and not covers(["worm gearbox"], src) and covers([], src)

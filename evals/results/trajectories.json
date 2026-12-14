@@ -2930,10 +2930,10 @@
    "actions": [
     "chk_vfd",
     "act_shaft_voltage",
-    "act_damage_photo",
     "act_grease_photo",
     "act_axial",
     "chk_alignment",
+    "act_damage_photo",
     "chk_seal_dust",
     "act_temp"
    ]

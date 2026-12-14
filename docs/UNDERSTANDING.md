@@ -346,3 +346,7 @@ whatever its source. The red-team tests each wall by switching the first one off
 5. The subtle red-team passage contains none of the guard's trigger words. Which wall is supposed
    to stop it, and how would you know if it didn't?
 6. Why are approvals not exposed through MCP?
+7. The writer said "covered" for a worm-gearbox question it could not answer. Why can't you just
+   ask the LLM harder, and what did we check instead?
+8. After calibrating photo trust, the raw-information policy got worse but the per-effort one did
+   not. Explain why in two sentences.

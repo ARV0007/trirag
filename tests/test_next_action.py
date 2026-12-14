@@ -17,7 +17,7 @@ def test_question_action_matches_day3_bayes():
 def test_actions_file_is_a_proper_probability_model():
     for a in N.load_actions():
         for c in BELIEF:
-            assert abs(sum(a.p(o, c) for o in a.likelihood) - 1) < 1e-6, (a.id, c)
+            assert abs(sum(a.p(o, c) for o in a.likelihood) - 1) < 1e-3, (a.id, c)   # 4-decimal rounding
 
 
 def test_chooses_by_gain_per_effort_and_respects_budget():
@@ -53,3 +53,12 @@ def test_shaft_voltage_settles_the_current_question():
     v = next(a for a in N.load_actions() if a.id == "act_shaft_voltage")
     after = N.update(BELIEF, v, "high_voltage")
     assert max(after, key=after.get) == "c_current"
+
+
+def test_damage_photo_trust_is_calibrated_from_measurements():
+    import json
+    a = json.loads(N.ACTIONS_FILE.read_text())
+    photo = next(x for x in a["actions"] if x["id"] == "act_damage_photo")
+    assert "calibration" in photo and photo["calibration"]["photos_per_cause"]
+    # measured: fluting photos were recognised far less often than first guessed
+    assert photo["likelihood"]["fluting"]["c_current"] < photo["likelihood_guess"]["fluting"]["c_current"]

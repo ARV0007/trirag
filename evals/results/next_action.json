@@ -10,9 +10,9 @@
   "avg_effort": 5.25
  },
  "smart_gain@1.0": {
-  "top1": 0.643,
-  "top3": 0.874,
-  "avg_effort": 4.66
+  "top1": 0.608,
+  "top3": 0.858,
+  "avg_effort": 5.25
  },
  "smart_per_effort@1.0": {
   "top1": 0.63,
@@ -30,9 +30,9 @@
   "avg_effort": 5.12
  },
  "smart_gain@0.8": {
-  "top1": 0.545,
-  "top3": 0.828,
-  "avg_effort": 4.66
+  "top1": 0.519,
+  "top3": 0.817,
+  "avg_effort": 5.24
  },
  "smart_per_effort@0.8": {
   "top1": 0.53,

@@ -170,3 +170,15 @@ Day 6 Mac run (14 Dec, 08:36)
   retried after Gemini's own retry delay; cached results resume.
 - Knowledge agent: no gaps existed yet, so nothing to propose. `scripts/knowledge_demo.py` asks two
   questions the manuals don't cover (V-belt tension, worm gearbox oil) to exercise the full loop.
+
+Day 6b Mac run (14 Dec, 08:47) and fixes
+- Damage photos: 61 SKF photos, 28% right, 10% unclear; evidence moved belief toward the true
+  cause in 37%. Fluting -> often "spalling"; false brinelling never recognised.
+- -> `scripts/calibrate_photo_likelihoods.py`: photo likelihoods rebuilt from the measured
+  confusion (smoothed toward the old guess, worth 5 photos). P(fluting | current) 0.60 -> 0.31.
+  next_action re-run: per-effort 63.0% (unchanged), raw-gain 64.3% -> 60.8% at more effort.
+- LLM judge with the allowed pages shown: 5.0 / 5.0 / 5.0 / 5.0 on all 8 conversations.
+- Knowledge demo: V-belt tension IS in WEG/Guyer (correctly answered). Worm gearbox is in no
+  manual, yet the writer said covered and gave pump gear-oil advice. -> independent coverage check
+  in the researcher (subject terms must appear on a retrieved page), checker blocks citations for
+  uncovered subjects, safe template says so, gap logged. 3 new tests. 88 tests.

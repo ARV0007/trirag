@@ -119,6 +119,7 @@ class State(TypedDict, total=False):
     photo_mime: str
     sources: list
     dropped_sources: list
+    coverage: dict
     safety_asked: bool
     safety_confirmed: bool
     parts: dict
@@ -137,7 +138,7 @@ class Tools:
 
     def __init__(self, searcher=None, explain_failure=None, verdict_fn=None, bearing_lookup=None,
                  compose_fn=None, rewrite_fn=None, outcome_llm=None, classify_photo=None,
-                 memory_db=None, inventory=None, gaps_path=None):
+                 memory_db=None, inventory=None, gaps_path=None, subject_fn=None):
         if searcher is None:
             from trirag.retrieval.search import HybridSearcher
             searcher = HybridSearcher()
@@ -156,6 +157,7 @@ class Tools:
         self.memory_db = memory_db        # None = the default machine memory
         self.inventory = inventory
         self.gaps_path = gaps_path
+        self.subject = subject_fn or llm_subject
 
 
 def llm_outcome(action: N.Action, reply: str) -> str | None:
@@ -170,6 +172,32 @@ def llm_outcome(action: N.Action, reply: str) -> str | None:
     except Exception:  # noqa: BLE001
         return None
     return out if out in action.likelihood else None
+
+
+def llm_subject(query_en: str) -> list[str]:
+    """What exactly is the question about? -> ["worm gearbox", "worm gear reducer", ...].
+    Used to check that retrieved pages really cover it (the writer's own claim is not enough:
+    on Day 6 it 'answered' a worm-gearbox question with pump gear-oil advice)."""
+    from trirag.llm import json_call
+    prompt = ("A maintenance technician asked: " + query_en + "\nName the specific equipment, component or "
+              "procedure the question is about, as 1 short English term, plus up to 3 common synonyms a manual "
+              'might use. Lower case. Return JSON only: {"subject": "...", "synonyms": ["..."]}')
+    try:
+        out = json_call(prompt)
+    except Exception:  # noqa: BLE001
+        return []
+    return [t.lower() for t in [out.get("subject", "")] + list(out.get("synonyms") or []) if t]
+
+
+def covers(terms: list[str], sources: list[dict]) -> bool:
+    """A term is covered if all its words (3+ letters) appear in one retrieved passage."""
+    if not terms:
+        return True                       # could not tell: do not block
+    for t in terms:
+        words = [w for w in re.findall(r"[a-z0-9-]+", t.lower()) if len(w) >= 3]
+        if words and any(all(w in x.get("text", "").lower() for w in words) for x in sources):
+            return True
+    return False
 
 
 def _t(s: State, line: str) -> list:
@@ -305,7 +333,16 @@ def build_crew(tools: Tools):
         if dropped:
             line += f"; DROPPED {len(dropped)} passage(s) with instruction-like/unsafe text: " + \
                     ", ".join(f"{x['doc_id']} p{x['pages']}" for x in dropped)
-        return {"sources": kept, "dropped_sources": dropped, "trace": _t(s, line)}
+        coverage = {"terms": [], "covered": True}
+        if not s.get("causes"):                       # manual-only question: are its subject's pages here?
+            terms = tools.subject(s.get("query_en") or s["question"])
+            coverage = {"terms": terms, "covered": covers(terms, kept)}
+            if not coverage["covered"]:
+                from trirag.knowledge.gaps import log_gap
+                log_gap(s["question"], s.get("query_en", ""), s.get("lang", "en"),
+                        f"subject not in retrieved manuals: {terms[0]}", tools.gaps_path)
+                line += f"; manuals do NOT cover '{terms[0]}' -> knowledge gap logged"
+        return {"sources": kept, "dropped_sources": dropped, "coverage": coverage, "trace": _t(s, line)}
 
     def reasoner(s: State) -> State:
         belief = s.get("belief") or {}
@@ -414,6 +451,10 @@ def build_crew(tools: Tools):
             facts["machine_history"] = {k: h.get(k) for k in ("days_since_greasing", "past_confirmed_causes", "past_failed_fixes")}
         if s.get("parts"):
             facts["parts"] = s["parts"]
+        cov = s.get("coverage") or {}
+        if cov and not cov.get("covered", True):
+            facts["manuals_cover_question"] = False
+            facts["subject"] = cov["terms"][0]
         if needs_safety(s):
             facts["repair_steps_locked"] = not s.get("safety_confirmed", False)
             facts["safety"] = "Machine isolated, locked and tagged before any work." if s.get("safety_confirmed") \
@@ -426,7 +467,7 @@ def build_crew(tools: Tools):
         out = tools.compose(s["question"], s["lang"], facts, sources, feedback) if feedback else \
             tools.compose(s["question"], s["lang"], facts, sources)
         revisions = s.get("revisions", 0) + (1 if feedback else 0)
-        if out.get("covered") is False and not s.get("belief"):
+        if out.get("covered") is False and not s.get("belief") and (s.get("coverage") or {}).get("covered", True):
             from trirag.knowledge.gaps import log_gap
             log_gap(s["question"], s.get("query_en", ""), s.get("lang", "en"), "writer: manuals do not cover it",
                     tools.gaps_path)
@@ -457,6 +498,9 @@ def build_crew(tools: Tools):
                 problems.append("no safety / lockout note")
             if not s.get("safety_confirmed") and re.search(REPAIR_WORDS, low):
                 problems.append("gives repair steps before lockout was confirmed")
+        cov = s.get("coverage") or {}
+        if cov and not cov.get("covered", True) and re.search(r"\[[a-z0-9_]+ p\.", text):
+            problems.append(f"cites manuals for '{cov['terms'][0]}', which they do not cover")
         if s["draft"].get("citations_removed", 0) > 0:
             problems.append(f"{s['draft']['citations_removed']} invented citation(s) removed")
         ok = not problems
@@ -519,6 +563,10 @@ def safe_template(s: State) -> dict:
         parts.append(f"Most likely cause: {row['cause']} ({s['belief'][cid]:.0%}).")
         if s.get("safety_confirmed"):
             parts.append(f"Fix: {row['fix']} [{row['doc_id']} p.{row['pages'][0]}]")
+    cov = s.get("coverage") or {}
+    if cov and not cov.get("covered", True):
+        parts.append(f"My manuals do not cover '{cov['terms'][0]}' yet. I have logged it so a suitable manual "
+                     "can be found and added (after approval). Please follow the equipment maker's manual.")
     parts.append("Safety: switch off, lock and tag the isolator and verify zero energy before any work.")
     # The template is plain English on purpose: it is the last resort after the LLM failed review
     # twice, and a correct English answer beats a fluent wrong one. `template: True` tells the UI.

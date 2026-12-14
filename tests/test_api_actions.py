@@ -51,7 +51,7 @@ def _crew_tools(tmp_path):
     from trirag.graph.query import explain_failure_offline
     return C.Tools(searcher=FakeSearcher(), explain_failure=explain_failure_offline,
                    verdict_fn=fake_verdict("inner_race"), bearing_lookup=lookup_bearing, compose_fn=good_writer,
-                   rewrite_fn=lambda t: t, outcome_llm=lambda a, r: None, memory_db=tmp_path / "m.sqlite")
+                   rewrite_fn=lambda t: t, outcome_llm=lambda a, r: None, memory_db=tmp_path / "m.sqlite", subject_fn=lambda q: [])
 
 
 def _client(monkeypatch, tmp_path):

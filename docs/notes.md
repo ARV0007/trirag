@@ -153,3 +153,8 @@
 - A test hung forever: my helper re-asked the lockout question while the fake technician kept
   saying "no". Every test loop now has a hard stop.
 - `.github/` can't be written by remote tools: the CI workflow file is sent separately.
+- An LLM's self-report ("covered: true") is not evidence. Check claims against something outside
+  the LLM: here, do the question's subject words appear on a retrieved page?
+- Measure a tool, then trust it accordingly: the photo likelihoods were a guess (0.45-0.60 on the
+  diagonal); measured vision accuracy was 28%. Calibrating with a Dirichlet-style mix (data +
+  guess worth 5 photos) keeps small classes (2 adhesive-wear photos) from swinging wildly.
