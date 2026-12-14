@@ -17,6 +17,9 @@ GAPS = Path(__file__).resolve().parents[3] / "data" / "processed" / "knowledge_g
 def log_gap(question: str, query_en: str, lang: str, reason: str, path: Path | None = None) -> dict:
     path = path or GAPS                      # read at call time
     path.parent.mkdir(parents=True, exist_ok=True)
+    for old in read_gaps(path):              # same open gap already logged: don't pile up duplicates
+        if old["question"] == question and old["reason"] == reason:
+            return old
     row = {"t": time.time(), "question": question, "query_en": query_en, "lang": lang,
            "reason": reason, "status": "open"}
     with path.open("a") as f:

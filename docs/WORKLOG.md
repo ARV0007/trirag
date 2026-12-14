@@ -190,3 +190,16 @@ Day 6b Mac run (14 Dec, 08:47) and fixes
 - **Fix (Day 6d):** `gemini_search` reads the retry delay and retries 3×. If grounded search is still refused, it asks the model for PDF links without search (each one is still downloaded and vetted by `fetch_pdf`, so a made-up link can never become a proposal). If everything fails it raises `SearchUnavailable`; `propose()` leaves the gap open instead of crashing. `knowledge_demo.py --propose-only` re-runs the search without spending quota re-asking questions. +2 tests (90).
 - **Day 6d run:** grounded search still refused after 70 s + 3×65 s, with no retry hint → not the per-minute limit but a free-tier cap on Search grounding. The plain-model fallback produced links that all failed vetting (the script didn't say why).
 - **Fix:** a bare 429 (no "retry in") now skips straight to the next method instead of waiting. A new backup uses DuckDuckGo's keyless HTML results filtered to PDFs (real links from a real search engine) before the plain-model fallback. Each rejected link prints its reason. +3 tests (93).
+
+## Day 6e — the knowledge loop closed, with the real models
+
+- DuckDuckGo backup found 10 results; 1 "PDF" link rejected (it wasn't one); 2 proposals: Force
+  Control worm-gear reducer service manual (2.1 MB) and Rexnord 128-010 (0.2 MB).
+- Human approved #1 -> 63 chunks indexed, 0 dropped by the injection screen -> gap re-check found
+  the new manual in the top 5 -> gap `resolved`.
+- Same question again: "change the oil every twelve months … more often in dirty environments"
+  cited [kb_…forcecontro_2bf4f1 p.9]; "the manuals do not specify the exact oil grade".
+- Bug found: the writer flagged that answer `covered=false` because one part (oil grade) was
+  missing, which re-opened a full gap. **Fix:** coverage is now full / partial / none; partial keeps
+  the citations and logs a gap for only the missing part ("(specifically: oil grade)"); duplicate
+  open gaps are merged. +2 tests (95). The run's stray gap was relabelled as the partial gap it was.

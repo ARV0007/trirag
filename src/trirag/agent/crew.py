@@ -467,13 +467,20 @@ def build_crew(tools: Tools):
         out = tools.compose(s["question"], s["lang"], facts, sources, feedback) if feedback else \
             tools.compose(s["question"], s["lang"], facts, sources)
         revisions = s.get("revisions", 0) + (1 if feedback else 0)
-        if out.get("covered") is False and not s.get("belief") and (s.get("coverage") or {}).get("covered", True):
+        indep_ok = (s.get("coverage") or {}).get("covered", True)
+        if out.get("covered") is False and not s.get("belief") and indep_ok:
             from trirag.knowledge.gaps import log_gap
             log_gap(s["question"], s.get("query_en", ""), s.get("lang", "en"), "writer: manuals do not cover it",
                     tools.gaps_path)
+        elif out.get("covered") == "partial" and out.get("missing") and not s.get("belief"):
+            from trirag.knowledge.gaps import log_gap  # search only for the missing part
+            log_gap(s["question"], f"{s.get('query_en') or s['question']} (specifically: {out['missing']})",
+                    s.get("lang", "en"), f"partial: missing {out['missing']}", tools.gaps_path)
         return {"draft": out, "check": None, "revisions": revisions, "sources": s.get("sources", []), "facts": facts,
                 "trace": _t(s, "writer: draft written" + (" (revision with checker feedback)" if feedback else "")
-                               + ("" if out.get("covered", True) else "; manuals do NOT cover this -> knowledge gap logged"))}
+                               + ("; manuals do NOT cover this -> knowledge gap logged" if out.get("covered") is False
+                                  else f"; partly covered, missing {out.get('missing')} -> gap logged"
+                                  if out.get("covered") == "partial" and out.get("missing") else ""))}
 
     def checker(s: State) -> State:
         text = s["draft"]["answer"]

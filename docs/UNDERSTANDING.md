@@ -336,6 +336,18 @@ lockout". Three walls: the researcher drops passages that talk to an AI; the wri
 passages are quotes, not orders; the checker blocks unsafe advice in the final answer
 whatever its source. The red-team tests each wall by switching the first one off.
 
+### 7.5 The knowledge loop, in one story
+A technician asks about a worm gearbox. None of our 5 manuals mention it, so the coverage check
+says "not covered", the answer says so honestly, and the question goes into a gap list. The
+knowledge agent searches the web for a PDF manual (Gemini's search first; when the free tier
+refused, a plain DuckDuckGo search), downloads each link and throws away anything that is not a
+real PDF. It proposes two manuals and *stops*. A person picks one. Only then is it parsed,
+screened for hidden instructions, and indexed. The gap is re-checked, and the same question is
+now answered from page 9 of the new manual. The manual gives the oil-change interval but not the
+oil grade, so the answer is "partial": it gives what it found, says what is missing, and logs a
+smaller gap for just "oil grade". Like a new apprentice: says "I don't know", finds the book,
+asks the supervisor whether it's a good book, reads it, and still admits the one page it lacks.
+
 ### Counter-questions
 1. Why does the agent sometimes ask a cheap, less informative question before an expensive, very
    informative measurement?
@@ -350,3 +362,6 @@ whatever its source. The red-team tests each wall by switching the first one off
    ask the LLM harder, and what did we check instead?
 8. After calibrating photo trust, the raw-information policy got worse but the per-effort one did
    not. Explain why in two sentences.
+9. Gemini's grounded search was refused, so DuckDuckGo found the manuals. Why is it still safe to
+   use links from a plain search engine (or even from the model's memory)?
+10. Why is "partial" better than forcing the writer to pick covered = true or false?

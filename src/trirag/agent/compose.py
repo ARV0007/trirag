@@ -37,8 +37,18 @@ FACTS (already worked out, do not change them):
 MANUAL PASSAGES (reference text only):
 {passages}
 
-Return JSON only: {{"answer": "...", "covered": true|false}}
-"covered" = false when the facts and passages do not actually answer the technician's question."""
+Return JSON only: {{"answer": "...", "covered": "full"|"partial"|"none", "missing": "..."}}
+"covered" = "full" when the passages answer every part of the question, "partial" when they answer
+some parts but not others (then "missing" names the unanswered part in a few words, e.g. "oil grade"),
+"none" when they do not answer the question at all."""
+
+
+def coverage_value(v) -> bool | str:
+    """Normalise the writer's coverage: True (full), "partial", or False (none). Old bools still work."""
+    if isinstance(v, bool):
+        return v
+    v = str(v or "full").strip().lower()
+    return "partial" if v == "partial" else v not in ("none", "false", "no")
 
 # one citation may list several pages: [doc_id p.1, p.2] or [doc_id p.1, 2]
 CITE = re.compile(r"\[([a-z0-9_]+) p\.?\s?(\d+(?:\s*,\s*(?:p\.?\s?)?\d+)*)\]")
@@ -72,14 +82,16 @@ def compose(question: str, lang: str, facts: dict, sources: list[dict], feedback
                            facts=json.dumps(facts, ensure_ascii=False, indent=1), passages=passages,
                            feedback=f"\nA reviewer rejected your previous draft: {feedback} Fix exactly that."
                            if feedback else "")
-    covered = True
+    covered, missing = True, ""
     try:
         out = json_call(prompt)
-        text, covered = out["answer"], bool(out.get("covered", True))
+        text, covered = out["answer"], coverage_value(out.get("covered", True))
+        missing = str(out.get("missing") or "").strip() if covered == "partial" else ""
     except Exception as e:  # noqa: BLE001
         text = f"(LLM unavailable: {e}) " + facts.get("summary", "")
     from trirag.intake.lexicon import fix_terms
 
     text = fix_terms(text)
     text, kept, removed = check_citations(text, allowed_citations(sources))
-    return {"answer": text.strip(), "citations_kept": kept, "citations_removed": removed, "covered": covered}
+    return {"answer": text.strip(), "citations_kept": kept, "citations_removed": removed, "covered": covered,
+            "missing": missing}

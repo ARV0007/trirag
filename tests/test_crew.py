@@ -195,3 +195,27 @@ def test_covers_needs_all_words_in_one_passage():
     from trirag.agent.crew import covers
     src = [{"text": "Check belt tension each week."}, {"text": "The worm is ..."}]
     assert covers(["belt tension"], src) and not covers(["worm gearbox"], src) and covers([], src)
+
+
+def test_partial_answer_keeps_citations_and_logs_only_the_missing_part(tmp_path):
+    """Day 6e: the new manual gave the interval but not the oil grade -> partial, not 'uncovered'."""
+    from trirag.knowledge.gaps import read_gaps
+
+    def partial(q, lang, facts, sources, feedback=None):
+        return {"answer": "Change the oil every 12 months [skf_bearing_damage p.64]. Grade not given. "
+                          "Isolate, lock, tag and verify zero energy first.",
+                "citations_kept": 1, "citations_removed": 0, "covered": "partial", "missing": "oil grade"}
+    s = make(tmp_path, label="normal", writer=partial)
+    for _ in range(2):                                  # asked twice -> still one gap
+        out = s.start("How often should I change the oil in the gearbox, and which grade?")
+    assert out["type"] == "answer" and "[skf_bearing_damage p.64]" in out["answer"]
+    gaps = read_gaps(tmp_path / "gaps.jsonl")
+    assert len(gaps) == 1 and gaps[0]["reason"] == "partial: missing oil grade"
+    assert "(specifically: oil grade)" in gaps[0]["query_en"]
+
+
+def test_coverage_value_normalises_old_and_new_forms():
+    from trirag.agent.compose import coverage_value
+    assert coverage_value(True) is True and coverage_value(False) is False
+    assert coverage_value("full") is True and coverage_value("none") is False
+    assert coverage_value("partial") == "partial" and coverage_value(None) is True

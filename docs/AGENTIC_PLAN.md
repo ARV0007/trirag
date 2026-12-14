@@ -27,5 +27,5 @@ Order matters: 1 is the foundation (2, 3 and 6 need history), 5 restructures the
 | 4 | Damage photo | done, live eval on Mac | 61 SKF handbook photos, images only (`damage_photos.md`) |
 | 5 | Agent crew + safety officer + checker | done | API, UI, MCP, CLI all use the crew; 10 tests |
 | 6 | Watchdog | done | 40/40 simulated failures caught, 0/20 false alarms, median 20 d warning vs 10 (`watchdog.md`) |
-| 7 | Self-extending knowledge | done | propose -> human approve -> screened ingest -> gap re-check; 4 tests |
+| 7 | Self-extending knowledge | done, run live | worm-gearbox gap -> DuckDuckGo found 2 manuals -> approved -> 63 chunks -> gap resolved -> answered from p.9; partial-coverage gap for oil grade; 9 tests |
 | 8 | Evals + red-team | done | 150 trajectories, every rule 100%; live judge + red-team on Mac (`judge.md`, `redteam.md`) |

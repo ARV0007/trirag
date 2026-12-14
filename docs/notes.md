@@ -158,3 +158,11 @@
 - Measure a tool, then trust it accordingly: the photo likelihoods were a guess (0.45-0.60 on the
   diagonal); measured vision accuracy was 28%. Calibrating with a Dirichlet-style mix (data +
   guess worth 5 photos) keeps small classes (2 adhesive-wear photos) from swinging wildly.
+
+## Day 6e notes
+- Free-tier Gemini: Google-search grounding can be capped separately from normal calls; a 429 with
+  no "retry in" hint means waiting won't help -> move to the next search method.
+- Never trust a link because of where it came from; trust it because you downloaded it and it is
+  really a PDF, and because a human approved it.
+- "Partly answered" is a real state. Forcing it into yes/no either hides the gap or throws away a
+  good answer.

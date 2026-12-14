@@ -181,8 +181,11 @@ Around the crew:
   confirmed causes update the priors (Dirichlet counts, this machine x2).
 - **Watchdog** (`watchdog/`): daily readings -> fault-score trend -> remaining life with a range ->
   DRAFT work order when the alarm is <= 21 days away; also runs the closed-loop review.
-- **Knowledge agent** (`knowledge/extend.py`): gaps -> Gemini grounded search -> vetted PDF
-  proposals -> human approval -> parse, screen, index -> gap re-check.
+- **Knowledge agent** (`knowledge/extend.py`): gaps -> search chain (Gemini grounded search ->
+  DuckDuckGo PDF results -> plain Gemini, every link downloaded and checked to be a real PDF) ->
+  proposals -> human approval -> parse, screen, index -> gap re-check. The writer reports coverage
+  as full / partial / none; a partial answer keeps its citations and logs a gap for only the
+  missing part (e.g. "oil grade"), so the next search is narrow. Duplicate open gaps are merged.
 - **Photos as evidence** (`intake/photo_evidence.py`): vision picks an outcome label, Bayes reasons.
 
 Human-in-the-loop points (never automated): lockout confirmation, work-order approval,

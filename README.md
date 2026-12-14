@@ -101,6 +101,12 @@ What does not work yet, said plainly:
 - The writer's own "my manuals cover this" was unreliable: it once answered a worm-gearbox
   question with pump gear-oil advice. An independent coverage check (is the question's subject
   actually on the retrieved pages?) now catches that, blocks citations, and logs a knowledge gap.
+- **The knowledge loop, run for real (Day 6e):** worm-gearbox question -> "manuals don't cover
+  it", gap logged -> search (Gemini's Google-search grounding was capped on the free tier, so the
+  DuckDuckGo backup ran; 1 fake PDF link rejected) -> 2 manuals proposed -> human approved one ->
+  63 chunks indexed, 0 dropped by the injection screen -> gap re-checked and resolved -> the same
+  question answered from the new manual ("every twelve months", cited p.9). The manual has no oil
+  grade, so the answer says so and logs a *partial* gap for just that part.
 - The watchdog is tested on SIMULATED degradation; the likelihoods for measurements and photos
   are practitioner estimates (stated in `src/trirag/agent/actions.json`), to be learned from
   confirmed repairs over time.
