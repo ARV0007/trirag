@@ -1,9 +1,9 @@
 import numpy as np
 import pytest
 
-from mistri.vibration.bearings import lookup_bearing
-from mistri.vibration.diagnose import diagnose
-from mistri.vibration.envelope import envelope_spectrum
+from trirag.vibration.bearings import lookup_bearing
+from trirag.vibration.diagnose import diagnose
+from trirag.vibration.envelope import envelope_spectrum
 
 FS = 12_000
 RPM = 1797

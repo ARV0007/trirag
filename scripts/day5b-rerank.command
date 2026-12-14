@@ -15,8 +15,8 @@ step "1. reranker training (Apple GPU)"
 uv run python scripts/finetune_reranker.py train || echo RERANK_TRAIN_FAILED
 
 step "2. retrieval eval with the fine-tuned reranker"
-if [ -f data/processed/models/reranker-mistri/config.json ]; then
-  RERANK_MODEL=data/processed/models/reranker-mistri MISTRI_EVAL_NAME=retrieval_finetuned \
+if [ -f data/processed/models/reranker-trirag/config.json ]; then
+  RERANK_MODEL=data/processed/models/reranker-trirag TRIRAG_EVAL_NAME=retrieval_finetuned \
     uv run python scripts/eval_retrieval.py | head -14
 else
   echo "no fine-tuned model saved - skipped"

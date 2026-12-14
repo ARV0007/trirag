@@ -18,9 +18,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from mistri.vibration.bearings import lookup_bearing  # noqa: E402
-from mistri.vibration.diagnose import diagnose  # noqa: E402
-from mistri.vibration.mfpt import load_all, windows  # noqa: E402
+from trirag.vibration.bearings import lookup_bearing  # noqa: E402
+from trirag.vibration.diagnose import diagnose  # noqa: E402
+from trirag.vibration.mfpt import load_all, windows  # noqa: E402
 
 MFPT_DIR = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "data" / "raw" / "mfpt"
 OUT = ROOT / "evals" / "results"

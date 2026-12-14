@@ -1,12 +1,14 @@
-# Mistri (मिस्त्री)
+# TriRAG
 
-[![ci](https://github.com/ARV0007/mistri/actions/workflows/ci.yml/badge.svg)](https://github.com/ARV0007/mistri/actions/workflows/ci.yml)
+*Formerly "Mistri" (मिस्त्री). Three sources, one answer: vibration physics + fault graph + manual retrieval.*
 
-**A senior mechanic in every technician's pocket.** Mistri listens to the machine, reads the
+[![ci](https://github.com/ARV0007/trirag/actions/workflows/ci.yml/badge.svg)](https://github.com/ARV0007/trirag/actions/workflows/ci.yml)
+
+**A senior mechanic in every technician's pocket.** TriRAG listens to the machine, reads the
 manual, and explains in Hindi.
 
 A technician in a small Indian workshop sends a voice note ("मोटर से घर्र घर्र की आवाज़ आ रही है"),
-a photo of the motor's nameplate, and a vibration recording. Mistri:
+a photo of the motor's nameplate, and a vibration recording. TriRAG:
 
 1. **Hears the bearing.** Envelope analysis finds the defect "tick" frequencies predicted by the
    bearing's geometry (from the nameplate photo), so it can say *inner race, 40x above noise at
@@ -20,16 +22,16 @@ a photo of the motor's nameplate, and a vibration recording. Mistri:
 
 ```
 Technician: (voice) मोटर से घर्र घर्र की आवाज़ आ रही है और बेयरिंग गरम हो रहा है  + 106.mat + nameplate.jpg
-Mistri:     क्या मोटर VFD / इन्वर्टर ड्राइव से चलती है?
+TriRAG:     क्या मोटर VFD / इन्वर्टर ड्राइव से चलती है?
 Technician: नहीं, VFD नहीं है
-Mistri:     क्या हाल ही में मोटर या कपलिंग को हटाया या दोबारा अलाइन किया गया था?
+TriRAG:     क्या हाल ही में मोटर या कपलिंग को हटाया या दोबारा अलाइन किया गया था?
 Technician: छह महीने से ग्रीसिंग नहीं हुई
-Mistri:     मोटर में inner race का defect है, मुख्य कारण inadequate lubrication हो सकता है।
+TriRAG:     मोटर में inner race का defect है, मुख्य कारण inadequate lubrication हो सकता है।
             सबसे पहले मोटर बंद करें [weg_motor_iom p.44]। निर्दिष्ट grease से relubricate करें
             [skf_bearing_damage p.64] ...
 ```
 Note the second reply: the technician answered a *different* question than the one asked.
-Mistri uses that fact as evidence for lubrication instead of reading it as "no".
+TriRAG uses that fact as evidence for lubrication instead of reading it as "no".
 
 ## How it works
 
@@ -76,7 +78,7 @@ What does not work yet, said plainly:
   541 EN/HI/Hinglish question groups from pages the eval never uses: validation MRR 0.81 -> **0.92**,
   but on the 42 eval questions only Hindi/Hinglish MRR moved (0.62 -> 0.65 / 0.66), English
   dropped (0.77 -> 0.73) and hit@5 didn't change. The LLM query rewrite, with no reranker, is still
-  the best setup, so that's what Mistri ships:
+  the best setup, so that's what TriRAG ships:
   [`retrieval_finetuned.md`](evals/results/retrieval_finetuned.md).
 
 Evidence: [`evals/results/`](evals/results/) · example conversations:
@@ -92,13 +94,13 @@ python3 scripts/download_cwru.py          # 40 CWRU bearing recordings
 uv run python scripts/download_models.py  # BGE-M3 + reranker, with a language smoke test
 python3 scripts/download_manuals.py       # the 5 public manuals
 bash scripts/day2-run.command             # parse manuals, build the graph and the index
-uv run uvicorn mistri.api.app:app --port 8090   # web UI at http://localhost:8090
+uv run uvicorn trirag.api.app:app --port 8090   # web UI at http://localhost:8090
 ```
 
 Other ways in:
 - **CLI**: `uv run python scripts/chat.py`
-- **MCP** (Claude Desktop, IDEs): `uv run python -m mistri.mcp_server.server` exposes
-  `diagnose_vibration`, `search_manuals`, `explain_fault`, `ask_mistri`, `reply_mistri`,
+- **MCP** (Claude Desktop, IDEs): `uv run python -m trirag.mcp_server.server` exposes
+  `diagnose_vibration`, `search_manuals`, `explain_fault`, `ask_trirag`, `reply_trirag`,
   `create_work_order`.
 - **Docker** (any Linux box, CPU): `docker compose --profile app up -d --build`
 
@@ -121,5 +123,5 @@ Neo4j · LangGraph · Gemini · Ollama (qwen3) · mlx-whisper · FastAPI · MCP 
   downloaded from their publishers and not redistributed here.
 - The nameplate in `docs/demo/` is a fictional, labelled demo image.
 - Related work: PARAM (2025), BearLLM (AAAI), Bahr et al. (Fraunhofer) on KG-enhanced RAG over
-  FMEA. Mistri's addition: Hindi-first, for small workshops, signal physics + fault graph +
+  FMEA. TriRAG's addition: Hindi-first, for small workshops, signal physics + fault graph +
   cross-lingual retrieval in one system, evaluated on unseen data.

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Prints everything Mistri needs to know about this Mac.
-# Run from the mistri folder:   bash scripts/check_env.sh
+# Prints everything TriRAG needs to know about this Mac.
+# Run from the trirag folder:   bash scripts/check_env.sh
 # Then copy the whole output and paste it back to Claude.
 
 echo "== macOS ==";       sw_vers | tr '\n' ' '; echo

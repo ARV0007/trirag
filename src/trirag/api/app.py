@@ -1,4 +1,4 @@
-"""Mistri HTTP API (FastAPI).
+"""TriRAG HTTP API (FastAPI).
 
   POST /api/sessions                 start: text and/or voice note, optional vibration file,
                                      optional nameplate photo
@@ -8,7 +8,7 @@
   GET  /api/work-orders              list;  POST to create;  POST /{id}/status to approve
   GET  /                             the web UI
 
-Run:  uv run uvicorn mistri.api.app:app --port 8090
+Run:  uv run uvicorn trirag.api.app:app --port 8090
 """
 
 from __future__ import annotations
@@ -23,25 +23,25 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 
-from mistri.actions import work_orders
-from mistri.agent.graph import MistriSession
+from trirag.actions import work_orders
+from trirag.agent.graph import TriRAGSession
 
 ROOT = Path(__file__).resolve().parents[3]
 UI = Path(__file__).with_name("static") / "index.html"
-app = FastAPI(title="Mistri", version="0.4.0")
-SESSIONS: dict[str, MistriSession] = {}
+app = FastAPI(title="TriRAG", version="0.4.0")
+SESSIONS: dict[str, TriRAGSession] = {}
 _tools = None
 
 
 def tools():
     global _tools
     if _tools is None:
-        from mistri.agent.graph import Tools
+        from trirag.agent.graph import Tools
         _tools = Tools()
     return _tools
 
 
-def public_state(sid: str, s: MistriSession) -> dict:
+def public_state(sid: str, s: TriRAGSession) -> dict:
     st = s.state
     return {"session_id": sid, "status": st.get("status"), "answer": st.get("answer"),
             "lang": st.get("lang"), "verdict": st.get("verdict"),
@@ -52,7 +52,7 @@ def public_state(sid: str, s: MistriSession) -> dict:
 
 
 async def _voice_to_text(audio: UploadFile) -> str:
-    from mistri.intake.voice import VoiceUnavailable, transcribe
+    from trirag.intake.voice import VoiceUnavailable, transcribe
     suffix = Path(audio.filename or "note.m4a").suffix or ".m4a"
     with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as f:
         f.write(await audio.read())
@@ -73,15 +73,15 @@ async def start(text: str = Form(""), rpm: float = Form(0), bearing: str = Form(
         raise HTTPException(400, "send text or a voice note")
     plate = None
     if nameplate is not None:
-        from mistri.intake.nameplate import read_nameplate
+        from trirag.intake.nameplate import read_nameplate
         plate = read_nameplate(await nameplate.read(), nameplate.content_type or "image/jpeg")
         rpm = rpm or float(plate.get("rpm") or 0)
         bearing = bearing or (plate.get("bearing_de") or "")
     signal = None
     if vibration is not None:
-        from mistri.intake.signal_file import load_signal
+        from trirag.intake.signal_file import load_signal
         signal = load_signal(await vibration.read(), vibration.filename or "signal.csv")
-    s = MistriSession(tools())
+    s = TriRAGSession(tools())
     s.start(text, signal=signal, rpm=rpm or 1797.0, bearing=bearing or "6205", machine=machine)
     s.state["nameplate"] = plate
     sid = uuid.uuid4().hex[:12]
@@ -109,9 +109,9 @@ def get_session(sid: str):
 
 @app.get("/api/stream/{file_id}")
 def stream(file_id: str, realtime: bool = True):
-    from mistri.live.stream import monitor
-    from mistri.vibration.bearings import lookup_bearing
-    from mistri.vibration.loader import load_recording, read_manifest
+    from trirag.live.stream import monitor
+    from trirag.vibration.bearings import lookup_bearing
+    from trirag.vibration.loader import load_recording, read_manifest
     cwru = ROOT / "data" / "raw" / "cwru"
     row = next((r for r in read_manifest(cwru) if r["file_id"] == file_id), None)
     if row is None:
@@ -155,7 +155,7 @@ def order_status(oid: int, status: str = Form(...)):
 @app.get("/api/demo-files")
 def demo_files():
     """CWRU recordings available for the demo (id, truth label)."""
-    from mistri.vibration.loader import read_manifest
+    from trirag.vibration.loader import read_manifest
     return [{"file_id": r["file_id"], "label": r["label"], "size_in": r["fault_size_in"],
              "load_hp": r["load_hp"]} for r in read_manifest(ROOT / "data" / "raw" / "cwru")]
 
@@ -165,11 +165,11 @@ async def start_demo(text: str = Form(...), file_id: str = Form("")):
     """Start a session with a CWRU recording from disk (handy for the UI demo)."""
     signal, rpm = None, 1797.0
     if file_id:
-        from mistri.vibration.loader import load_recording, read_manifest
+        from trirag.vibration.loader import load_recording, read_manifest
         cwru = ROOT / "data" / "raw" / "cwru"
         rec = load_recording(cwru, next(r for r in read_manifest(cwru) if r["file_id"] == file_id))
         signal, rpm = rec.signal, rec.rpm
-    s = MistriSession(tools())
+    s = TriRAGSession(tools())
     s.start(text, signal=signal, rpm=rpm)
     sid = uuid.uuid4().hex[:12]
     SESSIONS[sid] = s

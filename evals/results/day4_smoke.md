@@ -31,15 +31,15 @@
 ## 3. API conversation (voice + nameplate + vibration upload)
 
 ```
-Mistri: क्या मोटर VFD / इन्वर्टर ड्राइव से चलती है?
+TriRAG: क्या मोटर VFD / इन्वर्टर ड्राइव से चलती है?
 
 Technician: नहीं, VFD नहीं है
 
-Mistri: क्या हाल ही में मोटर या कपलिंग को हटाया, ठीक किया या दोबारा अलाइन किया गया था?
+TriRAG: क्या हाल ही में मोटर या कपलिंग को हटाया, ठीक किया या दोबारा अलाइन किया गया था?
 
 Technician: छह महीने से ग्रीसिंग नहीं हुई
 
-Mistri: मोटर में 'inner_race' का defect है, जिसका मुख्य कारण 'Inadequate lubrication' (grease की कमी या गलत grease) हो सकता है [skf_bearing_damage p.64]। सबसे पहले मोटर को तुरंत बंद करें [weg_motor_iom p.37]। इसके बाद ये कदम उठाएं: 1. निर्दिष्ट grease और मात्रा के साथ relubricate करें [skf_bearing_damage p.64]। 2. यदि raceway क्षतिग्रस्त है, तो bearing बदलें [skf_bearing_damage p.64]। 3. यदि समस्या बनी रहती है, तो alignment चेक करें [pump_om_guyer p.28]। सुरक्षा नोट: मोटर गरम होने पर उसे तुरंत बंद कर दें और inspection के दौरान सावधानी बरतें [weg_motor_iom p.37]।
+TriRAG: मोटर में 'inner_race' का defect है, जिसका मुख्य कारण 'Inadequate lubrication' (grease की कमी या गलत grease) हो सकता है [skf_bearing_damage p.64]। सबसे पहले मोटर को तुरंत बंद करें [weg_motor_iom p.37]। इसके बाद ये कदम उठाएं: 1. निर्दिष्ट grease और मात्रा के साथ relubricate करें [skf_bearing_damage p.64]। 2. यदि raceway क्षतिग्रस्त है, तो bearing बदलें [skf_bearing_damage p.64]। 3. यदि समस्या बनी रहती है, तो alignment चेक करें [pump_om_guyer p.28]। सुरक्षा नोट: मोटर गरम होने पर उसे तुरंत बंद कर दें और inspection के दौरान सावधानी बरतें [weg_motor_iom p.37]।
 ```
 
 ## 3b. Verdict and belief
@@ -136,8 +136,8 @@ Mistri: मोटर में 'inner_race' का defect है, जिसक�
  "diagnose_vibration",
  "search_manuals",
  "explain_fault",
- "ask_mistri",
- "reply_mistri",
+ "ask_trirag",
+ "reply_trirag",
  "create_work_order"
 ]
 ```

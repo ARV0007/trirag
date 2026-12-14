@@ -11,12 +11,12 @@ from __future__ import annotations
 import json
 import re
 
-from mistri.llm import json_call
+from trirag.llm import json_call
 
 LANG_NAME = {"hi": "Hindi (Devanagari script)", "hinglish": "Hinglish (Hindi in Roman script, "
              "the way workshop technicians type on WhatsApp)", "en": "simple English"}
 
-PROMPT = """You are Mistri, a senior maintenance mechanic helping a technician in a small Indian factory.
+PROMPT = """You are TriRAG, a senior maintenance mechanic helping a technician in a small Indian factory.
 Reply in {lang}. Keep technical words like bearing, grease, seal, coupling in English.
 Be short and practical: what is wrong, why (most likely cause), what to do step by step, and
 any safety note. Use ONLY the facts below. After each step that comes from a manual, cite it
@@ -66,7 +66,7 @@ def compose(question: str, lang: str, facts: dict, sources: list[dict]) -> dict:
         text = json_call(prompt)["answer"]
     except Exception as e:  # noqa: BLE001
         text = f"(LLM unavailable: {e}) " + facts.get("summary", "")
-    from mistri.intake.lexicon import fix_terms
+    from trirag.intake.lexicon import fix_terms
 
     text = fix_terms(text)
     text, kept, removed = check_citations(text, allowed_citations(sources))

@@ -5,10 +5,10 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-import mistri.agent.graph as G
-from mistri.agent import reasoning as R
-from mistri.agent.lang import detect_language
-from mistri.graph.query import explain_failure_offline
+import trirag.agent.graph as G
+from trirag.agent import reasoning as R
+from trirag.agent.lang import detect_language
+from trirag.graph.query import explain_failure_offline
 
 
 class FakeSearcher:
@@ -34,10 +34,10 @@ def no_llm(monkeypatch):
 
 
 def session(label="inner_race"):
-    from mistri.vibration.bearings import lookup_bearing
+    from trirag.vibration.bearings import lookup_bearing
     tools = G.Tools(searcher=FakeSearcher(), explain_failure=explain_failure_offline,
                     verdict_fn=fake_verdict(label), bearing_lookup=lookup_bearing)
-    return G.MistriSession(tools)
+    return G.TriRAGSession(tools)
 
 
 def test_language_detection():
@@ -105,7 +105,7 @@ def test_dont_know_is_no_evidence():
 
 
 def test_multi_page_citations_are_checked_page_by_page():
-    from mistri.agent.compose import check_citations
+    from trirag.agent.compose import check_citations
     text, kept, removed = check_citations("Prime it [crane p.1, p.9] and [skf p.4]",
                                           {("crane", 1)})
     assert text == "Prime it [crane p.1] and " and kept == 1 and removed == 2

@@ -53,7 +53,7 @@ Results
 ## Day 3 — Sun 13 Dec 2026 — The agent
 
 Done
-- `agent/graph.py`: LangGraph agent + `MistriSession` (start / reply).
+- `agent/graph.py`: LangGraph agent + `TriRAGSession` (start / reply).
 - `agent/reasoning.py`: belief, Bayes update, information-gain question picker, reply reader
   (Hindi / Hinglish / English, volunteered facts, "don't know").
 - `agent/lang.py`: language detection + LLM query rewrite. `agent/compose.py`: answer in the
@@ -79,7 +79,7 @@ Done
 - `actions/work_orders.py`: SQLite work orders, always created as drafts.
 - `api/app.py` + `api/static/index.html`: FastAPI and the web UI (chat, spectrum chart, live alert).
 - `mcp_server/server.py`: 6 MCP tools (diagnose_vibration, search_manuals, explain_fault,
-  ask_mistri, reply_mistri, create_work_order).
+  ask_trirag, reply_trirag, create_work_order).
 - `scripts/smoke_day4.py`: the whole flow with real models.
 
 Results (Mac, real models)
@@ -123,3 +123,12 @@ Results (Mac run, 13 Dec evening)
 
 Next: push to GitHub (add `.github/workflows/ci.yml`), test rewrite + fine-tuned reranker together,
 bigger eval set, demo video, LinkedIn post.
+
+## Day 6 — Mon 14 Dec 2026 — Renamed Mistri -> TriRAG
+
+- Project, package (`src/trirag`), API title, MCP server, web UI, Docker names, env vars
+  (`TRIRAG_*`) and docs renamed. The name says what it is: three sources (vibration signal,
+  fault graph, manuals) fused into one RAG.
+- Kept on purpose: the Neo4j password `mistri-dev-pass` (stored inside Neo4j's data folder;
+  changing it would lock the graph). Data folders carried over untouched.
+- 40 tests, lint clean, CI gate PASS after the rename.

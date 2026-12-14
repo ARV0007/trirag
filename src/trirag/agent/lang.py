@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 
-from mistri.llm import json_call
+from trirag.llm import json_call
 
 HINGLISH_WORDS = {"hai", "nahi", "raha", "rahi", "kya", "kaise", "kyu", "aur", "se", "ko", "ka",
                   "ki", "ke", "me", "mein", "kar", "karu", "kare", "ho", "gaya", "gayi", "bahut",

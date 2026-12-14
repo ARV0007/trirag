@@ -6,7 +6,7 @@ BGE-M3 turns each chunk into
     good for exact terms like "6205", "NPSH", "foot valve"
 Both live in one Qdrant collection, as two named vectors, so one point = one chunk.
 
-Run on the Mac (after parse):  uv run python -m mistri.retrieval.index
+Run on the Mac (after parse):  uv run python -m trirag.retrieval.index
 """
 
 from __future__ import annotations

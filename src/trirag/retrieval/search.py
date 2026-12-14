@@ -17,7 +17,7 @@ from functools import cached_property
 
 from dotenv import load_dotenv
 
-from mistri.retrieval.index import COLLECTION, qdrant, to_sparse
+from trirag.retrieval.index import COLLECTION, qdrant, to_sparse
 
 load_dotenv()
 RRF_K = 60

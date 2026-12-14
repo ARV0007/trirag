@@ -5,7 +5,7 @@ mkdir -p logs
 exec > >(tee logs/day2-parse.log) 2>&1
 export PATH="/opt/homebrew/bin:$HOME/.local/bin:$PATH"
 date
-uv run python -m mistri.ingest.parse || echo PARSE_FAILED
+uv run python -m trirag.ingest.parse || echo PARSE_FAILED
 ls -la data/processed/*/ 2>/dev/null
 date
 echo DAY2_PARSE_FINISHED

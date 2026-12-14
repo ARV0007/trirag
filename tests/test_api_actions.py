@@ -2,10 +2,10 @@ import asyncio
 
 import numpy as np
 
-from mistri.actions import work_orders
-from mistri.intake.signal_file import load_signal
-from mistri.live.stream import monitor
-from mistri.vibration.bearings import lookup_bearing
+from trirag.actions import work_orders
+from trirag.intake.signal_file import load_signal
+from trirag.live.stream import monitor
+from trirag.vibration.bearings import lookup_bearing
 
 
 def test_work_order_lifecycle(tmp_path):
@@ -35,19 +35,19 @@ def test_live_monitor_alerts_only_after_confirmation():
 
 
 def test_mcp_server_exposes_tools():
-    from mistri.mcp_server.server import mcp
+    from trirag.mcp_server.server import mcp
     names = {t.name for t in asyncio.run(mcp.list_tools())}
-    assert {"diagnose_vibration", "search_manuals", "explain_fault", "ask_mistri",
-            "reply_mistri", "create_work_order"} <= names
+    assert {"diagnose_vibration", "search_manuals", "explain_fault", "ask_trirag",
+            "reply_trirag", "create_work_order"} <= names
 
 
 def test_api_session_roundtrip_with_fake_tools(monkeypatch):
     from fastapi.testclient import TestClient
 
-    import mistri.agent.graph as G
-    import mistri.api.app as A
-    from mistri.graph.query import explain_failure_offline
+    import trirag.agent.graph as G
+    import trirag.api.app as A
     from tests.test_agent import FakeSearcher
+    from trirag.graph.query import explain_failure_offline
 
     monkeypatch.setattr(G, "rewrite_query", lambda t: t)
     monkeypatch.setattr(G, "compose", lambda q, lang, facts, src: {
@@ -69,7 +69,7 @@ def test_api_session_roundtrip_with_fake_tools(monkeypatch):
 
 
 def test_lexicon_fixes_whisper_spellings():
-    from mistri.intake.lexicon import fix_terms
+    from trirag.intake.lexicon import fix_terms
     heard = "मोतर से घर घर की आवाज आ रही है और बेरिंग गरम हो रहा है।"
     assert fix_terms(heard) == "मोटर से घर घर की आवाज आ रही है और बेयरिंग गरम हो रहा है।"
     assert fix_terms("motor bearing hot") == "motor bearing hot"

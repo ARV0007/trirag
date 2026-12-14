@@ -2,7 +2,7 @@
 
 Gemini (vision) reads the photo and returns JSON. The bearing designation then goes to
 lookup_bearing(), which gives the geometry the physics needs. If the bearing is not in the
-catalogue, Mistri says so instead of guessing frequencies.
+catalogue, TriRAG says so instead of guessing frequencies.
 """
 
 from __future__ import annotations

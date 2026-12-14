@@ -24,7 +24,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from mistri.api.app import app  # noqa: E402
+from trirag.api.app import app  # noqa: E402
 
 DEMO = ROOT / "docs" / "demo"
 HINDI = "मोटर से घर्र घर्र की आवाज़ आ रही है और बेयरिंग गरम हो रहा है"
@@ -48,8 +48,8 @@ def make_voice() -> Path:
 
 
 def main() -> int:
-    from mistri.intake.nameplate import read_nameplate
-    from mistri.intake.voice import transcribe
+    from trirag.intake.nameplate import read_nameplate
+    from trirag.intake.voice import transcribe
 
     plate = read_nameplate((DEMO / "nameplate_demo.jpg").read_bytes())
     log("1. Nameplate read by Gemini vision", plate)
@@ -63,13 +63,13 @@ def main() -> int:
              "nameplate": ("nameplate.jpg", (DEMO / "nameplate_demo.jpg").read_bytes(), "image/jpeg"),
              "audio": ("voice_hi.wav", wav.read_bytes(), "audio/wav")}
     r = c.post("/api/sessions", files=files).json()
-    convo = [f"Mistri: {r['answer']['answer']}"]
+    convo = [f"TriRAG: {r['answer']['answer']}"]
     replies = ["नहीं, VFD नहीं है", "छह महीने से ग्रीसिंग नहीं हुई", "पता नहीं"]
     for t in replies:
         if r["status"] != "asking":
             break
         r = c.post(f"/api/sessions/{r['session_id']}/reply", data={"text": t}).json()
-        convo += [f"Technician: {t}", f"Mistri: {r['answer']['answer']}"]
+        convo += [f"Technician: {t}", f"TriRAG: {r['answer']['answer']}"]
     log("3. API conversation (voice + nameplate + vibration upload)", "\n\n".join(convo))
     log("3b. Verdict and belief", {"verdict": {k: v for k, v in r["verdict"].items() if k != "spectrum"},
                                    "belief": r["belief"], "trace": r["trace"]})
@@ -87,7 +87,7 @@ def main() -> int:
         wo = c.post("/api/work-orders", json=draft).json()
         log("5. Work order", wo)
 
-    from mistri.mcp_server.server import mcp
+    from trirag.mcp_server.server import mcp
     tools = [t.name for t in asyncio.run(mcp.list_tools())]
     log("6. MCP tools", tools)
 

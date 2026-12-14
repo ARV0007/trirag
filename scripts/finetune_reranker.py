@@ -20,7 +20,7 @@ Plain-English recipe (three stages, each a separate process so memory is freed i
 Run on the Mac (databases up):
     uv run python scripts/finetune_reranker.py data
     uv run python scripts/finetune_reranker.py train
-    RERANK_MODEL=data/processed/models/reranker-mistri MISTRI_EVAL_NAME=retrieval_finetuned \
+    RERANK_MODEL=data/processed/models/reranker-trirag TRIRAG_EVAL_NAME=retrieval_finetuned \
         uv run python scripts/eval_retrieval.py
 (scripts/day5-run.command does all of this.)
 """
@@ -39,7 +39,7 @@ sys.path.insert(0, str(ROOT / "src"))
 CHUNKS = ROOT / "data" / "processed" / "chunks"
 QUESTIONS = ROOT / "evals" / "retrieval_questions.json"
 TRAIN_FILE = ROOT / "data" / "processed" / "reranker_train.jsonl"
-OUT_MODEL = ROOT / "data" / "processed" / "models" / "reranker-mistri"
+OUT_MODEL = ROOT / "data" / "processed" / "models" / "reranker-trirag"
 BASE_MODEL = "BAAI/bge-reranker-v2-m3"
 
 CHUNKS_PER_DOC = 60        # cap so the two big manuals don't drown the pump guides
@@ -126,8 +126,8 @@ def split_by_chunk(rows: list[dict], val_share: float = 0.15, seed: int = SEED):
 # ---------------------------------------------------------------- stage 1: data
 
 def stage_data() -> int:
-    from mistri.llm import json_call
-    from mistri.retrieval.search import HybridSearcher
+    from trirag.llm import json_call
+    from trirag.retrieval.search import HybridSearcher
 
     chunks = [json.loads(line) for f in sorted(CHUNKS.glob("*.jsonl")) for line in f.open()]
     held = eval_pages()

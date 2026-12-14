@@ -11,14 +11,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from mistri.vibration import diagnose, lookup_bearing  # noqa: E402
-from mistri.vibration.loader import load_recording, read_manifest, windows  # noqa: E402
+from trirag.vibration import diagnose, lookup_bearing  # noqa: E402
+from trirag.vibration.loader import load_recording, read_manifest, windows  # noqa: E402
 
 file_id = sys.argv[1] if len(sys.argv) > 1 else "105"
 bearing = lookup_bearing(sys.argv[2] if len(sys.argv) > 2 else "6205")
 import os  # noqa: E402
 
-cwru = Path(os.getenv("MISTRI_CWRU_DIR", ROOT / "data" / "raw" / "cwru"))
+cwru = Path(os.getenv("TRIRAG_CWRU_DIR", ROOT / "data" / "raw" / "cwru"))
 row = next(r for r in read_manifest(cwru) if r["file_id"] == file_id)
 rec = load_recording(cwru, row)
 

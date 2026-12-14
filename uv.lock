@@ -1398,7 +1398,7 @@ wheels = [
 ]
 
 [[package]]
-name = "mistri"
+name = "trirag"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

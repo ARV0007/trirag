@@ -1,8 +1,8 @@
-"""Mistri as an MCP server, so other AI agents (Claude, IDE agents...) can use it as a tool.
+"""TriRAG as an MCP server, so other AI agents (Claude, IDE agents...) can use it as a tool.
 
-Tools: diagnose_vibration, search_manuals, explain_fault, ask_mistri, reply_mistri,
+Tools: diagnose_vibration, search_manuals, explain_fault, ask_trirag, reply_trirag,
        create_work_order
-Run (stdio):  uv run python -m mistri.mcp_server.server
+Run (stdio):  uv run python -m trirag.mcp_server.server
 """
 
 from __future__ import annotations
@@ -14,20 +14,20 @@ from mcp.server.mcpserver import MCPServer  # MCP SDK 2.x (FastMCP was renamed)
 
 ROOT = Path(__file__).resolve().parents[3]
 CWRU = ROOT / "data" / "raw" / "cwru"
-mcp = MCPServer("mistri")
+mcp = MCPServer("trirag")
 _sessions: dict = {}
 
 
 def _recording(file_id: str):
-    from mistri.vibration.loader import load_recording, read_manifest
+    from trirag.vibration.loader import load_recording, read_manifest
     return load_recording(CWRU, next(r for r in read_manifest(CWRU) if r["file_id"] == file_id))
 
 
 @mcp.tool()
 def diagnose_vibration(cwru_file_id: str, bearing: str = "6205") -> dict:
     """Diagnose a bearing from a CWRU vibration recording. Returns label, certainty and evidence."""
-    from mistri.vibration.bearings import lookup_bearing
-    from mistri.vibration.model import verdict
+    from trirag.vibration.bearings import lookup_bearing
+    from trirag.vibration.model import verdict
     rec = _recording(cwru_file_id)
     b = lookup_bearing(bearing)
     if b is None:
@@ -40,8 +40,8 @@ def diagnose_vibration(cwru_file_id: str, bearing: str = "6205") -> dict:
 @mcp.tool()
 def search_manuals(query: str, k: int = 5) -> list[dict]:
     """Hybrid search (Hindi/Hinglish/English) over the maintenance manuals, with page numbers."""
-    from mistri.agent.lang import detect_language, rewrite_query
-    from mistri.retrieval.search import HybridSearcher
+    from trirag.agent.lang import detect_language, rewrite_query
+    from trirag.retrieval.search import HybridSearcher
     extra = [] if detect_language(query) == "en" else [rewrite_query(query)]
     hits = HybridSearcher().search(query, k=k, mode="hybrid", extra_queries=extra)
     return [{"doc_id": h.doc_id, "pages": h.pages, "text": h.text[:800]} for h in hits]
@@ -50,16 +50,16 @@ def search_manuals(query: str, k: int = 5) -> list[dict]:
 @mcp.tool()
 def explain_fault(label: str) -> list[dict]:
     """Root causes for a bearing fault (inner_race / outer_race / ball): prior, check question, fix, pages."""
-    from mistri.graph.query import explain_failure
+    from trirag.graph.query import explain_failure
     return [{k: r[k] for k in ("cause", "prior", "question", "question_hi", "fix", "doc_id", "pages")}
             for r in explain_failure(label)]
 
 
 @mcp.tool()
-def ask_mistri(question: str, cwru_file_id: str = "") -> dict:
-    """Start a Mistri conversation. May return a follow-up question; answer it with reply_mistri."""
-    from mistri.agent.graph import MistriSession
-    s = MistriSession()
+def ask_trirag(question: str, cwru_file_id: str = "") -> dict:
+    """Start a TriRAG conversation. May return a follow-up question; answer it with reply_trirag."""
+    from trirag.agent.graph import TriRAGSession
+    s = TriRAGSession()
     rec = _recording(cwru_file_id) if cwru_file_id else None
     out = s.start(question, signal=None if rec is None else rec.signal, rpm=rec.rpm if rec else 1797.0)
     sid = uuid.uuid4().hex[:12]
@@ -68,8 +68,8 @@ def ask_mistri(question: str, cwru_file_id: str = "") -> dict:
 
 
 @mcp.tool()
-def reply_mistri(session_id: str, text: str) -> dict:
-    """Answer Mistri's follow-up question."""
+def reply_trirag(session_id: str, text: str) -> dict:
+    """Answer TriRAG's follow-up question."""
     return {"session_id": session_id, **_sessions[session_id].reply(text)}
 
 
@@ -77,7 +77,7 @@ def reply_mistri(session_id: str, text: str) -> dict:
 def create_work_order(machine: str, fault: str, cause: str, steps: list[str],
                       parts: list[str] | None = None) -> dict:
     """Create a DRAFT maintenance work order (a person must approve it)."""
-    from mistri.actions import work_orders
+    from trirag.actions import work_orders
     return work_orders.create(machine, fault, cause, steps, parts or [])
 
 

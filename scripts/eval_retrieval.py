@@ -6,7 +6,7 @@ For 14 questions x 3 languages (English, Hindi, Hinglish) and 4 retrieval modes
 (dense, sparse, hybrid RRF, hybrid + reranker) it reports Hit@5 and MRR@5.
 Writes evals/results/retrieval.{json,md}.
 
-Set MISTRI_EVAL_NAME=retrieval_finetuned (and RERANK_MODEL=<path>) to write a second result
+Set TRIRAG_EVAL_NAME=retrieval_finetuned (and RERANK_MODEL=<path>) to write a second result
 file for the fine-tuned reranker without overwriting the baseline.
 """
 
@@ -20,13 +20,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from mistri.agent.lang import rewrite_query  # noqa: E402
-from mistri.retrieval.search import HybridSearcher  # noqa: E402
+from trirag.agent.lang import rewrite_query  # noqa: E402
+from trirag.retrieval.search import HybridSearcher  # noqa: E402
 
 MODES = ["dense", "sparse", "hybrid", "hybrid_rerank", "hybrid_rewrite"]
 LANGS = ["en", "hi", "hinglish"]
 K = 5
-NAME = os.getenv("MISTRI_EVAL_NAME", "retrieval")
+NAME = os.getenv("TRIRAG_EVAL_NAME", "retrieval")
 
 
 def is_hit(hit, expected: dict[str, list[int]]) -> bool:

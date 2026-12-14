@@ -6,7 +6,7 @@ Simulation (no LLM, no databases): for every fault type and every true root caus
 technician answers each check question. With probability `accuracy` the answer is truthful
 (positive if the question targets the true cause, negative otherwise), else it is flipped.
 We compare three ways of choosing questions:
-  * info_gain  - Mistri: the question with the highest expected information gain
+  * info_gain  - TriRAG: the question with the highest expected information gain
   * fixed      - always the same order (causes by prior, most common first)
   * random     - a random unasked question
 Up to 3 questions; stop early once one cause reaches 60%.
@@ -24,8 +24,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from mistri.agent import reasoning as R  # noqa: E402
-from mistri.graph.query import explain_failure_offline  # noqa: E402
+from trirag.agent import reasoning as R  # noqa: E402
+from trirag.graph.query import explain_failure_offline  # noqa: E402
 
 TRIALS = 600
 MAX_Q = 3

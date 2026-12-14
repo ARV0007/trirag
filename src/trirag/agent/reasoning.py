@@ -1,4 +1,4 @@
-"""How the mistri decides what to ask next.
+"""How the trirag decides what to ask next.
 
 Plain English: once the vibration brain says "inner-race defect", the graph lists the possible
 root causes (lubrication, dirt, misalignment...) with a starting belief for each. Each cause has

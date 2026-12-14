@@ -9,7 +9,7 @@ LLMs sometimes invent things, so every extracted phrase goes through a grounding
 of its words must actually appear on the source page. Rows that fail are dropped and counted.
 That count is reported, so the graph's faithfulness is measurable rather than assumed.
 
-Run on the Mac (after parse):  uv run python -m mistri.graph.extract
+Run on the Mac (after parse):  uv run python -m trirag.graph.extract
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ import re
 import sys
 from pathlib import Path
 
-from mistri.llm import json_call
+from trirag.llm import json_call
 
 ROOT = Path(__file__).resolve().parents[3]
 PROC = ROOT / "data" / "processed"

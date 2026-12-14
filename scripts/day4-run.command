@@ -11,7 +11,7 @@ step "0. deps + services"
 uv sync --all-groups && echo SYNC_OK || echo SYNC_FAILED
 docker compose up -d >/dev/null 2>&1; pgrep -x ollama >/dev/null || (open -a Ollama; sleep 5)
 step "1. rebuild graph (reliability fields)"
-uv run python -m mistri.graph.build | tail -3
+uv run python -m trirag.graph.build | tail -3
 step "2. smoke test (real models)"
 uv run python scripts/smoke_day4.py || echo SMOKE_FAILED
 step "3. tests + commit"
@@ -21,4 +21,4 @@ echo DAY4_RUN_FINISHED
 step "4. web app"
 echo "Open http://localhost:8090  (close this window to stop the server)"
 (sleep 10; open http://localhost:8090) &
-uv run uvicorn mistri.api.app:app --port 8090
+uv run uvicorn trirag.api.app:app --port 8090

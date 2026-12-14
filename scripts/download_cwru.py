@@ -1,6 +1,6 @@
-"""Download the CWRU bearing dataset subset Mistri uses, plus a manifest.
+"""Download the CWRU bearing dataset subset TriRAG uses, plus a manifest.
 
-Run from the mistri folder (plain Python is enough, no packages needed):
+Run from the trirag folder (plain Python is enough, no packages needed):
     python3 scripts/download_cwru.py
 
 What it fetches (40 files, roughly 150-250 MB):
@@ -55,7 +55,7 @@ for (label, size), numbers in FAULT_TABLE.items():
 
 def download(n: int, dest: Path, attempts: int = 3) -> bool:
     url = BASE_URL.format(n=n)
-    request = urllib.request.Request(url, headers={"User-Agent": "mistri-dataset-fetch/0.1"})
+    request = urllib.request.Request(url, headers={"User-Agent": "trirag-dataset-fetch/0.1"})
     for attempt in range(1, attempts + 1):
         try:
             with urllib.request.urlopen(request, timeout=60) as response:

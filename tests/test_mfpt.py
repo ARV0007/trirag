@@ -3,9 +3,9 @@
 import numpy as np
 from scipy.io import savemat
 
-from mistri.vibration.bearings import lookup_bearing
-from mistri.vibration.diagnose import diagnose
-from mistri.vibration.mfpt import label_from_name, load_all, windows
+from trirag.vibration.bearings import lookup_bearing
+from trirag.vibration.diagnose import diagnose
+from trirag.vibration.mfpt import label_from_name, load_all, windows
 
 
 def _synthetic_outer_race(fs: int, seconds: float, shaft_hz: float) -> np.ndarray:

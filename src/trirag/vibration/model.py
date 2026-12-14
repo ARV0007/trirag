@@ -7,7 +7,7 @@
   otherwise           -> healthy
 
 train() fits the random forest on every CWRU window (stats + physics features) and saves it to
-data/processed/models/vibration_rf.joblib.   uv run python -m mistri.vibration.model
+data/processed/models/vibration_rf.joblib.   uv run python -m trirag.vibration.model
 """
 
 from __future__ import annotations

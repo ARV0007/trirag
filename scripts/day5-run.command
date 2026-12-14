@@ -18,7 +18,7 @@ docker compose up -d >/dev/null 2>&1; pgrep -x ollama >/dev/null || (open -a Oll
 for i in $(seq 1 30); do curl -s -o /dev/null localhost:6333 && break; sleep 2; done
 
 step "1. rebuild graph (rule-based symptom links)"
-uv run python -m mistri.graph.build | tail -3
+uv run python -m trirag.graph.build | tail -3
 
 step "2. smoke test again (voice spelling fix)"
 uv run python scripts/smoke_day4.py 2>&1 | grep -A6 "== 2. Hindi voice" ; echo SMOKE_DONE
@@ -39,8 +39,8 @@ step "6. reranker fine-tune: training (Apple GPU)"
 [ -s data/processed/reranker_train.jsonl ] && (uv run python scripts/finetune_reranker.py train || echo RERANK_TRAIN_FAILED)
 
 step "7. retrieval eval with the fine-tuned reranker"
-if [ -f data/processed/models/reranker-mistri/config.json ]; then
-  RERANK_MODEL=data/processed/models/reranker-mistri MISTRI_EVAL_NAME=retrieval_finetuned \
+if [ -f data/processed/models/reranker-trirag/config.json ]; then
+  RERANK_MODEL=data/processed/models/reranker-trirag TRIRAG_EVAL_NAME=retrieval_finetuned \
     uv run python scripts/eval_retrieval.py | head -12
 else
   echo "no fine-tuned model saved (training failed or did not beat the original) - skipped"
@@ -50,4 +50,4 @@ echo DAY5_RUN_FINISHED
 
 step "8. web app"
 echo "Open http://localhost:8090  (close this window to stop the server)"
-uv run uvicorn mistri.api.app:app --port 8090
+uv run uvicorn trirag.api.app:app --port 8090

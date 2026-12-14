@@ -11,7 +11,7 @@ We save three things per document in data/processed/:
 Chunks are made with Docling's HybridChunker using the BGE-M3 tokenizer, so a chunk never
 exceeds what the embedding model can read, and it never splits across sections.
 
-Run on the Mac:  uv run python -m mistri.ingest.parse
+Run on the Mac:  uv run python -m trirag.ingest.parse
 """
 
 from __future__ import annotations

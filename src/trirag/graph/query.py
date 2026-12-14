@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import json
 
-from mistri.graph.build import driver
+from trirag.graph.build import driver
 
 EXPLAIN = """
 MATCH (f:FailureMode {diagnosis_label:$label})-[r:CAUSED_BY]->(c:Cause)
@@ -63,7 +63,7 @@ if __name__ == "__main__":
 def explain_failure_offline(label: str) -> list[dict]:
     """Same rows as explain_failure, read straight from seed.json (no Neo4j needed).
     Used by tests and the agent evaluation so they run anywhere."""
-    from mistri.graph.build import SEED
+    from trirag.graph.build import SEED
     seed = json.loads(SEED.read_text())
     fm = next(f for f in seed["failure_modes"] if f["diagnosis_label"] == label)
     checks = {k["id"]: k for k in seed["checks"]}

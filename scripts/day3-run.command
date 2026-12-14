@@ -9,9 +9,9 @@ step() { echo; echo "=================== $1 ==================="; date "+%H:%M:%
 step "0. databases + ollama"
 docker compose up -d >/dev/null 2>&1; pgrep -x ollama >/dev/null || (open -a Ollama; sleep 5)
 step "1. rebuild fault graph"
-uv run python -m mistri.graph.build || echo GRAPH_FAILED
+uv run python -m trirag.graph.build || echo GRAPH_FAILED
 step "2. train vibration model"
-uv run python -m mistri.vibration.model || echo MODEL_FAILED
+uv run python -m trirag.vibration.model || echo MODEL_FAILED
 step "3. retrieval eval (now with query rewrite)"
 uv run python scripts/eval_retrieval.py || echo RETRIEVAL_EVAL_FAILED
 step "4. agent reasoning eval"

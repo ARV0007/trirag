@@ -10,7 +10,7 @@ Then one linking step joins them: observed symptoms in the seed ("bearing runnin
 connected to similar symptoms extracted from the manuals using BGE-M3 similarity, so a walk
 can start from a vibration diagnosis and reach advice from any manual.
 
-Run on the Mac:  uv run python -m mistri.graph.build
+Run on the Mac:  uv run python -m trirag.graph.build
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
-"""Download Mistri's two local models AND prove they work (about 4.5 GB on first run).
+"""Download TriRAG's two local models AND prove they work (about 4.5 GB on first run).
 
-Run after `uv sync`, from the mistri folder:
+Run after `uv sync`, from the trirag folder:
     uv run python scripts/download_models.py
 
   BAAI/bge-m3              -> embeddings. One model gives a dense vector (meaning) and a sparse
@@ -13,7 +13,7 @@ The models are loaded through FlagEmbedding itself, so it downloads exactly the 
 (including the small sparse-head file BGE-M3 uses for keyword weights). Everything lands in the
 standard Hugging Face cache (~/.cache/huggingface) and is reused next time.
 
-The smoke test at the end checks the one thing Mistri depends on most: a Hindi or Hinglish
+The smoke test at the end checks the one thing TriRAG depends on most: a Hindi or Hinglish
 complaint should sit closer to the matching English manual line than to an unrelated one.
 """
 

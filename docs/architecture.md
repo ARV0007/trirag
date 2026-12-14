@@ -1,4 +1,4 @@
-# Mistri — Architecture & Design
+# TriRAG — Architecture & Design
 
 > A senior mechanic in every technician's pocket. It listens to the machine, reads the manual,
 > and explains in Hindi.
@@ -13,7 +13,7 @@ LangGraph agent are built and evaluated (`evals/results/`). Next: photo, voice, 
 Small Indian factories (MSMEs) run motors, pumps, fans and compressors every day. When one starts
 making a strange noise, the technician on shift usually speaks Hindi or Hinglish, the manuals are
 in English, and the one senior mechanic who "just knew" has retired. Large plants buy predictive
-maintenance platforms; small workshops get nothing. Mistri is the open, Hindi-first, voice-friendly
+maintenance platforms; small workshops get nothing. TriRAG is the open, Hindi-first, voice-friendly
 version: give it the machine's vibration data, a photo of the nameplate and a complaint in your own
 words, and it tells you what is failing, why, and how to fix it, with every step traced to a manual
 page.
@@ -22,7 +22,7 @@ page.
 
 1. Technician says or types: "motor se ghar-ghar awaaz aa rahi hai".
 2. Uploads the vibration recording and a photo of the motor nameplate.
-3. Mistri reads the nameplate, finds the bearing number (for example 6205), looks that bearing up to
+3. TriRAG reads the nameplate, finds the bearing number (for example 6205), looks that bearing up to
    get its geometry, and calculates the bearing's defect frequencies.
 4. It runs envelope analysis on the vibration signal and finds energy at the inner-race frequency:
    inner-race defect.
@@ -42,7 +42,7 @@ page.
         \            |                      |
          v           v                      v
    +----------------------------------------------------------+
-   |                 LangGraph agent ("the mistri")           |
+   |                 LangGraph agent ("the trirag")           |
    |  intake -> diagnose -> retrieve -> enough? -> ask/answer |
    +----------------------------------------------------------+
      |              |                  |               |
@@ -61,7 +61,7 @@ page.
 
 ## 4. Components
 
-### 4.1 Vibration brain (`src/mistri/vibration/`)
+### 4.1 Vibration brain (`src/trirag/vibration/`)
 - Input: a vibration recording (CWRU `.mat` files for development; CSV for the live stream).
 - Steps: load signal -> remove the mean -> band-pass around the bearing's resonance -> envelope
   (Hilbert transform) -> spectrum of the envelope -> look for peaks at the bearing defect
@@ -80,13 +80,13 @@ page.
 - How the agent uses it: physics verdict when its evidence is strong; ML vote plus a follow-up
   question when physics is unsure.
 
-### 4.2 Document ingestion (`src/mistri/ingest/`)
+### 4.2 Document ingestion (`src/trirag/ingest/`)
 - Public maintenance documents: a bearing maintenance handbook, a centrifugal pump manual with a
   "Trouble / Possible cause / Remedy" table, a motor maintenance manual, and bearing catalogue pages.
 - Docling parses PDFs and keeps tables as tables. Text is split by section; every chunk keeps
   document, section, page and table id so answers can cite them.
 
-### 4.3 Fault graph (`src/mistri/graph/`, Neo4j)
+### 4.3 Fault graph (`src/trirag/graph/`, Neo4j)
 Nodes:
 - `Machine` (motor, centrifugal pump), `Component` (bearing 6205, impeller, seal),
   `FailureMode` (inner-race defect, cavitation), `Symptom` (vibration at BPFI, noise, heat),
@@ -112,15 +112,15 @@ and remedies). The LLM is only used to normalise wording and label edge types, n
 FMEA-style structure (failure mode -> effect -> cause -> action) is the industry standard this
 follows.
 
-### 4.4 Manual search (`src/mistri/retrieval/`, Qdrant)
+### 4.4 Manual search (`src/trirag/retrieval/`, Qdrant)
 - BGE-M3 gives each chunk a dense vector (meaning) and a sparse vector (important words). Both are
   stored in one Qdrant collection.
 - A query runs both searches, merges the ranked lists with Reciprocal Rank Fusion (RRF, written by
   hand), then a multilingual reranker (bge-reranker-v2-m3) re-orders the top candidates.
-- Graph expansion: the top chunks point to graph nodes; Mistri follows 1-2 hops to pull in linked
+- Graph expansion: the top chunks point to graph nodes; TriRAG follows 1-2 hops to pull in linked
   causes, checks and fixes that plain similarity search would miss.
 
-### 4.5 The agent (`src/mistri/agent/`, LangGraph)
+### 4.5 The agent (`src/trirag/agent/`, LangGraph)
 Day 3 results: query rewrite lifts Hinglish retrieval to 100% hit@5; the information-gain picker
 puts the true cause in the top 3 in 87% of simulated conversations (fixed order 80%).
 
@@ -151,7 +151,7 @@ Guards:
 ### 4.8 Interfaces
 - FastAPI on port 8090.
 - MCP server (MCP SDK 2.x `MCPServer`) exposing `diagnose_vibration`, `search_manuals`,
-  `explain_fault`, `ask_mistri`, `reply_mistri`, `create_work_order`.
+  `explain_fault`, `ask_trirag`, `reply_trirag`, `create_work_order`.
 - Docker: `Dockerfile` + `docker compose --profile app up` (CPU torch, non-root, health check).
 - Web UI: chat, the envelope spectrum with defect-frequency lines drawn on it, and the graph path the
   agent walked.
@@ -161,7 +161,7 @@ Guards:
 | Piece | Choice | Why |
 |---|---|---|
 | Embeddings | BAAI/bge-m3 (local) | Dense + sparse from one model, 100+ languages, cross-lingual |
-| Reranker | BAAI/bge-reranker-v2-m3 (local) | Multilingual; later fine-tuned on Mistri's own pairs |
+| Reranker | BAAI/bge-reranker-v2-m3 (local) | Multilingual; later fine-tuned on TriRAG's own pairs |
 | Vision + Hindi answers | Gemini (`gemini-3.1-flash-lite`) | Reads nameplate photos; strong Hindi |
 | Offline / cheap steps | Ollama (local) | No rate limits, works offline |
 | Vector store | Qdrant (Docker) | Native dense + sparse vectors in one collection |
@@ -170,7 +170,7 @@ Guards:
 | Agent | LangGraph | Explicit state machine, loops, easy to test |
 | Voice | mlx-whisper | Fast Whisper on Apple Silicon |
 
-Ports: Qdrant 6333/6334, Neo4j 7474/7687, Mistri API 8090. (Transakt uses 8080/5432, ForgeFlow
+Ports: Qdrant 6333/6334, Neo4j 7474/7687, TriRAG API 8090. (Transakt uses 8080/5432, ForgeFlow
 8081/5433, so nothing clashes.)
 
 ## 6. Data
@@ -243,5 +243,5 @@ Ports: Qdrant 6333/6334, Neo4j 7474/7687, Mistri API 8090. (Transakt uses 8080/5
   for maintenance plans.
 - BearLLM (AAAI): combines vibration signals and text in one LLM for bearing health management.
 - Bahr et al. (Fraunhofer): knowledge-graph-enhanced RAG over FMEA data.
-- Mistri's addition: open, Hindi-first, for small workshops, with signal physics + fault graph +
+- TriRAG's addition: open, Hindi-first, for small workshops, with signal physics + fault graph +
   cross-lingual retrieval in one system, and an evaluation that includes unseen data.

@@ -12,22 +12,22 @@ docker compose up -d >/dev/null 2>&1 || (command -v colima >/dev/null && colima 
 sleep 5; curl -s -o /dev/null -w "qdrant %{http_code}\n" http://localhost:6333/healthz
 
 step "1. parse manuals (Docling)"
-uv run python -m mistri.ingest.parse || echo PARSE_FAILED
+uv run python -m trirag.ingest.parse || echo PARSE_FAILED
 
 step "2. extract troubleshooting rows (LLM + grounding check)"
-uv run python -m mistri.graph.extract || echo EXTRACT_FAILED
+uv run python -m trirag.graph.extract || echo EXTRACT_FAILED
 
 step "3. build fault graph (Neo4j)"
-uv run python -m mistri.graph.build || echo GRAPH_FAILED
+uv run python -m trirag.graph.build || echo GRAPH_FAILED
 
 step "4. index chunks (Qdrant, BGE-M3 dense + sparse)"
-uv run python -m mistri.retrieval.index || echo INDEX_FAILED
+uv run python -m trirag.retrieval.index || echo INDEX_FAILED
 
 step "5. retrieval eval (EN / HI / Hinglish)"
 uv run python scripts/eval_retrieval.py || echo RETRIEVAL_EVAL_FAILED
 
 step "6. graph walk demo"
-uv run python -m mistri.graph.query inner_race || echo QUERY_FAILED
+uv run python -m trirag.graph.query inner_race || echo QUERY_FAILED
 
 step "7. tests + commit"
 uv run pytest -q && echo TESTS_OK || echo TESTS_FAILED

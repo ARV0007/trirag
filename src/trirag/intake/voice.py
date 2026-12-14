@@ -35,7 +35,7 @@ def _raw_transcribe(path: str, language: str | None) -> dict:
         kwargs = {"generate_kwargs": {"language": language}} if language else {}
         out = _cpu_pipeline()(path, **kwargs)
         if language is None:
-            from mistri.agent.lang import detect_language
+            from trirag.agent.lang import detect_language
             language = {"hi": "hi"}.get(detect_language(out["text"]), "en")
         return {"text": out["text"], "language": language}
     out = mlx_whisper.transcribe(path, path_or_hf_repo=MODEL, language=language)
@@ -43,7 +43,7 @@ def _raw_transcribe(path: str, language: str | None) -> dict:
 
 
 def transcribe(path: str, language: str | None = None) -> dict:
-    from mistri.intake.lexicon import fix_terms
+    from trirag.intake.lexicon import fix_terms
 
     out = _raw_transcribe(path, language)
     return {"text": fix_terms(out["text"].strip()), "language": out.get("language")}

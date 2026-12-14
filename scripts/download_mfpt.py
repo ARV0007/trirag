@@ -43,7 +43,7 @@ def main() -> int:
     for url in URLS:
         try:
             print("downloading", url)
-            req = urllib.request.Request(url, headers={"User-Agent": "mistri-research/0.1"})
+            req = urllib.request.Request(url, headers={"User-Agent": "trirag-research/0.1"})
             data = urllib.request.urlopen(req, timeout=120).read()
             unzip_all(data, OUT)
             break

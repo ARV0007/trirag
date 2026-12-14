@@ -1,6 +1,6 @@
 """Day 1 evaluation of the vibration brain on the CWRU recordings.
 
-Run from the mistri folder:
+Run from the trirag folder:
     uv run python scripts/eval_vibration.py
 
 What it measures (each 1-second window is one test case):
@@ -27,10 +27,10 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from mistri.vibration.bearings import lookup_bearing  # noqa: E402
-from mistri.vibration.diagnose import FAULTS, diagnose  # noqa: E402
-from mistri.vibration.features import PHYSICS_NAMES, STAT_NAMES, window_features  # noqa: E402
-from mistri.vibration.loader import load_all, windows  # noqa: E402
+from trirag.vibration.bearings import lookup_bearing  # noqa: E402
+from trirag.vibration.diagnose import FAULTS, diagnose  # noqa: E402
+from trirag.vibration.features import PHYSICS_NAMES, STAT_NAMES, window_features  # noqa: E402
+from trirag.vibration.loader import load_all, windows  # noqa: E402
 
 LABELS = ["normal", "inner_race", "outer_race", "ball"]
 CWRU_DIR = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "data" / "raw" / "cwru"
@@ -185,7 +185,7 @@ def plot_examples(cases, raw, bearing):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    from mistri.vibration.envelope import envelope_spectrum
+    from trirag.vibration.envelope import envelope_spectrum
 
     IMG.mkdir(parents=True, exist_ok=True)
     picks = {}

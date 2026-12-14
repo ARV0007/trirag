@@ -1,4 +1,4 @@
-"""The Mistri agent as a LangGraph state machine.
+"""The TriRAG agent as a LangGraph state machine.
 
                  first turn                              follow-up turn
    START -> intake -> diagnose -> plan -> retrieve ->     START -> absorb ----+
@@ -27,9 +27,9 @@ from typing import Any, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
-from mistri.agent import reasoning as R
-from mistri.agent.compose import compose
-from mistri.agent.lang import detect_language, rewrite_query
+from trirag.agent import reasoning as R
+from trirag.agent.compose import compose
+from trirag.agent.lang import detect_language, rewrite_query
 
 MAX_QUESTIONS = 3
 CONFIDENCE_BAR = 0.6
@@ -62,7 +62,7 @@ class State(TypedDict, total=False):
 def spectrum_for_ui(s: State, v) -> dict:
     """Envelope spectrum of the first second (0-500 Hz) + defect lines, for the UI chart."""
     try:
-        from mistri.vibration.envelope import envelope_spectrum
+        from trirag.vibration.envelope import envelope_spectrum
         fs = s.get("fs", 12000)
         spec = envelope_spectrum(s["signal"][:fs], fs, max_freq=500)
         return {"freqs": [round(float(f), 1) for f in spec.freqs],
@@ -77,14 +77,14 @@ class Tools:
 
     def __init__(self, searcher=None, explain_failure=None, verdict_fn=None, bearing_lookup=None):
         if searcher is None:
-            from mistri.retrieval.search import HybridSearcher
+            from trirag.retrieval.search import HybridSearcher
             searcher = HybridSearcher()
         if explain_failure is None:
-            from mistri.graph.query import explain_failure
+            from trirag.graph.query import explain_failure
         if verdict_fn is None:
-            from mistri.vibration.model import verdict as verdict_fn
+            from trirag.vibration.model import verdict as verdict_fn
         if bearing_lookup is None:
-            from mistri.vibration.bearings import lookup_bearing as bearing_lookup
+            from trirag.vibration.bearings import lookup_bearing as bearing_lookup
         self.searcher, self.explain_failure = searcher, explain_failure
         self.verdict, self.lookup_bearing = verdict_fn, bearing_lookup
 
@@ -222,7 +222,7 @@ def build_agent(tools: Tools):
     return g.compile()
 
 
-class MistriSession:
+class TriRAGSession:
     """One conversation. start() for the first message, reply() for each follow-up."""
 
     def __init__(self, tools: Tools | None = None):

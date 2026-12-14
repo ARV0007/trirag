@@ -1,4 +1,4 @@
-# Mistri API + web UI in one container (CPU only). Qdrant and Neo4j run as their own
+# TriRAG API + web UI in one container (CPU only). Qdrant and Neo4j run as their own
 # containers from docker-compose.yml; start everything with:
 #     docker compose --profile app up -d --build      ->  http://localhost:8090
 #
@@ -22,10 +22,10 @@ COPY scripts ./scripts
 COPY data/manuals.json ./data/manuals.json
 
 # Non-root user: the app only needs to write work orders and caches under /app/data
-RUN useradd --create-home mistri && mkdir -p /hf-cache && chown -R mistri /app /hf-cache
-USER mistri
+RUN useradd --create-home trirag && mkdir -p /hf-cache && chown -R trirag /app /hf-cache
+USER trirag
 
 EXPOSE 8090
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s \
   CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8090/api/demo-files')"
-CMD ["uvicorn", "mistri.api.app:app", "--host", "0.0.0.0", "--port", "8090"]
+CMD ["uvicorn", "trirag.api.app:app", "--host", "0.0.0.0", "--port", "8090"]

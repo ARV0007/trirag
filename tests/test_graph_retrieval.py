@@ -1,9 +1,9 @@
 import json
 
-from mistri.graph.build import SEED, extracted_statements, seed_statements, slug
-from mistri.graph.extract import grounded
-from mistri.retrieval.index import to_sparse
-from mistri.retrieval.search import rrf
+from trirag.graph.build import SEED, extracted_statements, seed_statements, slug
+from trirag.graph.extract import grounded
+from trirag.retrieval.index import to_sparse
+from trirag.retrieval.search import rrf
 
 
 def test_rrf_rewards_agreement_between_lists():
@@ -59,7 +59,7 @@ def test_statements_are_parameterised():
 
 
 def test_link_rules_connect_the_right_symptoms():
-    from mistri.graph.build import link_rules_matches
+    from trirag.graph.build import link_rules_matches
     manual = [{"id": "a", "name": "Pump vibrates or is noisy."},
               {"id": "b", "name": "Stator winding becomes very hot under load"},
               {"id": "c", "name": "Worn motor bearings"},

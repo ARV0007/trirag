@@ -1,4 +1,4 @@
-# Retrieval results (reranker: data/processed/models/reranker-mistri)
+# Retrieval results (reranker: data/processed/models/reranker-trirag)
 
 14 questions, each asked in English, Hindi and Hinglish. Hit@5 = the right manual page is in the top 5. MRR = how high it ranks (1.0 = always first).
 

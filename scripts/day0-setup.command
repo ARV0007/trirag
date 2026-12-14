@@ -1,5 +1,5 @@
 #!/bin/bash
-# Mistri Day 0 setup. Double-click in Finder; it opens Terminal and runs.
+# TriRAG Day 0 setup. Double-click in Finder; it opens Terminal and runs.
 # Everything is logged to logs/day0-setup.log so Claude can read the result.
 
 cd "$(dirname "$0")/.." || exit 1

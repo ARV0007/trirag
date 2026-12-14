@@ -2,10 +2,10 @@
 
 ## Day 0 — Sun 13 Dec 2026
 
-- Project chosen after comparing Mistri, Kadam (knee-rehab coach), Chaukas (scam-call shield) and
-  Surya (rooftop solar). Mistri scored highest on uniqueness, data, evals and personal fit
+- Project chosen after comparing TriRAG, Kadam (knee-rehab coach), Chaukas (scam-call shield) and
+  Surya (rooftop solar). TriRAG scored highest on uniqueness, data, evals and personal fit
   (mechanical B.Tech + signals background).
-- Lives at `~/Documents/Coding/mistri`, next to forgeflow and transakt.
+- Lives at `~/Documents/Coding/trirag`, next to forgeflow and transakt.
 - Stack: Python 3.12 via uv, Qdrant + Neo4j in Docker, BGE-M3 + bge-reranker-v2-m3 local,
   Gemini for vision and Hindi, Ollama for offline steps, LangGraph for the agent.
 - Ports: Qdrant 6333/6334, Neo4j 7474/7687, API 8090.
@@ -122,3 +122,13 @@
   question moving one rank. Lesson: a validation set built the same way as the training set
   flatters the model. Hybrid + rewrite (no reranker) stays the shipped path.
 - Untested combination: rewrite + fine-tuned reranker. Next experiment.
+
+## Day 6 — Mon 14 Dec 2026 — Rename to TriRAG
+
+- A rename touches more than code: package folder, imports, uv.lock, Docker container + project
+  names, env var names, the saved model folder name, the web page title, the MCP tool names
+  (`ask_trirag`, `reply_trirag`).
+- Things that must NOT change: secrets stored inside a database's data (Neo4j password), and
+  data folders (bind mounts) — they're just moved with the project.
+- Old containers (`mistri-qdrant`, `mistri-neo4j`) must be removed before starting the new ones,
+  or the ports clash. The `.venv` stores absolute paths, so it's rebuilt after moving the folder.

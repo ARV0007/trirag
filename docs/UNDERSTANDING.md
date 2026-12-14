@@ -1,15 +1,15 @@
-# Understanding Mistri, from scratch
+# Understanding TriRAG, from scratch
 
-This file explains Mistri in the order it gets built. Every chapter ends with counter-questions:
+This file explains TriRAG in the order it gets built. Every chapter ends with counter-questions:
 the kind an interviewer would ask. If you can answer them out loud, you own that chapter.
 
 ---
 
 ## Chapter 0 — The big picture: a workshop
 
-Picture a small workshop with one brilliant senior mechanic. Mistri copies how he works.
+Picture a small workshop with one brilliant senior mechanic. TriRAG copies how he works.
 
-| In the workshop | In Mistri |
+| In the workshop | In TriRAG |
 |---|---|
 | The mechanic puts a screwdriver on the motor and *listens* | **Vibration brain**: reads the vibration signal and finds the "tick" of a damaged bearing |
 | A shelf of manuals with an index card for every page | **Qdrant**: every manual chunk stored as vectors so it can be found fast |
@@ -45,8 +45,8 @@ Picture a small workshop with one brilliant senior mechanic. Mistri copies how h
 
 ### Counter-questions
 1. Why can't plain vector search answer "the motor is grinding, what do I do?" well on its own?
-2. Why does Mistri need *both* a vector store and a graph store?
-3. Which part of Mistri would still work if the internet went down? Which part would not?
+2. Why does TriRAG need *both* a vector store and a graph store?
+3. Which part of TriRAG would still work if the internet went down? Which part would not?
 
 ---
 
@@ -72,7 +72,7 @@ Picture a small workshop with one brilliant senior mechanic. Mistri copies how h
 2. What happens to the Neo4j data if you run `docker compose down`? And `down -v`?
 3. Why keep models and datasets out of git?
 4. The smoke test checks that a Hindi sentence lands closer to the right English sentence than to an
-   unrelated one. Why is that the single most important check for Mistri?
+   unrelated one. Why is that the single most important check for TriRAG?
 
 ---
 
@@ -81,9 +81,9 @@ Picture a small workshop with one brilliant senior mechanic. Mistri copies how h
 ### The idea in one picture
 A bearing is two rings with balls between them. Put a tiny crack on the outer ring, and every
 ball that rolls over it goes *tick*. The ticks are faint, but they are regular, and their rate
-is fixed by geometry. Mistri listens for that rate.
+is fixed by geometry. TriRAG listens for that rate.
 
-### Step by step (files in `src/mistri/vibration/`)
+### Step by step (files in `src/trirag/vibration/`)
 1. **`bearings.py` — what rate to listen for.** From the bearing's size (9 balls, ball 0.3126 in,
    pitch circle 1.537 in for a 6205) and the shaft speed, it calculates four tick rates:
    BPFO (outer ring), BPFI (inner ring), BSF (ball), FTF (cage). At 1797 rpm a 6205's inner-ring
@@ -211,7 +211,7 @@ and its citations are checked.
 
 ## Chapter 5 — Eyes, ears and hands (Day 4)
 
-Restaurant picture: until now Mistri could only read the order slip. Day 4 gives it eyes (a photo
+Restaurant picture: until now TriRAG could only read the order slip. Day 4 gives it eyes (a photo
 of the nameplate), ears (a voice note), a smoke alarm (live stream) and a notepad for the
 manager (work orders). And a front door anyone can walk into (FastAPI, web UI, MCP).
 
@@ -235,7 +235,7 @@ The agent can write a work order (fault, cause, steps, parts, manual pages), but
 **draft**. A person approves it. An agent that orders spare parts on its own is a liability.
 
 ### 5.5 The doors in (`api/app.py`, `mcp_server/server.py`)
-- **FastAPI**: the web UI and any app talk to Mistri over HTTP. Sessions are kept in memory.
+- **FastAPI**: the web UI and any app talk to TriRAG over HTTP. Sessions are kept in memory.
 - **MCP**: the same tools exposed so another AI assistant (Claude Desktop, an IDE) can call
   `diagnose_vibration` or `search_manuals` directly. Same kitchen, a second door.
 
@@ -245,7 +245,7 @@ The agent can write a work order (fault, cause, steps, parts, manual pages), but
 2. Why fix Whisper's spelling with a word list instead of asking the LLM to "fix spelling"?
 3. Why 3 agreeing seconds before an alert, and not 1 or 10? What do you trade?
 4. Why are work orders drafts? Name one thing that could go wrong if they weren't.
-5. What is the difference between calling Mistri over FastAPI and over MCP? Who is the caller?
+5. What is the difference between calling TriRAG over FastAPI and over MCP? Who is the caller?
 
 ---
 
@@ -286,7 +286,7 @@ Off the shelf it had never seen Hinglish, and it made Hinglish search worse (79%
 - Reranker: on held-out passages it got much better (MRR 0.81 -> 0.92). On the real eval questions
   it barely moved (Hindi/Hinglish slightly up, English slightly down). The training questions were
   written by Gemini while looking at the passage, so they're easier than a real technician's
-  question. Mistri keeps the simpler winner: hybrid search + LLM rewrite, no reranker.
+  question. TriRAG keeps the simpler winner: hybrid search + LLM rewrite, no reranker.
 
 ### Counter-questions
 1. Why does a second dataset matter more than a higher score on the first one?

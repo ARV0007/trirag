@@ -12,8 +12,8 @@ from collections.abc import Iterator
 
 import numpy as np
 
-from mistri.vibration.bearings import BearingGeometry
-from mistri.vibration.diagnose import diagnose
+from trirag.vibration.bearings import BearingGeometry
+from trirag.vibration.diagnose import diagnose
 
 
 def monitor(signal: np.ndarray, fs: int, rpm: float, bearing: BearingGeometry,

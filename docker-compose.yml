@@ -1,4 +1,4 @@
-# Mistri's two databases, each in its own container.
+# TriRAG's two databases, each in its own container.
 #   Qdrant -> the "library index": manual pages stored as vectors (dense + sparse)
 #   Neo4j  -> the "fault chart on the workshop wall": machine -> part -> fault -> cause -> fix
 #
@@ -7,12 +7,12 @@
 #
 # Ports chosen so nothing clashes with Transakt (8080, 5432) or ForgeFlow (8081, 5433).
 
-name: mistri
+name: trirag
 
 services:
   qdrant:
     image: qdrant/qdrant:latest
-    container_name: mistri-qdrant
+    container_name: trirag-qdrant
     ports:
       - "6333:6333"   # REST API + web dashboard at http://localhost:6333/dashboard
       - "6334:6334"   # gRPC
@@ -22,7 +22,7 @@ services:
 
   neo4j:
     image: neo4j:5-community
-    container_name: mistri-neo4j
+    container_name: trirag-neo4j
     ports:
       - "7474:7474"   # browser UI at http://localhost:7474
       - "7687:7687"   # bolt protocol (what Python connects to)
@@ -41,7 +41,7 @@ services:
   app:
     profiles: ["app"]
     build: .
-    container_name: mistri-app
+    container_name: trirag-app
     depends_on: [qdrant, neo4j]
     ports:
       - "8090:8090"
