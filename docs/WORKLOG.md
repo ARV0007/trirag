@@ -182,3 +182,9 @@ Day 6b Mac run (14 Dec, 08:47) and fixes
   manual, yet the writer said covered and gave pump gear-oil advice. -> independent coverage check
   in the researcher (subject terms must appear on a retrieved page), checker blocks citations for
   uncovered subjects, safe template says so, gap logged. 3 new tests. 88 tests.
+
+## Day 6c — coverage check with the real LLM
+
+- **Coverage check works live.** V-belt question → `covered=True` (WEG p.32 citation). Worm-gearbox question → `covered=False`: "The available manuals do not cover…", no citations, gap logged ("subject not in retrieved manuals: worm gearbox"). In Day 6b the writer had wrongly claimed coverage by citing the pump gear-oil page.
+- **Knowledge agent crashed on a Gemini free-tier 429** during the grounded web search (the two crew conversations had just used the minute's quota).
+- **Fix (Day 6d):** `gemini_search` reads the retry delay and retries 3×. If grounded search is still refused, it asks the model for PDF links without search (each one is still downloaded and vetted by `fetch_pdf`, so a made-up link can never become a proposal). If everything fails it raises `SearchUnavailable`; `propose()` leaves the gap open instead of crashing. `knowledge_demo.py --propose-only` re-runs the search without spending quota re-asking questions. +2 tests (90).

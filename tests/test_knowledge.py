@@ -72,3 +72,19 @@ def test_approved_manual_is_screened_indexed_and_resolves_the_gap(tmp_path, monk
     docs = json.loads(manifest.read_text())["documents"]
     assert docs[-1]["added_by"] == "knowledge_agent" and docs[-1]["approved_by"] == "human"
     assert E.load(props)[0]["status"] == "ingested"
+
+
+def test_retry_delay_is_read_from_the_429_message():
+    err = RuntimeError("429 RESOURCE_EXHAUSTED ... Please retry in 54.5s ... 'retryDelay': '54s'")
+    assert 54 <= E._retry_seconds(err) <= 60
+    assert E._retry_seconds(RuntimeError("429 RESOURCE_EXHAUSTED no delay given")) == 65.0
+    assert E._is_quota(RuntimeError("429 RESOURCE_EXHAUSTED")) and not E._is_quota(RuntimeError("404"))
+
+
+def test_search_quota_leaves_the_gap_open_instead_of_crashing(tmp_path):
+    def refused(q):
+        raise E.SearchUnavailable("quota")
+
+    gap = {"question": "worm gearbox oil?", "query_en": "worm gearbox oil?"}
+    new = E.propose([gap], search=refused, path=tmp_path / "p.json", staging=tmp_path / "s")
+    assert new == [] and E.load(tmp_path / "p.json") == []

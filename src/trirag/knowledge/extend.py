@@ -63,25 +63,60 @@ def save(rows: list[dict], path: Path | None = None) -> None:
 
 # ----------------------------------------------------------------------------- finding candidates
 
-def gemini_search(question: str) -> list[dict]:
-    """Gemini + Google Search grounding -> [{title, publisher, url}]."""
+def _retry_seconds(err: Exception, default: float = 65.0) -> float:
+    m = re.search(r"retry(?:Delay)?['\"]?:?\s*['\"]?(\d+(?:\.\d+)?)s", str(err)) or \
+        re.search(r"retry in (\d+(?:\.\d+)?)s", str(err))
+    return min(float(m.group(1)) + 2, 120.0) if m else default
+
+
+def _is_quota(err: Exception) -> bool:
+    return "429" in str(err) or "RESOURCE_EXHAUSTED" in str(err)
+
+
+def gemini_search(question: str, tries: int = 3, sleep=time.sleep) -> list[dict]:
+    """Gemini + Google Search grounding -> [{title, publisher, url}].
+
+    Free-tier quota: on a 429 wait and retry. If grounded search stays refused, fall back to
+    asking the model for public PDF links WITHOUT search; those links are never trusted as such,
+    fetch_pdf() downloads and vets every one (must really be a PDF) before it becomes a proposal.
+    """
     import os
 
     from google import genai
     from google.genai import types
 
     client = genai.Client(api_key=os.environ["GOOGLE_API_KEY"])
-    resp = client.models.generate_content(
-        model=os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite"),
-        contents=SEARCH_PROMPT.format(question=question),
-        config=types.GenerateContentConfig(tools=[types.Tool(google_search=types.GoogleSearch())], temperature=0))
-    found = parse_search_lines(resp.text or "")
-    meta = getattr(resp.candidates[0], "grounding_metadata", None) if resp.candidates else None
-    for ch in (getattr(meta, "grounding_chunks", None) or []):
-        web = getattr(ch, "web", None)
-        if web and getattr(web, "uri", None):
-            found.append({"title": getattr(web, "title", "") or "", "publisher": "", "url": web.uri})
-    return found
+    model = os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite")
+    prompt = SEARCH_PROMPT.format(question=question)
+    grounded = types.GenerateContentConfig(tools=[types.Tool(google_search=types.GoogleSearch())], temperature=0)
+    plain = types.GenerateContentConfig(temperature=0)
+    last: Exception | None = None
+    for config, label in ((grounded, "grounded"), (plain, "ungrounded")):
+        for attempt in range(tries):
+            try:
+                resp = client.models.generate_content(model=model, contents=prompt, config=config)
+            except Exception as e:  # noqa: BLE001
+                last = e
+                if not _is_quota(e):
+                    raise
+                wait = _retry_seconds(e)
+                print(f"  search quota hit ({label}, try {attempt + 1}/{tries}), waiting {wait:.0f}s")
+                sleep(wait)
+                continue
+            found = parse_search_lines(resp.text or "")
+            meta = getattr(resp.candidates[0], "grounding_metadata", None) if resp.candidates else None
+            for ch in (getattr(meta, "grounding_chunks", None) or []):
+                web = getattr(ch, "web", None)
+                if web and getattr(web, "uri", None):
+                    found.append({"title": getattr(web, "title", "") or "", "publisher": "", "url": web.uri})
+            for f in found:
+                f["via"] = label
+            return found
+    raise SearchUnavailable(f"web search refused after retries: {str(last)[:160]}")
+
+
+class SearchUnavailable(RuntimeError):
+    """Search quota exhausted; the gap stays open and propose() can be re-run later."""
 
 
 def parse_search_lines(text: str) -> list[dict]:
@@ -128,7 +163,12 @@ def propose(gap_rows: list[dict] | None = None, search=gemini_search, fetch=fetc
     for gap in gap_rows:
         q = gap.get("query_en") or gap["question"]
         took = 0
-        for cand in search(q):
+        try:
+            cands = search(q)
+        except SearchUnavailable as e:
+            print(f"  gap {q[:60]!r}: {e} -> left open, re-run later")
+            continue
+        for cand in cands:
             if took >= max_per_gap or cand["url"] in known_urls:
                 continue
             data, final = fetch(cand["url"])
@@ -143,7 +183,7 @@ def propose(gap_rows: list[dict] | None = None, search=gemini_search, fetch=fetc
             pdf.write_bytes(data)
             row = {"id": pid, "status": "proposed", "doc_id": doc_id, "title": cand.get("title") or doc_id,
                    "publisher": cand.get("publisher", ""), "url": final, "domain": urlparse(final).netloc,
-                   "size_mb": round(len(data) / 1e6, 2), "for_questions": [gap["question"]], "query": q,
+                   "size_mb": round(len(data) / 1e6, 2), "for_questions": [gap["question"]], "query": q, "via": cand.get("via", ""),
                    "staged_pdf": str(pdf), "proposed_at": time.time()}
             rows.append(row)
             new.append(row)

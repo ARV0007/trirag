@@ -1,6 +1,6 @@
 """Create real knowledge gaps, then let the knowledge agent look for manuals.
 
-    uv run python scripts/knowledge_demo.py
+    uv run python scripts/knowledge_demo.py [--propose-only]
 
 Asks the crew questions that the 5 manuals do not cover (belts, gearboxes). The writer reports
 `covered: false`, each question is logged as a gap, then the knowledge agent searches for public
@@ -26,7 +26,8 @@ QUESTIONS = [
 
 
 def main() -> int:
-    for q in QUESTIONS:
+    propose_only = "--propose-only" in sys.argv  # gaps already logged: skip the questions, save quota
+    for q in ([] if propose_only else QUESTIONS):
         s = CrewSession()
         out = s.start(q)
         print(f"Q: {q}\n   covered={s.state.get('draft', {}).get('covered')}  answer: {out['answer'][:160]}\n")
