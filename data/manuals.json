@@ -40,6 +40,17 @@
       "machine": "centrifugal_pump",
       "url": "https://www.che.utah.edu/~ring/Design%20I/Articles/centrifugalpumps.pdf",
       "why": "Plain explanations of cavitation, NPSH, recirculation, bearing and seal problems"
+    },
+    {
+      "doc_id": "kb_pdf_worm_gear_reducer_manual_forcecontro_2bf4f1",
+      "title": "PDF Worm Gear Reducer Manual - forcecontrol.com",
+      "url": "https://www.forcecontrol.com/wp-content/uploads/Worm-Gear-Reducer-Service-Manual.pdf",
+      "publisher": "www.forcecontrol.com",
+      "added_by": "knowledge_agent",
+      "approved_by": "human",
+      "for_questions": [
+        "How often should I change the oil in a worm gearbox, and which oil grade?"
+      ]
     }
   ]
 }
