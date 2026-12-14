@@ -156,6 +156,38 @@ Guards:
 - Web UI: chat, the envelope spectrum with defect-frequency lines drawn on it, and the graph path the
   agent walked.
 
+## 4.9 v2: the agent crew (Day 6)
+
+`agent/crew.py` replaces the single pipeline with a **supervisor and specialists** (LangGraph).
+The supervisor is a deterministic router: each hand-off is a readable rule, logged with its reason.
+
+| Specialist | Job | Module |
+|---|---|---|
+| intake | language, English query | `agent/lang.py` |
+| vibration_analyst | physics + ML verdict | `vibration/` |
+| historian | machine notebook, plant-wide confirmed outcomes | `memory/machines.py`, `agent/learning.py` |
+| planner | causes + belief (learned priors), answers checks from memory | `graph/query.py` |
+| researcher | hybrid search + prompt-injection screen | `retrieval/`, `agent/guard.py` |
+| reasoner | Bayes + next action by information per effort | `agent/next_action.py`, `agent/actions.json` |
+| safety_officer | lockout before repair steps; warns before live measurements | `agent/crew.py` |
+| parts_agent | parts + stock + purchase-request draft | `actions/parts.py` |
+| writer | LLM reply, citations verified, reports knowledge gaps | `agent/compose.py`, `knowledge/gaps.py` |
+| checker | rejects unsafe/contradicting/leaky drafts; 1 rewrite, then a safe template | `agent/crew.py` |
+| finalize | opens a case in memory, drafts the work order | `agent/learning.py` |
+
+Around the crew:
+- **Closed loop** (`agent/learning.py`): after-repair recording check, then a RECUR_DAYS quiet period;
+  recurrence reopens the case with the next cause, a clean period confirms the cause, and
+  confirmed causes update the priors (Dirichlet counts, this machine x2).
+- **Watchdog** (`watchdog/`): daily readings -> fault-score trend -> remaining life with a range ->
+  DRAFT work order when the alarm is <= 21 days away; also runs the closed-loop review.
+- **Knowledge agent** (`knowledge/extend.py`): gaps -> Gemini grounded search -> vetted PDF
+  proposals -> human approval -> parse, screen, index -> gap re-check.
+- **Photos as evidence** (`intake/photo_evidence.py`): vision picks an outcome label, Bayes reasons.
+
+Human-in-the-loop points (never automated): lockout confirmation, work-order approval,
+purchase requests, adding a manual to the library. MCP exposes none of the approvals.
+
 ## 5. Models and services
 
 | Piece | Choice | Why |
@@ -225,6 +257,14 @@ Ports: Qdrant 6333/6334, Neo4j 7474/7687, TriRAG API 8090. (Transakt uses 8080/5
 - **Work orders are drafts.** No autonomous actions with side effects.
 - **CI without models.** A light install runs the unit tests and the agent eval in minutes.
 
+- **Deterministic supervisor, LLM only writes (Day 6).** Routing, safety and diagnosis are rules
+  and Bayes; testable and auditable. The checker is the last gate before the technician.
+- **Effort-weighted evidence (Day 6).** Every evidence action has a cost; the agent maximises
+  information per unit of the technician's effort, not raw information.
+- **Root causes confirmed by time, not by the after-repair recording (Day 6).** A new bearing
+  always removes the defect; only a quiet period proves the root cause was fixed.
+- **Approvals stay human (Day 6).** Work orders, purchases and new manuals are drafts/proposals.
+
 ## 10. Known risks and things to verify
 
 - CWRU normal-baseline files are 48 kHz while fault files are 12 kHz (confirmed Day 1); the
@@ -234,6 +274,12 @@ Ports: Qdrant 6333/6334, Neo4j 7474/7687, TriRAG API 8090. (Transakt uses 8080/5
   random forest is the second opinion there. Reported, not hidden.
 - With noisy technician answers, fixed question order beats information gain on top-1.
 - mfpt.org now redirects to ASNT; MFPT data comes from a figshare mirror.
+- Measurement/photo likelihoods in `agent/actions.json` are practitioner estimates; they should be
+  learned from confirmed repairs as outcomes accumulate.
+- The watchdog is evaluated on SIMULATED degradation (no small public run-to-failure set).
+- Damage-photo labels come from handbook sections (weak labels), and the handbook may be in the
+  vision model's training data.
+- The LLM judge is the same model family as the writer: an upper bound.
 - Gemini free-tier rate limits: cache every LLM call; use Ollama for bulk/eval steps.
 - Keep all data public or synthetic. Nothing from Stryker.
 

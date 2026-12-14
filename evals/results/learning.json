@@ -1,0 +1,52 @@
+{
+ "plant": {
+  "c_contamination": 0.45,
+  "c_lubrication": 0.25,
+  "c_misalignment": 0.1,
+  "c_overload": 0.1,
+  "c_current": 0.05,
+  "c_false_brinelling": 0.05
+ },
+ "cases": 300,
+ "results": {
+  "open_loop": {
+   "first_fix_rate": 0.377,
+   "solved": 0.377,
+   "avg_attempts": 1.0,
+   "first_fix_by_block": [
+    0.378,
+    0.373,
+    0.389,
+    0.366,
+    0.381,
+    0.378
+   ]
+  },
+  "closed_loop": {
+   "first_fix_rate": 0.377,
+   "solved": 0.9,
+   "avg_attempts": 2.56,
+   "first_fix_by_block": [
+    0.378,
+    0.373,
+    0.389,
+    0.366,
+    0.381,
+    0.378
+   ]
+  },
+  "closed+learning": {
+   "first_fix_rate": 0.434,
+   "solved": 0.9,
+   "avg_attempts": 2.49,
+   "first_fix_by_block": [
+    0.432,
+    0.432,
+    0.442,
+    0.412,
+    0.445,
+    0.442
+   ]
+  }
+ }
+}

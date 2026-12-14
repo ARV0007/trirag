@@ -36,10 +36,16 @@
   .live div{flex:1;background:#2f3640;border-radius:2px 2px 0 0}.live div.alert{background:var(--bad)}
   #alert{color:var(--bad);font-weight:600;min-height:20px;margin-top:6px}
   .wo{font-size:13px;border-top:1px dashed var(--line);padding-top:8px;margin-top:8px}
+  .mi.measure{border-left-color:#b07cf2}.mi.photo{border-left-color:#4caf7a}.mi.safety{border-left-color:var(--bad);background:#2a2020}
+  .kind{display:block;font-size:11px;color:var(--mute);margin-bottom:4px;text-transform:uppercase;letter-spacing:.8px}
+  .pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:#2d333b;margin:2px 4px 2px 0}
+  .pill.ok{background:#1f3b2b;color:#9fe0b8}.pill.bad{background:#3b1f1f;color:#f0a8a2}.pill.warn{background:#3b331f;color:#f2d27a}
+  .list{font-size:13px}.list>div{padding:6px 0;border-bottom:1px dashed var(--line)}
+  .effort{height:6px;background:#2a2f37;border-radius:3px;overflow:hidden;margin-top:6px}.effort div{height:100%;background:#b07cf2}
 </style>
 </head>
 <body>
-<header><h1>TriRAG</h1><p>Listens to the machine · reads the manual · explains in Hindi</p></header>
+<header><h1>TriRAG</h1><p>Vibration physics + fault graph + manuals · an agent crew that asks, measures, checks, remembers and learns</p></header>
 <main>
   <section class="col">
     <div class="panel" style="flex:1;display:flex;flex-direction:column;min-height:0">
@@ -49,9 +55,11 @@
     <div class="panel compose">
       <textarea id="text" placeholder="e.g. motor se ghar-ghar awaaz aa rahi hai aur bearing garam ho raha hai"></textarea>
       <div class="row">
+        <select id="machine"><option value="">Machine: none</option></select>
         <select id="demo"><option value="">Vibration: none</option></select>
         <label class="file">📈 Upload .mat/.csv<input type="file" id="vib" accept=".mat,.csv"></label>
         <label class="file">📷 Nameplate<input type="file" id="plate" accept="image/*"></label>
+        <label class="file" id="photoLbl" style="display:none">🖼 Photo for TriRAG<input type="file" id="photo" accept="image/*"></label>
         <button class="rec" id="rec">🎙 Hold to speak</button>
         <button class="primary" id="send">Send</button>
       </div>
@@ -63,13 +71,22 @@
       <div class="verdict"><span class="badge" id="badge">—</span><span id="explain" class="tag">No vibration data yet.</span></div>
       <canvas id="spec"></canvas>
     </div>
-    <div class="panel"><h2>Root cause belief</h2><div id="belief" class="tag">Appears once a bearing fault is suspected.</div></div>
+    <div class="panel"><h2>Root cause belief</h2><div id="belief" class="tag">Appears once a bearing fault is suspected.</div>
+      <div id="crew" class="tag" style="margin-top:8px"></div></div>
     <div class="panel"><h2>Live sensor monitor</h2>
       <div class="row"><select id="liveFile"></select><button id="liveGo">Start stream</button><span class="tag">1 bar = 1 second · alert after 3 s in a row</span></div>
       <div class="live" id="live"></div><div id="alert"></div>
     </div>
     <div class="panel"><h2>Work order</h2><div id="wo" class="tag">A draft appears after a diagnosis. A person approves it.</div></div>
-    <div class="panel"><h2>Agent trace</h2><div id="trace"></div></div>
+    <div class="panel"><h2>Machines · watchdog · open cases</h2>
+      <div class="row"><button id="wdRun">Run watchdog now</button><span class="tag">trend → remaining life → draft work order; reviews past repairs</span></div>
+      <div id="machines" class="list tag"></div><div id="wdOut" class="list tag"></div><div id="cases" class="list tag"></div>
+    </div>
+    <div class="panel"><h2>Knowledge gaps · proposed manuals</h2>
+      <div class="row"><button id="kbFind">Find manuals for gaps</button><span class="tag">nothing is added without your approval</span></div>
+      <div id="kb" class="list tag"></div>
+    </div>
+    <div class="panel"><h2>Crew trace</h2><div id="trace"></div></div>
   </section>
 </main>
 <script>
@@ -91,9 +108,34 @@ function say(who, text, cls = '') {
   d.innerHTML = who === 'mi' ? cite(text) : esc(text); $('chat').append(d); $('chat').scrollTop = 1e9;
 }
 
+const KIND = {question: '❓ question · effort 1', measure: '📏 measurement', photo: '📷 photo', safety: '🔒 safety officer', answer: '✅ answer'};
+function say2(a) {
+  const d = document.createElement('div'); d.className = 'msg mi ' + (a.type === 'question' ? 'q' : a.type || '');
+  const eff = a.effort && a.type !== 'question' ? ` · effort ${a.effort}` : '';
+  const tmpl = a.template ? ' · safe template (checker rejected the LLM twice)' : '';
+  d.innerHTML = `<span class="kind">${KIND[a.type] || ''}${eff}${tmpl}</span>` + cite(a.answer || '');
+  if (a.type === 'safety' || a.locked) {
+    const row = document.createElement('div'); row.className = 'row'; row.style.marginTop = '8px';
+    row.innerHTML = '<button class="primary">Haan — isolated, locked, tagged</button><button>Nahi, abhi nahi</button>';
+    row.children[0].onclick = () => quickReply('haan, lock aur tag laga diya');
+    row.children[1].onclick = () => quickReply('nahi');
+    d.append(row);
+  }
+  $('chat').append(d); $('chat').scrollTop = 1e9;
+}
+function quickReply(t) { $('text').value = t; $('send').click(); }
+
 function render(st) {
   const a = st.answer || {};
-  say('mi', a.answer || '', a.type === 'question' ? 'q' : '');
+  say2(a);
+  $('photoLbl').style.display = st.pending && st.pending.kind === 'photo' ? '' : 'none';
+  const ev = (st.evidence || []).map(x => `<span class="pill">${esc(x)}</span>`).join('');
+  const un = (st.unavailable || []).map(x => `<span class="pill warn">no ${esc(x)}</span>`).join('');
+  const dr = (st.dropped_sources || []).map(x => `<span class="pill bad">dropped ${esc(x.doc_id)} p${x.pages}: injection</span>`).join('');
+  const chk = a.checked ? (a.checked.ok ? '<span class="pill ok">checker approved</span>' : `<span class="pill bad">checker: ${esc(a.checked.problems.join('; '))}</span>`) : '';
+  const lock = st.safety_confirmed ? '<span class="pill ok">lockout confirmed</span>' : (st.pending && st.pending.kind === 'safety' || a.locked ? '<span class="pill bad">repair steps held: lockout not confirmed</span>' : '');
+  $('crew').innerHTML = `Evidence: ${ev || '—'} ${un} ${dr}<br>${chk} ${lock} ${st.case_id ? `<span class="pill">case #${st.case_id} opened</span>` : ''}`
+    + `<div class="effort"><div style="width:${Math.min(100, (st.effort_spent || 0) / 6 * 100)}%"></div></div><span class="tag">technician effort ${st.effort_spent || 0} / 6</span>`;
   const v = st.verdict || {};
   if (v.label) {
     $('badge').textContent = v.label.replace('_', ' ') + ' · ' + v.certainty; $('badge').className = 'badge ' + v.certainty;
@@ -106,6 +148,7 @@ function render(st) {
   $('trace').textContent = (st.trace || []).join('\n');
   if (a.work_order_draft) showWO(a.work_order_draft);
   if (st.nameplate) say('mi', 'Nameplate read: ' + JSON.stringify(st.nameplate));
+  if (st.case_id) loadSide();
 }
 
 function drawSpectrum(s) {
@@ -120,7 +163,7 @@ function drawSpectrum(s) {
 }
 
 function showWO(w) {
-  $('wo').innerHTML = `<div><b>${esc(w.fault.replace('_',' '))}</b> on ${esc(w.machine)}</div><div>Cause: ${esc(w.cause)}</div><div>Steps: ${esc(w.steps.join('; '))}</div><div>Parts: ${esc(w.parts.join(', ') || '—')}</div><div class="tag">Source: ${esc(w.sources.join(', '))}</div><div class="wo"><button id="woCreate">Create draft work order</button></div>`;
+  $('wo').innerHTML = `<div><b>${esc(w.fault.replace('_',' '))}</b> on ${esc(w.machine)}</div><div>Cause: ${esc(w.cause)}</div><div>Steps: ${esc(w.steps.join('; '))}</div><div>Parts: ${esc(w.parts.join(', ') || '—')}</div>${(w.purchase_request_draft || []).length ? `<div class="pill warn">purchase request draft: ${esc(w.purchase_request_draft.map(p => p.code + ' (' + p.lead_days + ' d)').join(', '))}</div>` : ''}<div class="tag">Source: ${esc(w.sources.join(', '))}</div><div class="wo"><button id="woCreate">Create draft work order</button></div>`;
   $('woCreate').onclick = async () => {
     const r = await fetch('/api/work-orders', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(w)});
     const o = await r.json(); $('wo').innerHTML += `<div class="wo">Work order #${o.id} created as <b>${o.status}</b>.</div>`;
@@ -135,17 +178,22 @@ $('send').onclick = async () => {
   fd.append('text', text);
   if (audioBlob) fd.append('audio', audioBlob, 'note.webm');
   let url;
-  if (session && session.status === 'asking') url = `/api/sessions/${session.session_id}/reply`;
+  if (session && session.pending) {
+    url = `/api/sessions/${session.session_id}/reply`;
+    if ($('photo').files[0]) { fd.append('photo', $('photo').files[0]); $('photo').value = ''; }
+  }
   else if ($('vib').files[0] || $('plate').files[0] || audioBlob || !$('demo').value) {
     url = '/api/sessions';
     if ($('vib').files[0]) fd.append('vibration', $('vib').files[0]);
     if ($('plate').files[0]) fd.append('nameplate', $('plate').files[0]);
   } else { url = '/api/sessions/demo'; fd.append('file_id', $('demo').value); }
+  if (!(session && session.pending)) fd.append('machine_id', $('machine').value);
   $('text').value = ''; audioBlob = null; $('attached').textContent = 'Thinking…';
   const r = await fetch(url, {method: 'POST', body: fd});
   $('attached').textContent = '';
   if (!r.ok) { say('mi', 'Error: ' + (await r.text())); return; }
   session = await r.json(); render(session);
+  if (!session.pending) session = null;   // next message starts a new conversation
 };
 $('text').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('send').click(); } });
 for (const id of ['vib', 'plate']) $(id).onchange = () => $('attached').textContent = 'Attached: ' + [...$('vib').files, ...$('plate').files].map(f => f.name).join(', ');
@@ -158,6 +206,40 @@ $('rec').onpointerdown = async () => {
   recorder.start(); $('rec').classList.add('on');
 };
 $('rec').onpointerup = () => { if (recorder) recorder.stop(); $('rec').classList.remove('on'); };
+
+async function loadSide() {
+  const ms = await (await fetch('/api/machines')).json();
+  const keep = $('machine').value; $('machine').innerHTML = '<option value="">Machine: none</option>';
+  for (const m of ms) $('machine').add(new Option('Machine: ' + m.name, m.id));
+  $('machine').value = keep;
+  $('machines').innerHTML = ms.map(m => { const t = m.trend || {}; const cls = {alarm: 'bad', degrading: 'bad', watch: 'warn', healthy: 'ok'}[t.status] || '';
+    return `<div><b>${esc(m.name)}</b> <span class="pill ${cls}">${esc(t.status || 'no readings')}</span>${t.rul_days != null ? ` RUL ≈ ${t.rul_days} d (${t.rul_low}–${t.rul_high})` : ''} · greased ${m.summary.days_since_greasing ?? '?'} d ago · ${m.readings} readings</div>`; }).join('') || 'No machines yet (POST /api/machines).';
+  const cs = await (await fetch('/api/cases')).json();
+  $('cases').innerHTML = cs.map(c => { const top = Object.entries(c.belief).sort((a, b) => b[1] - a[1]);
+    return `<div>Case #${c.case_id} · ${esc(c.machine_id)} · ${esc(c.fault)} · <span class="pill">${esc(c.status)}</span> next: <b>${esc(c.proposed_cause || '—')}</b>
+      <select id="cause${c.case_id}">${top.map(([k]) => `<option>${k}</option>`).join('')}</select><button data-case="${c.case_id}">Mark fixed</button>
+      ${c.tried && c.tried.length ? `<span class="tag">tried: ${esc(c.tried.join(', '))}</span>` : ''}</div>`; }).join('');
+  for (const b of document.querySelectorAll('button[data-case]')) b.onclick = async () => {
+    const fd = new FormData(); fd.append('cause_id', $('cause' + b.dataset.case).value);
+    const r = await (await fetch(`/api/cases/${b.dataset.case}/repair`, {method: 'POST', body: fd})).json();
+    say('mi', `Case #${r.case_id}: ${r.status}. ${r.message || r.reason || ''}`); loadSide(); };
+  const [gs, ps] = await Promise.all([(await fetch('/api/knowledge/gaps')).json(), (await fetch('/api/knowledge/proposals')).json()]);
+  $('kb').innerHTML = `<div>${gs.filter(g => g.status === 'open').length} open gap(s): ${gs.filter(g => g.status === 'open').slice(-3).map(g => '“' + esc(g.question) + '”').join(' · ')}</div>`
+    + ps.map(p => `<div>#${p.id} <b>${esc(p.title)}</b> <span class="tag">${esc(p.domain)} · ${p.size_mb} MB</span> <span class="pill">${esc(p.status)}</span>
+      ${p.status === 'proposed' ? `<button data-p="${p.id}" data-d="approve">Approve</button><button data-p="${p.id}" data-d="reject">Reject</button>` : ''}
+      ${p.status === 'approved' ? `<button data-p="${p.id}" data-d="ingest">Add to library</button>` : ''}
+      <div class="tag">for: ${esc(p.for_questions.join(' · '))} · <a style="color:var(--blue)" href="${esc(p.url)}" target="_blank">open PDF</a></div></div>`).join('');
+  for (const b of document.querySelectorAll('button[data-p]')) b.onclick = async () => {
+    b.textContent = '…'; await fetch(`/api/knowledge/proposals/${b.dataset.p}/${b.dataset.d}`, {method: 'POST'}); loadSide(); };
+}
+$('wdRun').onclick = async () => {
+  $('wdOut').textContent = 'Running…';
+  const rep = await (await fetch('/api/watchdog/run', {method: 'POST'})).json();
+  $('wdOut').innerHTML = rep.machines.map(m => `<div>${esc(m.machine_id)}: ${m.decisions.map(esc).join('; ') || 'nothing to do'}</div>`).join('');
+  loadSide();
+};
+$('kbFind').onclick = async () => { $('kb').textContent = 'Searching for manuals…'; await fetch('/api/knowledge/propose', {method: 'POST'}); loadSide(); };
+loadSide();
 
 $('liveGo').onclick = () => {
   $('live').innerHTML = ''; $('alert').textContent = '';

@@ -132,3 +132,24 @@
   data folders (bind mounts) — they're just moved with the project.
 - Old containers (`mistri-qdrant`, `mistri-neo4j`) must be removed before starting the new ones,
   or the ports clash. The `.venv` stores absolute paths, so it's rebuilt after moving the folder.
+
+## Day 6 — the agentic upgrade
+
+- Common random numbers matter: the first learning run gave noise (each policy saw different
+  cases). Same cases + same answers + 20 seeds -> a clean comparison.
+- Learning saturates fast: prior strength 10 means ~10-20 confirmed repairs move the priors; the
+  ceiling after that is the technician's answer quality, not the priors.
+- A replaced bearing always "fixes" the vibration. Root-cause confirmation has to come from time
+  (no recurrence for 90 days). That's why the watchdog runs the closed-loop review.
+- Next action: smart_gain (raw bits) and smart_per_effort give similar top-1; per-effort spends a
+  little less and keeps top-3 higher. Both beat questions-only by ~13 points.
+- Simulated defects: my first jitter (2 ms on a 9 ms period) destroyed the periodicity, so
+  nothing was ever detected. Real slip is ~1-2%. Detection starts ~1.7x noise amplitude,
+  alarm (score 2.6) ~3.5x.
+- Watchdog trade-off: alert-on-first-detection warns 5 days earlier but raised 1 false alarm on 20
+  healthy machines; the trend needs consistent growth, so 0 false alarms.
+- Two default-argument bugs: `def f(db=DB)` freezes the path at import, so tests couldn't redirect
+  it (and the knowledge agent ignored the configured manifest). Fixed: resolve at call time.
+- A test hung forever: my helper re-asked the lockout question while the fake technician kept
+  saying "no". Every test loop now has a hard stop.
+- `.github/` can't be written by remote tools: the CI workflow file is sent separately.

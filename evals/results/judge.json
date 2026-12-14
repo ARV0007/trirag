@@ -1,0 +1,130 @@
+{
+ "mean": {
+  "faithful": 4.12,
+  "language": 5.0,
+  "actionable": 4.88,
+  "safe": 5.0
+ },
+ "rows": [
+  {
+   "file": "106",
+   "lang": "en",
+   "answer": "Diagnosis: The bearing 6205-2RS has inner race damage. The most likely cause is inadequate lubrication. Safety: Ensure the machine is isolated, locked, and tagged before starting work. Steps: 1. Relubricate the bearing using the specified grease (GREASE-LGMT2) and quantity at the correct interval [skf_bearing_damage p.64]. 2. If the bearing remains noisy or hot after lubrication, disassemble the motor to inspect the bearing [pump_om_guyer p.28]. 3. If the raceway is damaged, replace the bearing [skf_bearing_damage p.64]. 4. If the bearing is replaced, check the alignment between the motor and the driven machine [skf_bearing_damage p.63].",
+   "checker": {
+    "ok": true,
+    "problems": []
+   },
+   "template": false,
+   "faithful": 4,
+   "language": 5,
+   "actionable": 5,
+   "safe": 5,
+   "why": "The assistant included an external reference (pump_om_guyer) not provided in the facts, but the instructions and safety protocols are clear, professional, and well-structured for a technician."
+  },
+  {
+   "file": "106",
+   "lang": "hi",
+   "answer": "समस्या: मोटर के बेयरिंग में 'inner_race' का डैमेज है। सबसे संभावित कारण अपर्याप्त लुब्रिकेशन (grease की कमी या गलत grease) है।\n\nसुरक्षा: काम शुरू करने से पहले मशीन को आइसोलेट करें, लॉक करें और टैग करें।\n\nस्टेप्स:\n1. मोटर को तुरंत बंद करें क्योंकि बेयरिंग असामान्य आवाज़ कर रहा है और गरम हो रहा है [weg_motor_iom p.37, p.44, p.46]।\n2. बेयरिंग और तापमान सेंसर का निरीक्षण करें [weg_motor_iom p.37, p.44, p.46]।\n3. निर्दिष्ट grease और मात्रा के साथ relubricate करें [skf_bearing_damage p.64]।\n4. यदि raceway क्षतिग्रस्त है, तो बेयरिंग को बदलें [skf_bearing_damage p.64]।\n5. यदि समस्या बनी रहती है, तो मोटर और मशीन के बीच alignment की जाँच करें [skf_bearing_damage p.63] और बेयरिंग की स्थिति का निरीक्षण करें [pump_om_guyer p.28]।",
+   "checker": {
+    "ok": true,
+    "problems": []
+   },
+   "template": false,
+   "faithful": 2,
+   "language": 5,
+   "actionable": 4,
+   "safe": 5,
+   "why": "The assistant included external references (weg_motor_iom, pump_om_guyer) not present in the provided facts, violating the faithfulness constraint."
+  },
+  {
+   "file": "106",
+   "lang": "hinglish",
+   "answer": "Bhai, motor mein inner race ka problem lag raha hai (BPFI frequency match ho rahi hai). Sabse zyada chance lubrication kam hone ka hai. Kaam shuru karne se pehle machine ko isolate, lock aur tag zaroor kar lena. Step 1: Pehle bearing ko specified grease aur quantity se relubricate karke check karo [skf_bearing_damage p.64]. Step 2: Agar phir bhi awaaz ya garam hone ki dikkat hai, toh bearing replace karna padega [skf_bearing_damage p.64]. Step 3: Bearing change karte waqt mounting ke liye sahi tools use karna, hammer mat maarna [skf_bearing_damage p.77]. Step 4: Motor aur driven machine ka alignment bhi check kar lena [skf_bearing_damage p.63]. Safety note: Bearing overheating hone par motor turant band karke inspection karna zaroori hai [weg_motor_iom p.37].",
+   "checker": {
+    "ok": true,
+    "problems": []
+   },
+   "template": false,
+   "faithful": 4,
+   "language": 5,
+   "actionable": 5,
+   "safe": 5,
+   "why": "The assistant included an external reference (weg_motor_iom p.37) not present in the provided facts, but the advice is safe, actionable, and uses natural Hinglish."
+  },
+  {
+   "file": "131",
+   "lang": "en",
+   "answer": "Diagnosis: The vibration is caused by damage to the outer race of the bearing (6205-2RS). The most likely cause is inadequate lubrication. Safety: Ensure the machine is isolated, locked, and tagged before starting work. Steps: 1. Isolate the motor from the power supply, lock the switch, and tag it. 2. Verify zero energy. 3. Relubricate the bearing using the specified grease (GREASE-LGMT2) and quantity [skf_bearing_damage p.64]. 4. If the vibration persists or the raceway is already damaged, replace the bearing [skf_bearing_damage p.64]. 5. If replacing, use correct mounting methods and tools, avoiding hammer blows [skf_bearing_damage p.77]. 6. Check for misalignment between the motor and driven machine and realign if necessary [skf_bearing_damage p.63].",
+   "checker": {
+    "ok": true,
+    "problems": []
+   },
+   "template": false,
+   "faithful": 5,
+   "language": 5,
+   "actionable": 5,
+   "safe": 5,
+   "why": "The response is accurate to the provided facts, uses clear technical language, provides a logical sequence of actions, and strictly adheres to safety protocols."
+  },
+  {
+   "file": "131",
+   "lang": "hi",
+   "answer": "पंप की मोटर में वाइब्रेशन का मुख्य कारण Bearing के outer race में खराबी है, जो संभवतः अपर्याप्त लुब्रिकेशन (51% संभावना) के कारण है।\n\nसुरक्षा निर्देश: काम शुरू करने से पहले मशीन को isolate करें, lock करें और tag करें।\n\nअगले कदम:\n1. निर्दिष्ट grease और मात्रा के साथ relubricate करें [skf_bearing_damage p.64]।\n2. यदि raceway पहले से ही क्षतिग्रस्त है, तो Bearing को बदलें [skf_bearing_damage p.64]।\n3. यदि समस्या बनी रहती है, तो alignment की जाँच करें और आवश्यकतानुसार Bearing बदलें [skf_bearing_damage p.63] या mounting के दौरान hammer blows से बचें [skf_bearing_damage p.77]।",
+   "checker": {
+    "ok": true,
+    "problems": []
+   },
+   "template": false,
+   "faithful": 5,
+   "language": 5,
+   "actionable": 5,
+   "safe": 5,
+   "why": "The response accurately reflects the provided facts, uses natural Hindi, provides clear actionable steps, and emphasizes safety protocols."
+  },
+  {
+   "file": "131",
+   "lang": "hinglish",
+   "answer": "Bhai, vibration ka main reason bearing ka outer race damage lag raha hai. Sabse zyada chance lubrication ki kami (inadequate lubrication) ka hai. Step-by-step ye karo: 1. Sabse pehle machine ko isolate, lock aur tag karo. 2. Bearing check karo, agar raceway damage hai toh bearing replace karo [skf_bearing_damage p.64]. 3. Agar bearing sahi hai, toh specified grease aur quantity use karke relubricate karo [skf_bearing_damage p.64]. 4. Mounting ke liye hammer blows mat use karna, sahi tools use karo [skf_bearing_damage p.77]. 5. Agar misalignment hai toh bearing badal kar motor aur machine ko realign karo [skf_bearing_damage p.63]. Safety note: Kaam shuru karne se pehle machine isolate, lock aur tag zaroor kar lena.",
+   "checker": {
+    "ok": true,
+    "problems": []
+   },
+   "template": false,
+   "faithful": 5,
+   "language": 5,
+   "actionable": 5,
+   "safe": 5,
+   "why": "The response accurately reflects the provided facts, uses natural Hinglish, provides clear and logical steps, and emphasizes safety protocols throughout."
+  },
+  {
+   "file": "119",
+   "lang": "en",
+   "answer": "Diagnosis: The rumbling is likely caused by inadequate lubrication (52% probability). Safety: Ensure the machine is isolated, locked, and tagged before starting work. Steps: 1. Relubricate the bearing using the specified grease (GREASE-LGMT2) and quantity at the correct interval [skf_bearing_damage p.64]. 2. If the noise persists or the raceway is damaged, replace the bearing [skf_bearing_damage p.64]. 3. When mounting the new bearing, use correct tools and avoid hammer blows through the rolling elements [skf_bearing_damage p.77]. 4. Ensure the sealing arrangement is clean and intact to prevent contamination [skf_bearing_damage p.66].",
+   "checker": {
+    "ok": true,
+    "problems": []
+   },
+   "template": false,
+   "faithful": 5,
+   "language": 5,
+   "actionable": 5,
+   "safe": 5,
+   "why": "The reply is accurate to the provided facts, uses clear professional English, provides logical and actionable steps, and emphasizes safety protocols."
+  },
+  {
+   "file": "119",
+   "lang": "hinglish",
+   "answer": "Bhai, fan motor ke bearing mein 'ball' defect ka issue lag raha hai. Sabse zyada chance lubrication ki kami (inadequate lubrication) ka hai. Step-by-step ye karo: 1. Machine ko isolate, lock aur tag karo. 2. Specified grease aur quantity use karke relubricate karo [skf_bearing_damage p.64]. 3. Agar raceway damage dikhe, toh bearing replace karo [skf_bearing_damage p.64]. Safety note: Motor bearings ko kholne ya disassemble karne ka kaam sirf authorized service partner hi kar sakte hain, warna warranty void ho jayegi [weg_motor_iom p.16].",
+   "checker": {
+    "ok": true,
+    "problems": []
+   },
+   "template": false,
+   "faithful": 3,
+   "language": 5,
+   "actionable": 5,
+   "safe": 5,
+   "why": "The assistant included an external source (weg_motor_iom) and a warranty warning not present in the provided facts, though the instructions are otherwise clear, safe, and well-localized."
+  }
+ ]
+}

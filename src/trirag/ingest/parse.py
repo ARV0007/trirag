@@ -80,6 +80,23 @@ def chunk_records(doc, doc_id: str, title: str) -> list[dict]:
     return out
 
 
+def parse_doc(doc_id: str, title: str, conv=None) -> dict:
+    """Parse one PDF (data/raw/manuals/<doc_id>.pdf) -> docling markdown, tables, chunks."""
+    for sub in ("docling", "tables", "chunks"):
+        (OUT / sub).mkdir(parents=True, exist_ok=True)
+    conv = conv or build_converter()
+    t0 = time.time()
+    doc = conv.convert(RAW / f"{doc_id}.pdf").document
+    (OUT / "docling" / f"{doc_id}.md").write_text(doc.export_to_markdown())
+    tables = table_records(doc, doc_id)
+    chunks = chunk_records(doc, doc_id, title)
+    for name, rows in (("tables", tables), ("chunks", chunks)):
+        with (OUT / name / f"{doc_id}.jsonl").open("w") as f:
+            for r in rows:
+                f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    return {"doc_id": doc_id, "tables": len(tables), "chunks": len(chunks), "seconds": round(time.time() - t0, 1)}
+
+
 def main(only: list[str] | None = None) -> int:
     manifest = json.loads((ROOT / "data" / "manuals.json").read_text())["documents"]
     for sub in ("docling", "tables", "chunks"):

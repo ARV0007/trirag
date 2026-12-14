@@ -1,7 +1,10 @@
 """TriRAG as an MCP server, so other AI agents (Claude, IDE agents...) can use it as a tool.
 
 Tools: diagnose_vibration, search_manuals, explain_fault, ask_trirag, reply_trirag,
-       create_work_order
+       create_work_order, machine_history, record_repair, run_watchdog, knowledge_gaps
+
+Deliberately NOT exposed: approving a new manual for the library, and approving work orders.
+The caller here may itself be an AI; those decisions stay with a person (web UI / CLI).
 Run (stdio):  uv run python -m trirag.mcp_server.server
 """
 
@@ -56,12 +59,14 @@ def explain_fault(label: str) -> list[dict]:
 
 
 @mcp.tool()
-def ask_trirag(question: str, cwru_file_id: str = "") -> dict:
-    """Start a TriRAG conversation. May return a follow-up question; answer it with reply_trirag."""
-    from trirag.agent.graph import TriRAGSession
-    s = TriRAGSession()
+def ask_trirag(question: str, cwru_file_id: str = "", machine_id: str = "") -> dict:
+    """Start a TriRAG conversation with the agent crew. It may ask for evidence (a question, a
+    measurement or a photo) or for lockout confirmation; answer with reply_trirag."""
+    from trirag.agent.crew import CrewSession
+    s = CrewSession()
     rec = _recording(cwru_file_id) if cwru_file_id else None
-    out = s.start(question, signal=None if rec is None else rec.signal, rpm=rec.rpm if rec else 1797.0)
+    out = s.start(question, signal=None if rec is None else rec.signal, rpm=rec.rpm if rec else 1797.0,
+                  machine_id=machine_id or None)
     sid = uuid.uuid4().hex[:12]
     _sessions[sid] = s
     return {"session_id": sid, **out}
@@ -69,8 +74,41 @@ def ask_trirag(question: str, cwru_file_id: str = "") -> dict:
 
 @mcp.tool()
 def reply_trirag(session_id: str, text: str) -> dict:
-    """Answer TriRAG's follow-up question."""
-    return {"session_id": session_id, **_sessions[session_id].reply(text)}
+    """Answer TriRAG's request (evidence, or lockout confirmation)."""
+    s = _sessions[session_id]
+    out = s.reply(text)
+    return {"session_id": session_id, "status": s.state.get("status"), **out}
+
+
+@mcp.tool()
+def machine_history(machine_id: str) -> dict:
+    """What TriRAG remembers about a machine: greasing, past diagnoses, confirmed and failed fixes."""
+    from trirag.memory import machines as M
+    return {"summary": M.summary(machine_id), "events": M.history(machine_id)[-30:]}
+
+
+@mcp.tool()
+def record_repair(case_id: int, cause_id: str, bearing_replaced: bool = True) -> dict:
+    """Tell TriRAG which root cause was fixed for a case. It is confirmed only if the fault stays
+    away; if it comes back, the watchdog reopens the case with the next most likely cause."""
+    from trirag.agent import learning as L
+    return L.record_repair(case_id, cause_id, bearing_replaced)
+
+
+@mcp.tool()
+def run_watchdog() -> dict:
+    """Run the watchdog now: trends, remaining-life estimates, repair reviews, DRAFT work orders."""
+    from trirag.watchdog.watchdog import run
+    return run()
+
+
+@mcp.tool()
+def knowledge_gaps() -> dict:
+    """Questions TriRAG could not answer from its manuals, and manuals proposed to fill them
+    (approval is done by a person, not through this tool)."""
+    from trirag.knowledge.extend import load
+    from trirag.knowledge.gaps import read_gaps
+    return {"gaps": read_gaps(status=None), "proposals": load()}
 
 
 @mcp.tool()

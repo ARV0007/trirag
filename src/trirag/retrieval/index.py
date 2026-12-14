@@ -80,5 +80,35 @@ def main() -> int:
     return 0
 
 
+def index_doc(doc_id: str, chunks: list[dict] | None = None, model=None) -> int:
+    """Add (or replace) ONE document in the existing collection, without touching the others.
+    Point ids are derived from chunk ids, so re-indexing the same document replaces it."""
+    import uuid
+
+    from FlagEmbedding import BGEM3FlagModel
+    from qdrant_client import models
+
+    if chunks is None:
+        path = CHUNKS / f"{doc_id}.jsonl"
+        chunks = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    model = model or BGEM3FlagModel(os.getenv("EMBED_MODEL", "BAAI/bge-m3"), use_fp16=False)
+    client = qdrant()
+    client.delete(COLLECTION, points_selector=models.FilterSelector(filter=models.Filter(
+        must=[models.FieldCondition(key="doc_id", match=models.MatchValue(value=doc_id))])))
+    for start in range(0, len(chunks), 16):
+        part = chunks[start:start + 16]
+        out = model.encode([c["embed_text"] for c in part], batch_size=16, max_length=512,
+                           return_dense=True, return_sparse=True)
+        points = []
+        for k, c in enumerate(part):
+            idx, val = to_sparse(out["lexical_weights"][k])
+            points.append(models.PointStruct(
+                id=str(uuid.uuid5(uuid.NAMESPACE_URL, c["chunk_id"])),
+                vector={"dense": out["dense_vecs"][k].tolist(), "sparse": models.SparseVector(indices=idx, values=val)},
+                payload={key: c[key] for key in ("chunk_id", "doc_id", "title", "headings", "pages", "text")}))
+        client.upsert(COLLECTION, points=points)
+    return len(chunks)
+
+
 if __name__ == "__main__":
     sys.exit(main())

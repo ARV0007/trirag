@@ -5,7 +5,10 @@
 [![ci](https://github.com/ARV0007/trirag/actions/workflows/ci.yml/badge.svg)](https://github.com/ARV0007/trirag/actions/workflows/ci.yml)
 
 **A senior mechanic in every technician's pocket.** TriRAG listens to the machine, reads the
-manual, and explains in Hindi.
+manual, and explains in Hindi. Since v2 it is an **agent crew**: it chooses what evidence to
+gather, holds repair steps until the machine is locked out, checks its own answers, remembers
+every machine, confirms (or reopens) repairs, learns from them, watches machines on a schedule,
+and asks you before adding new manuals to its library.
 
 A technician in a small Indian workshop sends a voice note ("मोटर से घर्र घर्र की आवाज़ आ रही है"),
 a photo of the motor's nameplate, and a vibration recording. TriRAG:
@@ -15,10 +18,15 @@ a photo of the motor's nameplate, and a vibration recording. TriRAG:
    BPFI = 162 Hz* rather than "anomaly detected".
 2. **Reasons over a fault graph** (Neo4j) built from real maintenance manuals: failure mode ->
    possible causes -> the checks that confirm them -> fixes.
-3. **Asks the one question that matters** (chosen by information gain, not a script), in Hindi,
-   Hinglish or English, and updates its belief with Bayes' rule.
-4. **Answers with page citations** that are checked against the pages it actually retrieved, and
-   drafts a work order for a person to approve.
+3. **Gathers the evidence that matters**: a question, an IR-thermometer reading, an axial
+   recording, a shaft-voltage check, or a photo of the grease or the opened bearing, chosen by
+   information gained **per unit of the technician's effort**, and updates its belief with Bayes.
+4. **Holds repair steps until lockout is confirmed** (safety officer), has every draft reviewed by
+   a checker, and answers with page citations verified against what it retrieved.
+5. **Remembers and learns**: each machine has a history; a repair is confirmed only if the fault
+   stays away, otherwise the case reopens with the next cause; confirmed causes reshape the priors.
+6. **Watches without being asked**: daily trend, remaining-life estimate, a draft work order
+   before the bearing fails.
 
 ```
 Technician: (voice) मोटर से घर्र घर्र की आवाज़ आ रही है और बेयरिंग गरम हो रहा है  + 106.mat + nameplate.jpg
@@ -33,26 +41,34 @@ TriRAG:     मोटर में inner race का defect है, मुख्
 Note the second reply: the technician answered a *different* question than the one asked.
 TriRAG uses that fact as evidence for lubrication instead of reading it as "no".
 
-## How it works
+## How it works: the agent crew
 
 ```mermaid
-flowchart LR
-  V[Voice note<br/>Whisper on-device] --> I[intake]
-  P[Nameplate photo<br/>Gemini vision] --> I
-  S[Vibration file / live stream] --> D
-  I --> D[diagnose<br/>envelope physics + RF 2nd opinion]
-  D --> PL[plan<br/>Neo4j fault graph -> belief]
-  PL --> R[retrieve<br/>BGE-M3 dense+sparse, RRF,<br/>LLM rewrite, reranker]
-  R --> DE{decide<br/>confident or 3 asked?}
-  DE -- no --> A[ask<br/>max information gain]
-  A -- reply --> AB[absorb<br/>Bayes update] --> DE
-  DE -- yes --> AN[answer<br/>LLM writes, citations checked]
-  AN --> W[draft work order]
+flowchart TB
+  SUP{{supervisor<br/>rule-based router, logs why}}
+  SUP --> IN[intake<br/>language + query]
+  SUP --> VA[vibration analyst<br/>envelope physics + RF]
+  SUP --> HI[historian<br/>machine memory, learned priors]
+  SUP --> PL[planner<br/>fault graph -> belief]
+  SUP --> RE[researcher<br/>hybrid search + injection screen]
+  SUP --> RS[reasoner<br/>Bayes, next action by bits/effort]
+  RS -->|evidence worth it| ASK[[ask: question / measurement / photo]]
+  SUP --> SO[[safety officer<br/>lockout before repair steps]]
+  SUP --> PA[parts agent<br/>stock + purchase draft]
+  SUP --> WR[writer<br/>LLM, cited, reports gaps]
+  SUP --> CH[checker<br/>physics, cause, safety, citations]
+  CH -->|rejected once| WR
+  SUP --> FI[finalize<br/>case in memory + work order draft]
+  FI -.-> LOOP[(closed loop:<br/>confirm or reopen,<br/>learn priors)]
+  WD[watchdog, daily] -.-> LOOP
+  WR -.gap.-> KB[knowledge agent<br/>find manual -> you approve -> ingest]
 ```
 
-The LLM only writes the final reply. The diagnosis, the cause ranking and the fixes come from
-physics, the graph and Bayes, so every step can be tested and explained.
-Full design: [`docs/architecture.md`](docs/architecture.md).
+The LLM only writes words. Routing, safety, the diagnosis and the cause ranking are rules,
+physics and Bayes, so every step can be tested. The **trajectory eval** runs 150 whole
+conversations (EN/HI/Hinglish + attacks) and every safety, budget, citation and injection rule
+holds in all of them; CI fails the build otherwise. Full design:
+[`docs/architecture.md`](docs/architecture.md) · plan: [`docs/AGENTIC_PLAN.md`](docs/AGENTIC_PLAN.md).
 
 ## Results (all measured on data the system did not tune on)
 
@@ -66,8 +82,19 @@ Full design: [`docs/architecture.md`](docs/architecture.md).
 | Troubleshooting rows extracted from manuals that are grounded in the page | **97%** |
 | Root cause in top 3 after <= 3 questions: information gain vs fixed order | **87%** vs 80% |
 | Live stream: outer-race fault confirmed (3 agreeing seconds) | at second 2 |
+| **Agent v2** (offline, seeded, same cases for every policy) | |
+| Smart next action vs 3 questions: true cause ranked first | **63.0%** vs 49.6%, with less effort than asking every question ([details](evals/results/next_action.md)) |
+| Closed loop: cases solved (reopen until fixed) vs one fix | **90%** vs 38% ([details](evals/results/learning.md)) |
+| Learning from confirmed repairs: first-time fix rate | 37.7% -> **43.4%** |
+| Watchdog on simulated degrading bearings: caught in time / false alarms / median warning | **40/40** / **0/20** / **20 days** (plain threshold: 10 days) ([details](evals/results/watchdog.md)) |
+| Whole-conversation rules (safety gate, effort budget, citations, injection) over 150 runs | **100%** ([details](evals/results/trajectories.md)) |
 
 What does not work yet, said plainly:
+- The watchdog is tested on SIMULATED degradation; the likelihoods for measurements and photos
+  are practitioner estimates (stated in `src/trirag/agent/actions.json`), to be learned from
+  confirmed repairs over time.
+- Alerting on the first sign of a fault warns ~5 days earlier than the trend watchdog, but raised
+  a false alarm; the watchdog trades a little lead time for zero false alarms.
 - The MFPT test is small (10 files from the public mirror, only 1 healthy recording) and has no
   ball faults, the class physics finds hardest.
 - Ball faults are almost invisible to the envelope physics on CWRU (a known hard case); the
@@ -98,17 +125,23 @@ uv run uvicorn trirag.api.app:app --port 8090   # web UI at http://localhost:809
 ```
 
 Other ways in:
-- **CLI**: `uv run python scripts/chat.py`
+- **CLI**: `uv run python scripts/chat.py --cwru 106 --machine pump_3`
 - **MCP** (Claude Desktop, IDEs): `uv run python -m trirag.mcp_server.server` exposes
   `diagnose_vibration`, `search_manuals`, `explain_fault`, `ask_trirag`, `reply_trirag`,
-  `create_work_order`.
+  `create_work_order`, `machine_history`, `record_repair`, `run_watchdog`, `knowledge_gaps`.
+  Approvals are deliberately not exposed: the caller may be another AI.
+- **Watchdog**: `uv run python -m trirag.watchdog.watchdog` (or `scripts/install_watchdog.command`
+  to run it every morning).
+- **Knowledge agent**: `uv run python -m trirag.knowledge.extend propose | list | approve N | ingest N`
 - **Docker** (any Linux box, CPU): `docker compose --profile app up -d --build`
 
 ## Tests and CI
 
-`uv run pytest` runs 40 offline tests (physics, graph statements, RRF, reasoning, reply reading,
-API, MCP, MFPT loader, fine-tune data rules). GitHub Actions runs lint, the tests, the 600-trial
-agent evaluation and an eval gate on every push, without downloading any model.
+`uv run pytest` runs 84 offline tests (physics, graph, retrieval, reasoning, next action, crew,
+safety gate, checker, memory, closed loop, watchdog, knowledge agent, API, MCP). GitHub Actions
+runs lint, the tests, five seeded offline evaluations and a 10-check eval gate on every push,
+without downloading any model. Real-model evaluations (damage photos, LLM judge in three
+languages, prompt-injection red-team) run on the Mac: `scripts/day6-run.command`.
 
 ## Stack
 

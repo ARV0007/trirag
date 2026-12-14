@@ -1,11 +1,19 @@
-"""TriRAG HTTP API (FastAPI).
+"""TriRAG HTTP API (FastAPI), v2: the agent crew.
 
   POST /api/sessions                 start: text and/or voice note, optional vibration file,
-                                     optional nameplate photo
-  POST /api/sessions/{id}/reply      answer a follow-up question (text or voice note)
-  GET  /api/sessions/{id}            full state: verdict, belief, trace, sources
+                                     optional nameplate photo, optional machine_id
+  POST /api/sessions/{id}/reply      answer the crew's request: text, voice note and/or photo
+  GET  /api/sessions/{id}            full state: verdict, belief, trace, sources, effort, parts
   GET  /api/stream/{file_id}         live replay of a CWRU recording (Server-Sent Events)
   GET  /api/work-orders              list;  POST to create;  POST /{id}/status to approve
+
+  machines + memory   GET/POST /api/machines, GET /api/machines/{id},
+                      POST /api/machines/{id}/readings (routine recording), POST .../greasing
+  closed loop         GET /api/cases, POST /api/cases/{case_id}/repair (+ after-repair recording)
+  watchdog            POST /api/watchdog/run
+  knowledge           GET /api/knowledge/gaps, GET /api/knowledge/proposals,
+                      POST /api/knowledge/propose, POST /api/knowledge/proposals/{id}/approve|reject,
+                      POST /api/knowledge/proposals/{id}/ingest (approved only)
   GET  /                             the web UI
 
 Run:  uv run uvicorn trirag.api.app:app --port 8090
@@ -24,30 +32,37 @@ from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 
 from trirag.actions import work_orders
-from trirag.agent.graph import TriRAGSession
+from trirag.agent.crew import CrewSession
+from trirag.memory import machines as M
 
 ROOT = Path(__file__).resolve().parents[3]
 UI = Path(__file__).with_name("static") / "index.html"
-app = FastAPI(title="TriRAG", version="0.4.0")
-SESSIONS: dict[str, TriRAGSession] = {}
+app = FastAPI(title="TriRAG", version="0.6.0")
+SESSIONS: dict[str, CrewSession] = {}
 _tools = None
 
 
 def tools():
     global _tools
     if _tools is None:
-        from trirag.agent.graph import Tools
-        _tools = Tools()
+        from trirag.agent.crew import Tools
+        from trirag.intake.photo_evidence import classify_photo
+        _tools = Tools(classify_photo=classify_photo)
     return _tools
 
 
-def public_state(sid: str, s: TriRAGSession) -> dict:
+def public_state(sid: str, s: CrewSession) -> dict:
     st = s.state
+    causes = st.get("causes") or {}
     return {"session_id": sid, "status": st.get("status"), "answer": st.get("answer"),
-            "lang": st.get("lang"), "verdict": st.get("verdict"),
-            "belief": {st["causes"][k]["cause"]: round(v, 3) for k, v in (st.get("belief") or {}).items()},
-            "asked": st.get("asked"), "trace": st.get("trace"),
+            "lang": st.get("lang"), "verdict": st.get("verdict"), "machine_id": st.get("machine_id"),
+            "belief": {causes[k]["cause"]: round(v, 3) for k, v in (st.get("belief") or {}).items() if k in causes},
+            "pending": st.get("pending"), "evidence": st.get("done"), "effort_spent": st.get("spent"),
+            "unavailable": st.get("unavailable"), "parts": st.get("parts"), "case_id": st.get("case_id"),
+            "safety_confirmed": st.get("safety_confirmed", False), "trace": st.get("trace"),
             "sources": [{"doc_id": x["doc_id"], "pages": x["pages"]} for x in st.get("sources", [])],
+            "dropped_sources": [{"doc_id": x["doc_id"], "pages": x["pages"], "reason": x.get("reason")}
+                                for x in st.get("dropped_sources", [])],
             "nameplate": st.get("nameplate")}
 
 
@@ -64,7 +79,7 @@ async def _voice_to_text(audio: UploadFile) -> str:
 
 @app.post("/api/sessions")
 async def start(text: str = Form(""), rpm: float = Form(0), bearing: str = Form(""),
-                machine: str = Form("induction_motor"),
+                machine: str = Form("induction_motor"), machine_id: str = Form(""),
                 vibration: UploadFile | None = File(None), nameplate: UploadFile | None = File(None),
                 audio: UploadFile | None = File(None)):
     if audio is not None:
@@ -81,8 +96,12 @@ async def start(text: str = Form(""), rpm: float = Form(0), bearing: str = Form(
     if vibration is not None:
         from trirag.intake.signal_file import load_signal
         signal = load_signal(await vibration.read(), vibration.filename or "signal.csv")
-    s = TriRAGSession(tools())
-    s.start(text, signal=signal, rpm=rpm or 1797.0, bearing=bearing or "6205", machine=machine)
+    if machine_id and M.get(machine_id) is not None:
+        m = M.get(machine_id)
+        rpm, bearing = rpm or m["rpm"], bearing or m["bearing"]
+    s = CrewSession(tools())
+    s.start(text, signal=signal, rpm=rpm or 1797.0, bearing=bearing or "6205", machine=machine,
+            machine_id=machine_id or None)
     s.state["nameplate"] = plate
     sid = uuid.uuid4().hex[:12]
     SESSIONS[sid] = s
@@ -90,13 +109,15 @@ async def start(text: str = Form(""), rpm: float = Form(0), bearing: str = Form(
 
 
 @app.post("/api/sessions/{sid}/reply")
-async def reply(sid: str, text: str = Form(""), audio: UploadFile | None = File(None)):
+async def reply(sid: str, text: str = Form(""), audio: UploadFile | None = File(None),
+                photo: UploadFile | None = File(None)):
     s = SESSIONS.get(sid) or (_ for _ in ()).throw(HTTPException(404, "no such session"))
     if audio is not None:
         text = (text + " " + await _voice_to_text(audio)).strip()
-    if s.state.get("status") != "asking":
-        raise HTTPException(409, "this session has already answered")
-    s.reply(text)
+    if not s.state.get("pending"):
+        raise HTTPException(409, "this session is not waiting for anything")
+    img = await photo.read() if photo is not None else None
+    s.reply(text, photo=img, photo_mime=(photo.content_type if photo is not None else None) or "image/jpeg")
     return public_state(sid, s)
 
 
@@ -161,7 +182,7 @@ def demo_files():
 
 
 @app.post("/api/sessions/demo")
-async def start_demo(text: str = Form(...), file_id: str = Form("")):
+async def start_demo(text: str = Form(...), file_id: str = Form(""), machine_id: str = Form("")):
     """Start a session with a CWRU recording from disk (handy for the UI demo)."""
     signal, rpm = None, 1797.0
     if file_id:
@@ -169,11 +190,134 @@ async def start_demo(text: str = Form(...), file_id: str = Form("")):
         cwru = ROOT / "data" / "raw" / "cwru"
         rec = load_recording(cwru, next(r for r in read_manifest(cwru) if r["file_id"] == file_id))
         signal, rpm = rec.signal, rec.rpm
-    s = TriRAGSession(tools())
-    s.start(text, signal=signal, rpm=rpm)
+    s = CrewSession(tools())
+    s.start(text, signal=signal, rpm=rpm, machine_id=machine_id or None)
     sid = uuid.uuid4().hex[:12]
     SESSIONS[sid] = s
     return public_state(sid, s)
+
+
+# ----------------------------------------------------------------------------- machines + memory
+
+class MachineIn(BaseModel):
+    id: str
+    name: str
+    bearing: str = "6205"
+    rpm: float = 1797.0
+    kind: str = "induction_motor"
+
+
+@app.get("/api/machines")
+def machines():
+    from trirag.watchdog import trend as T
+    from trirag.watchdog.watchdog import readings
+    out = []
+    for m in M.all_machines():
+        rs = readings(m["id"])
+        out.append({**m, "summary": M.summary(m["id"]), "trend": T.fit(rs).__dict__ if rs else None,
+                    "readings": len(rs)})
+    return out
+
+
+@app.post("/api/machines")
+def add_machine(m: MachineIn):
+    return M.register(m.id, m.name, m.bearing, m.rpm, m.kind)
+
+
+@app.get("/api/machines/{mid}")
+def machine(mid: str):
+    if M.get(mid) is None:
+        raise HTTPException(404, "unknown machine")
+    return {"machine": M.get(mid), "summary": M.summary(mid), "history": M.history(mid)}
+
+
+@app.post("/api/machines/{mid}/readings")
+async def add_reading(mid: str, vibration: UploadFile = File(...)):
+    from trirag.intake.signal_file import load_signal
+    from trirag.vibration.bearings import lookup_bearing
+    from trirag.watchdog.watchdog import take_reading
+    m = M.get(mid) or (_ for _ in ()).throw(HTTPException(404, "unknown machine"))
+    signal = load_signal(await vibration.read(), vibration.filename or "signal.csv")
+    return take_reading(mid, signal, 12000, m["rpm"], lookup_bearing(m["bearing"]) or lookup_bearing("6205"))
+
+
+@app.post("/api/machines/{mid}/greasing")
+def add_greasing(mid: str, grease: str = Form("")):
+    if M.get(mid) is None:
+        raise HTTPException(404, "unknown machine")
+    return {"event_id": M.log(mid, "greasing", {"grease": grease})}
+
+
+# ----------------------------------------------------------------------------- closed loop
+
+@app.get("/api/cases")
+def cases():
+    from trirag.agent.learning import open_cases
+    return open_cases()
+
+
+@app.post("/api/cases/{case_id}/repair")
+async def repair(case_id: int, cause_id: str = Form(...), bearing_replaced: bool = Form(True),
+                 vibration: UploadFile | None = File(None)):
+    """The technician did the fix. With an after-repair recording, TriRAG checks the defect is gone
+    right away; either way the watchdog confirms (or reopens) after the quiet period."""
+    from trirag.agent import learning as L
+    check = None
+    if vibration is not None:
+        from trirag.intake.signal_file import load_signal
+        from trirag.vibration.bearings import lookup_bearing
+        case = next((c for c in L.open_cases() if c["case_id"] == case_id), None)
+        if case is None:
+            raise HTTPException(404, "no open case with that id")
+        m = M.get(case["machine_id"]) or {"rpm": 1797.0, "bearing": "6205"}
+        sig = load_signal(await vibration.read(), vibration.filename or "after.csv")
+        check = L.after_repair_check(case["fault"], sig, 12000, m["rpm"],
+                                     lookup_bearing(m["bearing"]) or lookup_bearing("6205"))
+    try:
+        return {"check": check, **L.record_repair(case_id, cause_id, bearing_replaced, check)}
+    except KeyError:
+        raise HTTPException(404, "no such case") from None
+
+
+# ----------------------------------------------------------------------------- watchdog
+
+@app.post("/api/watchdog/run")
+def watchdog_run():
+    from trirag.watchdog.watchdog import run
+    return run()
+
+
+# ----------------------------------------------------------------------------- knowledge
+
+@app.get("/api/knowledge/gaps")
+def gaps():
+    from trirag.knowledge.gaps import read_gaps
+    return read_gaps(status=None)
+
+
+@app.get("/api/knowledge/proposals")
+def proposals():
+    from trirag.knowledge.extend import load
+    return load()
+
+
+@app.post("/api/knowledge/propose")
+def propose():
+    from trirag.knowledge.extend import propose as run_propose
+    return run_propose()
+
+
+@app.post("/api/knowledge/proposals/{pid}/{decision}")
+def decide_proposal(pid: int, decision: str):
+    from trirag.knowledge import extend as E
+    if decision == "ingest":
+        try:
+            return E.ingest(pid)
+        except PermissionError as e:
+            raise HTTPException(403, str(e)) from e
+    if decision not in ("approve", "reject"):
+        raise HTTPException(400, "approve, reject or ingest")
+    return E.decide(pid, decision == "approve", who="web-ui user")
 
 
 @app.get("/")

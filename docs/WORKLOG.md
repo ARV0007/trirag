@@ -132,3 +132,28 @@ bigger eval set, demo video, LinkedIn post.
 - Kept on purpose: the Neo4j password `mistri-dev-pass` (stored inside Neo4j's data folder;
   changing it would lock the graph). Data folders carried over untouched.
 - 40 tests, lint clean, CI gate PASS after the rename.
+
+### Day 6 (cont.) — the agentic upgrade (TriRAG v2)
+
+Done (all written + tested in the cloud; real-model parts run via `scripts/day6-run.command`)
+- `memory/machines.py`: machine notebook (diagnosis, repair, greasing, reading, note).
+- `agent/learning.py`: after-repair check, RECUR_DAYS confirmation, reopen with next cause,
+  learned priors from confirmed outcomes. `scripts/eval_learning.py`.
+- `agent/next_action.py` + `agent/actions.json`: questions, IR temperature, axial recording,
+  shaft voltage, grease photo, raceway photo; information per effort. `scripts/eval_next_action.py`.
+- `intake/photo_evidence.py`: Gemini vision -> ISO 15243 look -> evidence. `scripts/eval_damage_photos.py`.
+- `agent/crew.py`: supervisor + 11 specialists, safety officer, checker with one rewrite and a safe
+  template, parts agent (`actions/parts.py`), prompt-injection guard (`agent/guard.py`).
+- `watchdog/`: trend, remaining life, simulated run-to-failure, scheduled checks drafting work
+  orders. `scripts/eval_watchdog.py`, `scripts/install_watchdog.command` (optional).
+- `knowledge/`: gap log, Gemini grounded search, vetted proposals, human approval, screened ingest.
+- API (machines, cases, watchdog, knowledge), MCP (4 new tools, no approval tools), CLI, web UI.
+- `scripts/eval_trajectories.py` (CI), `scripts/eval_live_crew.py` judge + redteam (Mac).
+- CI gate: 10 checks. 84 tests, lint clean.
+
+Results (offline, seeded)
+- Smart next action: top-1 63.0% vs 49.6% (3 questions), effort 4.5 vs 5.25 (all questions).
+- Closed loop: 90% of cases solved vs 38% with one fix; learning: first-fix 37.7% -> 43.4%.
+- Watchdog (simulated): 40/40 caught, 0/20 false alarms, median 20 days warning (10 for a plain
+  threshold), remaining-life error median 4.6 days.
+- Trajectories: 150 conversations, every safety/budget/citation/injection rule 100%.

@@ -1,0 +1,42 @@
+{
+ "questions_3@1.0": {
+  "top1": 0.496,
+  "top3": 0.881,
+  "avg_effort": 3.0
+ },
+ "questions_all@1.0": {
+  "top1": 0.532,
+  "top3": 0.907,
+  "avg_effort": 5.25
+ },
+ "smart_gain@1.0": {
+  "top1": 0.643,
+  "top3": 0.874,
+  "avg_effort": 4.66
+ },
+ "smart_per_effort@1.0": {
+  "top1": 0.63,
+  "top3": 0.891,
+  "avg_effort": 4.5
+ },
+ "questions_3@0.8": {
+  "top1": 0.413,
+  "top3": 0.824,
+  "avg_effort": 3.0
+ },
+ "questions_all@0.8": {
+  "top1": 0.442,
+  "top3": 0.842,
+  "avg_effort": 5.12
+ },
+ "smart_gain@0.8": {
+  "top1": 0.545,
+  "top3": 0.828,
+  "avg_effort": 4.66
+ },
+ "smart_per_effort@0.8": {
+  "top1": 0.53,
+  "top3": 0.833,
+  "avg_effort": 4.62
+ }
+}

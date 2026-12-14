@@ -14,7 +14,8 @@ from pathlib import Path
 DB = Path(__file__).resolve().parents[3] / "data" / "processed" / "work_orders.sqlite"
 
 
-def _conn(db: Path = DB) -> sqlite3.Connection:
+def _conn(db: Path | None = None) -> sqlite3.Connection:
+    db = Path(db) if db else DB            # read the module setting at call time
     db.parent.mkdir(parents=True, exist_ok=True)
     c = sqlite3.connect(db)
     c.execute("""CREATE TABLE IF NOT EXISTS work_orders (
@@ -24,7 +25,7 @@ def _conn(db: Path = DB) -> sqlite3.Connection:
 
 
 def create(machine: str, fault: str, cause: str, steps: list[str], parts: list[str],
-           priority: str = "high", sources: list[str] | None = None, db: Path = DB) -> dict:
+           priority: str = "high", sources: list[str] | None = None, db: Path | None = None) -> dict:
     with _conn(db) as c:
         cur = c.execute("INSERT INTO work_orders (created,status,machine,fault,cause,steps,parts,priority,sources)"
                         " VALUES (?,?,?,?,?,?,?,?,?)",
@@ -34,7 +35,7 @@ def create(machine: str, fault: str, cause: str, steps: list[str], parts: list[s
     return get(new_id, db)            # read after the insert is committed
 
 
-def get(order_id: int, db: Path = DB) -> dict:
+def get(order_id: int, db: Path | None = None) -> dict:
     with _conn(db) as c:
         c.row_factory = sqlite3.Row
         r = c.execute("SELECT * FROM work_orders WHERE id=?", (order_id,)).fetchone()
@@ -46,13 +47,13 @@ def get(order_id: int, db: Path = DB) -> dict:
     return d
 
 
-def list_all(db: Path = DB) -> list[dict]:
+def list_all(db: Path | None = None) -> list[dict]:
     with _conn(db) as c:
         ids = [r[0] for r in c.execute("SELECT id FROM work_orders ORDER BY id DESC")]
     return [get(i, db) for i in ids]
 
 
-def set_status(order_id: int, status: str, db: Path = DB) -> dict:
+def set_status(order_id: int, status: str, db: Path | None = None) -> dict:
     if status not in {"draft", "approved", "done", "cancelled"}:
         raise ValueError(status)
     with _conn(db) as c:

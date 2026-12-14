@@ -1,0 +1,505 @@
+{
+ "fleet": [
+  {
+   "id": "m00",
+   "failing": true,
+   "onset": 18.088054490054027,
+   "growth": 0.05949031513831783,
+   "fault": "outer_race",
+   "fail_day": 68.44469265189213
+  },
+  {
+   "id": "m01",
+   "failing": true,
+   "onset": 55.37696464520396,
+   "growth": 0.0563324091446207,
+   "fault": "inner_race",
+   "fail_day": 108.55651650607196
+  },
+  {
+   "id": "m02",
+   "failing": true,
+   "onset": 38.307974157662976,
+   "growth": 0.07589682800833962,
+   "fault": "outer_race",
+   "fail_day": 77.77908714310706
+  },
+  {
+   "id": "m03",
+   "failing": true,
+   "onset": 19.26447078804042,
+   "growth": 0.04554489324710134,
+   "fault": "outer_race",
+   "fail_day": 85.0398422945847
+  },
+  {
+   "id": "m04",
+   "failing": true,
+   "onset": 34.75356370959713,
+   "growth": 0.059733402516215256,
+   "fault": "outer_race",
+   "fail_day": 84.90527359655306
+  },
+  {
+   "id": "m05",
+   "failing": true,
+   "onset": 40.14874772992891,
+   "growth": 0.04177773908105858,
+   "fault": "inner_race",
+   "fail_day": 111.855171759759
+  },
+  {
+   "id": "m06",
+   "failing": true,
+   "onset": 52.74249189288132,
+   "growth": 0.05854315446724856,
+   "fault": "inner_race",
+   "fail_day": 103.91384234052292
+  },
+  {
+   "id": "m07",
+   "failing": true,
+   "onset": 41.92763114532759,
+   "growth": 0.03788141472021488,
+   "fault": "inner_race",
+   "fail_day": 121.00947895064095
+  },
+  {
+   "id": "m08",
+   "failing": true,
+   "onset": 21.569721273364177,
+   "growth": 0.03639552881613875,
+   "fault": "outer_race",
+   "fail_day": 103.88016903983826
+  },
+  {
+   "id": "m09",
+   "failing": true,
+   "onset": 31.001199876600676,
+   "growth": 0.06734707658296114,
+   "fault": "outer_race",
+   "fail_day": 75.4831941301109
+  },
+  {
+   "id": "m10",
+   "failing": true,
+   "onset": 44.27712159861614,
+   "growth": 0.07644944004127435,
+   "fault": "outer_race",
+   "fail_day": 83.46291906079013
+  },
+  {
+   "id": "m11",
+   "failing": true,
+   "onset": 45.04692851789282,
+   "growth": 0.06096093490725717,
+   "fault": "inner_race",
+   "fail_day": 94.18876464805625
+  },
+  {
+   "id": "m12",
+   "failing": true,
+   "onset": 53.33766631859229,
+   "growth": 0.03938544393788948,
+   "fault": "inner_race",
+   "fail_day": 129.39958092537535
+  },
+  {
+   "id": "m13",
+   "failing": true,
+   "onset": 32.2185876737109,
+   "growth": 0.04660915515159522,
+   "fault": "outer_race",
+   "fail_day": 96.49206063863463
+  },
+  {
+   "id": "m14",
+   "failing": true,
+   "onset": 47.84349221338075,
+   "growth": 0.07348515110869838,
+   "fault": "outer_race",
+   "fail_day": 88.60999032022602
+  },
+  {
+   "id": "m15",
+   "failing": true,
+   "onset": 32.89836411059827,
+   "growth": 0.05236398164802061,
+   "fault": "outer_race",
+   "fail_day": 90.10815181716835
+  },
+  {
+   "id": "m16",
+   "failing": true,
+   "onset": 34.37566967441943,
+   "growth": 0.05334091392376521,
+   "fault": "inner_race",
+   "fail_day": 90.53766715791754
+  },
+  {
+   "id": "m17",
+   "failing": true,
+   "onset": 54.73109739662763,
+   "growth": 0.0656891961485735,
+   "fault": "inner_race",
+   "fail_day": 100.33573939556987
+  },
+  {
+   "id": "m18",
+   "failing": true,
+   "onset": 52.10203115182156,
+   "growth": 0.07959453401909669,
+   "fault": "inner_race",
+   "fail_day": 89.73944319867444
+  },
+  {
+   "id": "m19",
+   "failing": true,
+   "onset": 43.423872868232905,
+   "growth": 0.04968756298280122,
+   "fault": "inner_race",
+   "fail_day": 103.71526358487822
+  },
+  {
+   "id": "m20",
+   "failing": true,
+   "onset": 44.259936109580956,
+   "growth": 0.044500624265401925,
+   "fault": "outer_race",
+   "fail_day": 111.57881810295322
+  },
+  {
+   "id": "m21",
+   "failing": true,
+   "onset": 20.672660409241285,
+   "growth": 0.037855725971535324,
+   "fault": "outer_race",
+   "fail_day": 99.80817284946123
+  },
+  {
+   "id": "m22",
+   "failing": true,
+   "onset": 9.86849512103506,
+   "growth": 0.07102678945658758,
+   "fault": "outer_race",
+   "fail_day": 52.045993167529446
+  },
+  {
+   "id": "m23",
+   "failing": true,
+   "onset": 54.34028870084953,
+   "growth": 0.03590564093161453,
+   "fault": "outer_race",
+   "fail_day": 137.77376031773633
+  },
+  {
+   "id": "m24",
+   "failing": true,
+   "onset": 47.283553800253955,
+   "growth": 0.07427451610826906,
+   "fault": "inner_race",
+   "fail_day": 87.61679904398127
+  },
+  {
+   "id": "m25",
+   "failing": true,
+   "onset": 38.27436408996052,
+   "growth": 0.06927355380372935,
+   "fault": "outer_race",
+   "fail_day": 81.51932712508511
+  },
+  {
+   "id": "m26",
+   "failing": true,
+   "onset": 44.51422625966839,
+   "growth": 0.04989293657085534,
+   "fault": "outer_race",
+   "fail_day": 104.55744037875735
+  },
+  {
+   "id": "m27",
+   "failing": true,
+   "onset": 32.79812055064242,
+   "growth": 0.07993290254190995,
+   "fault": "outer_race",
+   "fail_day": 70.27620752469277
+  },
+  {
+   "id": "m28",
+   "failing": true,
+   "onset": 5.397800350437971,
+   "growth": 0.03986536876849328,
+   "fault": "inner_race",
+   "fail_day": 80.54403293518712
+  },
+  {
+   "id": "m29",
+   "failing": true,
+   "onset": 57.189252122165016,
+   "growth": 0.0787142896157289,
+   "fault": "outer_race",
+   "fail_day": 95.24755498151491
+  },
+  {
+   "id": "m30",
+   "failing": true,
+   "onset": 38.575691763203785,
+   "growth": 0.042028954595610415,
+   "fault": "inner_race",
+   "fail_day": 109.85351207489126
+  },
+  {
+   "id": "m31",
+   "failing": true,
+   "onset": 58.89374526387339,
+   "growth": 0.05029162205101828,
+   "fault": "outer_race",
+   "fail_day": 118.46096841915309
+  },
+  {
+   "id": "m32",
+   "failing": true,
+   "onset": 57.72626845246503,
+   "growth": 0.07534968386424207,
+   "fault": "outer_race",
+   "fail_day": 97.48399695138505
+  },
+  {
+   "id": "m33",
+   "failing": true,
+   "onset": 25.72131697328783,
+   "growth": 0.07414511843326155,
+   "fault": "outer_race",
+   "fail_day": 66.12495158681222
+  },
+  {
+   "id": "m34",
+   "failing": true,
+   "onset": 40.41387951132498,
+   "growth": 0.06180426072808867,
+   "fault": "inner_race",
+   "fail_day": 88.88516997354543
+  },
+  {
+   "id": "m35",
+   "failing": true,
+   "onset": 39.10693744948941,
+   "growth": 0.07732795649407835,
+   "fault": "outer_race",
+   "fail_day": 77.84754834075741
+  },
+  {
+   "id": "m36",
+   "failing": true,
+   "onset": 28.715535438701302,
+   "growth": 0.06741400634648623,
+   "fault": "inner_race",
+   "fail_day": 73.15336721741053
+  },
+  {
+   "id": "m37",
+   "failing": true,
+   "onset": 56.503974657951126,
+   "growth": 0.05468505918235242,
+   "fault": "outer_race",
+   "fail_day": 111.28552410392398
+  },
+  {
+   "id": "m38",
+   "failing": true,
+   "onset": 33.66200113046633,
+   "growth": 0.0596793710459088,
+   "fault": "inner_race",
+   "fail_day": 83.85911649968665
+  },
+  {
+   "id": "m39",
+   "failing": true,
+   "onset": 48.36180562404222,
+   "growth": 0.07943551690204764,
+   "fault": "outer_race",
+   "fail_day": 86.07456171081942
+  },
+  {
+   "id": "m40",
+   "failing": false,
+   "onset": 1000000000,
+   "growth": 0.035902380063706975,
+   "fault": "inner_race",
+   "fail_day": null
+  },
+  {
+   "id": "m41",
+   "failing": false,
+   "onset": 1000000000,
+   "growth": 0.03770362297824754,
+   "fault": "outer_race",
+   "fail_day": null
+  },
+  {
+   "id": "m42",
+   "failing": false,
+   "onset": 1000000000,
+   "growth": 0.055981269336351856,
+   "fault": "outer_race",
+   "fail_day": null
+  },
+  {
+   "id": "m43",
+   "failing": false,
+   "onset": 1000000000,
+   "growth": 0.062398876300549216,
+   "fault": "outer_race",
+   "fail_day": null
+  },
+  {
+   "id": "m44",
+   "failing": false,
+   "onset": 1000000000,
+   "growth": 0.06821154301634155,
+   "fault": "inner_race",
+   "fail_day": null
+  },
+  {
+   "id": "m45",
+   "failing": false,
+   "onset": 1000000000,
+   "growth": 0.06152196305040983,
+   "fault": "inner_race",
+   "fail_day": null
+  },
+  {
+   "id": "m46",
+   "failing": false,
+   "onset": 1000000000,
+   "growth": 0.07834875111738158,
+   "fault": "outer_race",
+   "fail_day": null
+  },
+  {
+   "id": "m47",
+   "failing": false,
+   "onset": 1000000000,
+   "growth": 0.06325862043003772,
+   "fault": "outer_race",
+   "fail_day": null
+  },
+  {
+   "id": "m48",
+   "failing": false,
+   "onset": 1000000000,
+   "growth": 0.061670234404992016,
+   "fault": "outer_race",
+   "fail_day": null
+  },
+  {
+   "id": "m49",
+   "failing": false,
+   "onset": 1000000000,
+   "growth": 0.04298394595368191,
+   "fault": "inner_race",
+   "fail_day": null
+  },
+  {
+   "id": "m50",
+   "failing": false,
+   "onset": 1000000000,
+   "growth": 0.049070179753860986,
+   "fault": "outer_race",
+   "fail_day": null
+  },
+  {
+   "id": "m51",
+   "failing": false,
+   "onset": 1000000000,
+   "growth": 0.07297284258010214,
+   "fault": "outer_race",
+   "fail_day": null
+  },
+  {
+   "id": "m52",
+   "failing": false,
+   "onset": 1000000000,
+   "growth": 0.048518178801451525,
+   "fault": "outer_race",
+   "fail_day": null
+  },
+  {
+   "id": "m53",
+   "failing": false,
+   "onset": 1000000000,
+   "growth": 0.03971922766232717,
+   "fault": "inner_race",
+   "fail_day": null
+  },
+  {
+   "id": "m54",
+   "failing": false,
+   "onset": 1000000000,
+   "growth": 0.07871185254765012,
+   "fault": "inner_race",
+   "fail_day": null
+  },
+  {
+   "id": "m55",
+   "failing": false,
+   "onset": 1000000000,
+   "growth": 0.04895075129345419,
+   "fault": "inner_race",
+   "fail_day": null
+  },
+  {
+   "id": "m56",
+   "failing": false,
+   "onset": 1000000000,
+   "growth": 0.06441754774131883,
+   "fault": "outer_race",
+   "fail_day": null
+  },
+  {
+   "id": "m57",
+   "failing": false,
+   "onset": 1000000000,
+   "growth": 0.04574128296040289,
+   "fault": "inner_race",
+   "fail_day": null
+  },
+  {
+   "id": "m58",
+   "failing": false,
+   "onset": 1000000000,
+   "growth": 0.06551286253769356,
+   "fault": "inner_race",
+   "fail_day": null
+  },
+  {
+   "id": "m59",
+   "failing": false,
+   "onset": 1000000000,
+   "growth": 0.03958287616843422,
+   "fault": "outer_race",
+   "fail_day": null
+  }
+ ],
+ "results": {
+  "threshold_alarm": {
+   "caught": "39/40",
+   "median_warning_days": 10.3,
+   "min_warning_days": 3.8,
+   "false_alarms": "0/20"
+  },
+  "threshold_detect": {
+   "caught": "40/40",
+   "median_warning_days": 24.9,
+   "min_warning_days": 16.3,
+   "false_alarms": "1/20"
+  },
+  "watchdog_trend": {
+   "caught": "40/40",
+   "median_warning_days": 20.0,
+   "min_warning_days": 12.3,
+   "false_alarms": "0/20",
+   "rul_abs_error_days_median": 4.6
+  }
+ }
+}
