@@ -216,3 +216,11 @@ Day 6b Mac run (14 Dec, 08:47) and fixes
   (`QDRANT_PATH`), reads the graph from `seed.json` (`TRIRAG_GRAPH=offline`), no Ollama.
 - **Demo mode** (`TRIRAG_DEMO=1`): per-visitor and global hourly limits (shared free Gemini key), web search
   for manuals and manual approval switched off, banner in the UI, readable error messages. +6 tests.
+- **Hugging Face changed its free tier:** Docker Spaces and CPU Basic are now paid; free = Gradio or Static on
+  ZeroGPU. The first Space came up as ZeroGPU (`CONFIG_ERROR: ZeroGPU is only available on Gradio SDK`, read
+  from the Space API) and can't be downgraded without PRO. Rebuilt the live demo as a Gradio Space
+  (`space_gradio/`): it clones this repo on start, builds the data and index in a background thread
+  (status shown on the page), and runs everything on CPU. ZeroGPU needs one `@spaces.GPU` function; it's a
+  probe that is never on the answer path, so visitors' 2-minute GPU quota is untouched. `EMBED_DEVICE=cpu`
+  pins BGE-M3 to the CPU because CUDA is only emulated outside GPU functions. The Docker version stays in
+  `space/` for a paid Space.

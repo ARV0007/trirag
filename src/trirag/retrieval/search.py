@@ -17,7 +17,7 @@ from functools import cached_property
 
 from dotenv import load_dotenv
 
-from trirag.retrieval.index import COLLECTION, qdrant, to_sparse
+from trirag.retrieval.index import COLLECTION, embed_device, qdrant, to_sparse
 
 load_dotenv()
 RRF_K = 60
@@ -51,7 +51,7 @@ class HybridSearcher:
     @cached_property
     def embedder(self):
         from FlagEmbedding import BGEM3FlagModel
-        return BGEM3FlagModel(os.getenv("EMBED_MODEL", "BAAI/bge-m3"), use_fp16=False)
+        return BGEM3FlagModel(os.getenv("EMBED_MODEL", "BAAI/bge-m3"), use_fp16=False, **embed_device())
 
     @cached_property
     def reranker(self):

@@ -25,6 +25,12 @@ COLLECTION = "manuals"
 DENSE_DIM = 1024
 
 
+def embed_device() -> dict:
+    """EMBED_DEVICE=cpu pins BGE-M3 to the CPU (the ZeroGPU demo, where CUDA is only emulated)."""
+    d = os.getenv("EMBED_DEVICE")
+    return {"devices": d} if d else {}
+
+
 def to_sparse(lexical_weights: dict) -> tuple[list[int], list[float]]:
     """BGE-M3 gives {token_id(str): weight}; Qdrant wants parallel index/value lists."""
     items = sorted((int(k), float(v)) for k, v in lexical_weights.items() if float(v) > 0)
@@ -60,7 +66,7 @@ def main() -> int:
 
     chunks = load_chunks()
     print(f"{len(chunks)} chunks from {len({c['doc_id'] for c in chunks})} documents")
-    model = BGEM3FlagModel(os.getenv("EMBED_MODEL", "BAAI/bge-m3"), use_fp16=False)
+    model = BGEM3FlagModel(os.getenv("EMBED_MODEL", "BAAI/bge-m3"), use_fp16=False, **embed_device())
 
     client = qdrant()
     if client.collection_exists(COLLECTION):
@@ -102,7 +108,7 @@ def index_doc(doc_id: str, chunks: list[dict] | None = None, model=None) -> int:
     if chunks is None:
         path = CHUNKS / f"{doc_id}.jsonl"
         chunks = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
-    model = model or BGEM3FlagModel(os.getenv("EMBED_MODEL", "BAAI/bge-m3"), use_fp16=False)
+    model = model or BGEM3FlagModel(os.getenv("EMBED_MODEL", "BAAI/bge-m3"), use_fp16=False, **embed_device())
     client = qdrant()
     client.delete(COLLECTION, points_selector=models.FilterSelector(filter=models.Filter(
         must=[models.FieldCondition(key="doc_id", match=models.MatchValue(value=doc_id))])))

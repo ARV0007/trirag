@@ -1,12 +1,7 @@
 ---
 title: TriRAG
-emoji: 🔧
-colorFrom: yellow
-colorTo: gray
 sdk: docker
 app_port: 7860
-pinned: false
-short_description: Hindi-first maintenance copilot with an agent crew
 ---
 
 # TriRAG: live demo
