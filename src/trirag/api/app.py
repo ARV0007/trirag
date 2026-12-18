@@ -22,12 +22,15 @@ Run:  uv run uvicorn trirag.api.app:app --port 8090
 from __future__ import annotations
 
 import json
+import os
 import tempfile
+import time
 import uuid
+from collections import deque
 from pathlib import Path
 
 import numpy as np
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 
@@ -40,6 +43,46 @@ UI = Path(__file__).with_name("static") / "index.html"
 app = FastAPI(title="TriRAG", version="0.6.0")
 SESSIONS: dict[str, CrewSession] = {}
 _tools = None
+
+# ----------------------------------------------------------------------------- public demo mode
+# TRIRAG_DEMO=1 (the Hugging Face Space): everyone shares one free Gemini key, so LLM-heavy calls
+# are rate-limited, and nothing that downloads from the web or changes the manual library runs.
+DEMO = os.getenv("TRIRAG_DEMO") == "1"
+PER_IP_PER_HOUR = int(os.getenv("DEMO_PER_IP_PER_HOUR", "12"))
+GLOBAL_PER_HOUR = int(os.getenv("DEMO_GLOBAL_PER_HOUR", "60"))
+_calls: dict[str, deque] = {}
+
+
+def _rate_limit(request: Request) -> None:
+    """Sliding one-hour window per visitor and overall. Only active in demo mode."""
+    if not DEMO:
+        return
+    now = time.time()
+    ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "?")).split(",")[0]
+    for key, cap in ((ip, PER_IP_PER_HOUR), ("*", GLOBAL_PER_HOUR)):
+        q = _calls.setdefault(key, deque())
+        while q and now - q[0] > 3600:
+            q.popleft()
+        if len(q) >= cap:
+            who = "you have" if key != "*" else "the demo has"
+            raise HTTPException(429, f"{who} reached the hourly limit of the free public demo; "
+                                     "try again later, or run TriRAG locally (see GitHub)")
+    for key in (ip, "*"):
+        _calls[key].append(now)
+    if len(SESSIONS) > 200:                      # keep memory bounded on a small server
+        for sid in list(SESSIONS)[:100]:
+            SESSIONS.pop(sid, None)
+
+
+def _not_in_demo(what: str) -> None:
+    if DEMO:
+        raise HTTPException(403, f"{what} is switched off in the public demo (it downloads from the web "
+                                 "or changes the manual library); it works when you run TriRAG locally")
+
+
+@app.get("/api/demo-info")
+def demo_info():
+    return {"demo": DEMO, "per_ip_per_hour": PER_IP_PER_HOUR, "repo": "https://github.com/ARV0007/trirag"}
 
 
 def tools():
@@ -78,7 +121,7 @@ async def _voice_to_text(audio: UploadFile) -> str:
 
 
 @app.post("/api/sessions")
-async def start(text: str = Form(""), rpm: float = Form(0), bearing: str = Form(""),
+async def start(request: Request, text: str = Form(""), rpm: float = Form(0), bearing: str = Form(""),
                 machine: str = Form("induction_motor"), machine_id: str = Form(""),
                 vibration: UploadFile | None = File(None), nameplate: UploadFile | None = File(None),
                 audio: UploadFile | None = File(None)):
@@ -86,6 +129,7 @@ async def start(text: str = Form(""), rpm: float = Form(0), bearing: str = Form(
         text = (text + " " + await _voice_to_text(audio)).strip()
     if not text:
         raise HTTPException(400, "send text or a voice note")
+    _rate_limit(request)
     plate = None
     if nameplate is not None:
         from trirag.intake.nameplate import read_nameplate
@@ -109,13 +153,14 @@ async def start(text: str = Form(""), rpm: float = Form(0), bearing: str = Form(
 
 
 @app.post("/api/sessions/{sid}/reply")
-async def reply(sid: str, text: str = Form(""), audio: UploadFile | None = File(None),
+async def reply(request: Request, sid: str, text: str = Form(""), audio: UploadFile | None = File(None),
                 photo: UploadFile | None = File(None)):
     s = SESSIONS.get(sid) or (_ for _ in ()).throw(HTTPException(404, "no such session"))
     if audio is not None:
         text = (text + " " + await _voice_to_text(audio)).strip()
     if not s.state.get("pending"):
         raise HTTPException(409, "this session is not waiting for anything")
+    _rate_limit(request)
     img = await photo.read() if photo is not None else None
     s.reply(text, photo=img, photo_mime=(photo.content_type if photo is not None else None) or "image/jpeg")
     return public_state(sid, s)
@@ -182,8 +227,10 @@ def demo_files():
 
 
 @app.post("/api/sessions/demo")
-async def start_demo(text: str = Form(...), file_id: str = Form(""), machine_id: str = Form("")):
+async def start_demo(request: Request, text: str = Form(...), file_id: str = Form(""),
+                     machine_id: str = Form("")):
     """Start a session with a CWRU recording from disk (handy for the UI demo)."""
+    _rate_limit(request)
     signal, rpm = None, 1797.0
     if file_id:
         from trirag.vibration.loader import load_recording, read_manifest
@@ -303,6 +350,7 @@ def proposals():
 
 @app.post("/api/knowledge/propose")
 def propose():
+    _not_in_demo("Searching the web for manuals")
     from trirag.knowledge.extend import propose as run_propose
     return run_propose()
 
@@ -310,6 +358,7 @@ def propose():
 @app.post("/api/knowledge/proposals/{pid}/{decision}")
 def decide_proposal(pid: int, decision: str):
     from trirag.knowledge import extend as E
+    _not_in_demo("Approving and adding manuals")
     if decision == "ingest":
         try:
             return E.ingest(pid)

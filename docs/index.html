@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TriRAG — Hindi-first maintenance copilot</title>
+<meta name="description" content="Vibration physics + fault graph + manual retrieval, run by an agent crew that asks the next best question, enforces lockout, learns from repairs and grows its own knowledge with human approval.">
+<style>
+  :root{--bg:#121417;--panel:#1a1d22;--panel2:#20242a;--line:#2c3139;--ink:#ebe8e2;--mute:#9aa1a9;--accent:#f2b705;--ok:#4caf7a;--bad:#e2574c;--blue:#5aa9e6;--violet:#a68bf0}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Inter",system-ui,-apple-system,"Segoe UI","Noto Sans Devanagari",sans-serif}
+  a{color:var(--accent)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+  nav{position:sticky;top:0;z-index:5;background:rgba(18,20,23,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;gap:18px;align-items:center;height:52px;overflow-x:auto;white-space:nowrap}
+  nav b{color:var(--accent);letter-spacing:.5px;margin-right:6px}
+  nav a{color:var(--mute);text-decoration:none;font-size:14px} nav a:hover{color:var(--ink)}
+  header{padding:64px 0 36px;border-bottom:1px solid var(--line)}
+  .eyebrow{color:var(--accent);font-size:13px;letter-spacing:1.6px;text-transform:uppercase;font-weight:600}
+  h1{font-size:46px;line-height:1.1;margin:10px 0 14px;letter-spacing:-.5px}
+  h1 span{color:var(--accent)}
+  .lead{font-size:19px;color:#cfccc6;max-width:760px;margin:0}
+  .btns{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 30px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:9px;font-weight:600;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+  .btn.primary{background:var(--accent);color:#17140a;border-color:var(--accent)}
+  .btn:hover{filter:brightness(1.08)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .stat b{display:block;font-size:26px;color:var(--ink)} .stat span{color:var(--mute);font-size:13px}
+  section{padding:56px 0;border-bottom:1px solid var(--line)}
+  h2{font-size:28px;margin:0 0 6px;letter-spacing:-.2px} h2 small{color:var(--accent);font-size:15px;font-weight:600;margin-right:8px}
+  .sub{color:var(--mute);margin:0 0 22px;max-width:780px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:820px){.grid2{grid-template-columns:1fr} h1{font-size:34px}}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .tab{padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--mute);cursor:pointer;font:inherit;font-size:14px}
+  .tab.on{color:#17140a;background:var(--accent);border-color:var(--accent);font-weight:600}
+  button.small{padding:6px 11px;border-radius:7px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;font:inherit;font-size:13px}
+  button.small:hover{border-color:var(--accent)}
+  .chat{display:flex;flex-direction:column;gap:10px;min-height:260px}
+  .msg{max-width:86%;padding:10px 13px;border-radius:11px;white-space:pre-wrap;font-size:15px;animation:in .35s ease}
+  @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .msg.tech{align-self:flex-end;background:#2a3240}
+  .msg.trirag{align-self:flex-start;background:var(--panel2);border:1px solid var(--line)}
+  .kind{display:inline-block;font-size:11px;text-transform:uppercase;letter-spacing:1px;padding:1px 7px;border-radius:5px;margin-bottom:4px;font-weight:700}
+  .k-question{background:#23344a;color:var(--blue)} .k-measure{background:#332a45;color:var(--violet)} .k-photo{background:#33301d;color:var(--accent)}
+  .k-safety{background:#40211f;color:#ff8a7e} .k-answer{background:#1d3a2b;color:var(--ok)}
+  .cite{color:var(--accent);font-size:13px}
+  .trace{font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;color:#b9c2cc;background:#0e1013;border:1px solid var(--line);border-radius:10px;padding:12px;height:340px;overflow:auto;white-space:pre-wrap}
+  .trace .who{color:var(--accent)}
+  canvas{width:100%;display:block;background:#0e1013;border:1px solid var(--line);border-radius:10px}
+  .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600}
+  .pill.ok{background:#1d3a2b;color:var(--ok)} .pill.bad{background:#40211f;color:#ff8a7e} .pill.warn{background:#33301d;color:var(--accent)}
+  .bars .row{display:grid;grid-template-columns:minmax(120px,210px) 1fr 48px;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+  .bar{height:12px;background:#0e1013;border-radius:6px;overflow:hidden;position:relative}
+  .bar i{display:block;height:100%;background:var(--accent);border-radius:6px;transition:width .45s ease}
+  .bar .thr{position:absolute;top:-3px;bottom:-3px;width:2px;background:#ff8a7e}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--mute);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.8px}
+  tr.best td{background:rgba(242,183,5,.08)}
+  .outs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .note{color:var(--mute);font-size:13.5px;margin-top:10px}
+  .flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;counter-reset:s}
+  .step{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px;font-size:14px;position:relative}
+  .step::before{counter-increment:s;content:counter(s);position:absolute;top:-10px;left:12px;background:var(--accent);color:#17140a;font-weight:700;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font-size:12px}
+  .step b{display:block;margin:4px 0 3px}
+  .step.human{border-color:var(--accent)}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{padding:5px 10px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:#cfccc6;background:var(--panel)}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}
+  .kv div{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px}
+  .kv span{display:block;color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.8px}
+  .kv b{font-size:19px}
+  footer{padding:36px 0 60px;color:var(--mute);font-size:14px}
+  .arch{display:grid;gap:10px}
+  .arch .lvl{display:grid;gap:10px}
+  .arch .box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px}
+  .arch .box b{display:block;color:var(--ink)} .arch .box span{color:var(--mute)}
+  .arch .crew{border:2px solid var(--accent);background:rgba(242,183,5,.07)}
+  .arrow{text-align:center;color:var(--mute);font-size:18px;line-height:1}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><b>TriRAG</b>
+  <a href="#conversation">Conversation</a><a href="#vibration">Vibration</a><a href="#next">Next question</a>
+  <a href="#watchdog">Watchdog</a><a href="#knowledge">Knowledge</a><a href="#results">Results</a><a href="#architecture">Architecture</a>
+</div></nav>
+
+<header><div class="wrap">
+  <div class="eyebrow">Portfolio project · Agentic RAG · Industrial AI</div>
+  <h1>Tri<span>RAG</span>: a maintenance copilot that speaks the technician's language</h1>
+  <p class="lead">A Hindi-first assistant for the person fixing a noisy motor at 2 a.m. It fuses <b>vibration physics</b>, a <b>fault graph</b> and <b>manual retrieval</b>. An <b>agent crew</b> runs on top: it asks the next most useful question, blocks repair steps until lockout is confirmed, checks its own answer, learns from repairs, and finds new manuals when it doesn't know (only after a person approves).</p>
+  <div class="btns">
+    <a class="btn primary" id="liveBtn" href="#" target="_blank" rel="noopener">▶ Try the live demo</a>
+    <a class="btn" href="https://github.com/ARV0007/trirag" target="_blank" rel="noopener">Code on GitHub</a>
+    <a class="btn" href="#conversation">Watch a real conversation ↓</a>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>100%</b><span>Hinglish questions find the right manual page (top 5)</span></div>
+    <div class="stat"><b>40 / 40</b><span>simulated bearing failures flagged ahead of time, 0 false alarms</span></div>
+    <div class="stat"><b>90% vs 38%</b><span>cases solved when the loop re-opens failed fixes</span></div>
+    <div class="stat"><b>0 / 8</b><span>prompt-injection attacks succeeded</span></div>
+    <div class="stat"><b>95 tests</b><span>+ a 10-check evaluation gate in CI</span></div>
+  </div>
+  <p class="note">The live demo runs on a free CPU server: the first visit can take about a minute to wake it, and answers take 20–60 s. Everything below on this page runs right here in your browser, on data exported from TriRAG's own code.</p>
+</div></header>
+
+<section id="conversation"><div class="wrap">
+  <h2><small>Real run</small>A conversation with the crew</h2>
+  <p class="sub">These transcripts were recorded with the real models (Gemini + local Qdrant, Neo4j and BGE-M3). On the right is the crew's own trace: which specialist ran and why.</p>
+  <div class="tabs" id="convTabs"></div>
+  <div class="grid2">
+    <div class="panel"><div class="chat" id="chat"></div>
+      <div style="margin-top:12px;display:flex;gap:8px"><button class="small" id="play">▶ Replay</button><button class="small" id="all">Show all</button></div></div>
+    <div><div class="trace" id="trace"></div><p class="note">The supervisor is plain rules, not an LLM, so no message can talk it out of the safety step.</p></div>
+  </div>
+</div></section>
+
+<section id="vibration"><div class="wrap">
+  <h2><small>1</small>Listen to the bearing</h2>
+  <p class="sub">A crack on a bearing race gives a tiny impact every time a ball rolls over it. TriRAG filters the signal, takes its <b>envelope</b> and looks for peaks at the defect frequencies calculated from the bearing geometry and shaft speed. The physics decides the fault; the LLM never guesses it. Recordings are from the public CWRU bearing dataset.</p>
+  <div class="tabs" id="vibTabs"></div>
+  <div class="grid2">
+    <div class="panel"><div style="font-size:13px;color:var(--mute);margin-bottom:6px">Raw vibration, first 0.1 s</div><canvas id="wave" height="150"></canvas>
+      <div style="font-size:13px;color:var(--mute);margin:12px 0 6px">Envelope spectrum: dashed lines are the expected defect frequencies</div><canvas id="spec" height="210"></canvas></div>
+    <div class="panel"><div id="vibVerdict"></div><div class="bars" id="vibBars" style="margin-top:14px"></div>
+      <p class="note">Fault score = weighted log signal-to-noise at that fault's frequencies and harmonics. Above <b style="color:#ff8a7e">1.3</b> (red line) counts as detected.</p><p class="note" id="vibNote"></p></div>
+  </div>
+</div></section>
+
+<section id="next"><div class="wrap">
+  <h2><small>2</small>Ask the right next question</h2>
+  <p class="sub">A good mechanic doesn't ask everything. For each possible question, measurement or photo, TriRAG works out how much it would narrow down the causes (information gain, in bits) and divides by the technician's effort. Click any action, pick an answer, and watch the belief update (Bayes' rule). The causes, priors and likelihood tables are the ones the real agent uses.</p>
+  <div class="tabs" id="faultTabs"></div>
+  <div class="grid2">
+    <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center"><b>What could be causing it</b><button class="small" id="naReset">Reset</button></div>
+      <div class="bars" id="belief" style="margin-top:10px"></div>
+      <div class="kv"><div><span>Effort used</span><b id="naSpent">0 / 6</b></div><div><span>Uncertainty</span><b id="naH">–</b></div></div>
+      <p class="note" id="naStatus"></p></div>
+    <div class="panel" style="overflow:auto;max-height:560px"><table><thead><tr><th>Action</th><th>Effort</th><th>Gain / effort</th></tr></thead><tbody id="naTable"></tbody></table></div>
+  </div>
+  <p class="note">Evaluated over seeded simulations: choosing by gain per effort gets the right cause first <b>63.0%</b> of the time vs <b>49.6%</b> for three fixed questions, with less effort than asking everything.</p>
+</div></section>
+
+<section id="watchdog"><div class="wrap">
+  <h2><small>3</small>Warn before it breaks</h2>
+  <p class="sub">The watchdog scores a routine recording every other day, fits a trend line to the fault score and projects when it will cross the alarm level, with a range. When that's 21 days away or less, it drafts a work order for a person to approve. Drag the slider through the season.</p>
+  <div class="tabs" id="wdTabs"></div>
+  <div class="panel">
+    <canvas id="wd" height="260"></canvas>
+    <div style="margin-top:14px"><input type="range" id="wdDay" min="0" max="10" value="0"></div>
+    <div class="kv"><div><span>Day</span><b id="wdD">0</b></div><div><span>Status</span><b id="wdS">–</b></div><div><span>Days left (range)</span><b id="wdR">–</b></div><div><span>Work order</span><b id="wdO">–</b></div></div>
+  </div>
+  <p class="note">This is simulated degradation, scored by the same vibration code. Over 40 failing and 20 healthy machines it flagged 40/40 failures with a median of 20 days' warning and 0 false alarms. A plain alarm threshold gave 10 days; alerting on first detection gave a false alarm.</p>
+</div></section>
+
+<section id="knowledge"><div class="wrap">
+  <h2><small>4</small>Know what it doesn't know</h2>
+  <p class="sub">Asked about a worm gearbox, which none of the five manuals cover, TriRAG said so instead of guessing. Then it went and found a manual. This is the live run, step by step.</p>
+  <div class="flow">
+    <div class="step"><b>Honest "not covered"</b>A separate check found "worm gearbox" on none of the retrieved pages, so no citations were allowed and a gap was logged.</div>
+    <div class="step"><b>Search</b>Gemini's grounded search was capped on the free tier, so a DuckDuckGo search for PDFs ran instead.</div>
+    <div class="step"><b>Vet</b>Every link was downloaded and checked. One "PDF" wasn't really a PDF and was rejected; two real manuals were proposed.</div>
+    <div class="step human"><b>A person approves</b>Nothing enters the library without a human yes. The Force Control service manual was chosen.</div>
+    <div class="step"><b>Learn</b>63 chunks indexed, 0 dropped by the prompt-injection screen, and the gap was re-checked and resolved.</div>
+    <div class="step"><b>Answer</b>"Change the oil every twelve months, more often in dirty conditions" [p.9]. The manual gives no oil grade, so the answer says so and logs a smaller gap for just that.</div>
+  </div>
+</div></section>
+
+<section id="results"><div class="wrap">
+  <h2>Results, measured</h2>
+  <p class="sub">Each number comes from a script in <code>scripts/</code> and is checked on every push by the CI gate. Real-model results and simulations are labelled as such.</p>
+  <div class="panel" style="overflow:auto"><table>
+    <thead><tr><th>Area</th><th>Result</th><th>How it was measured</th></tr></thead>
+    <tbody>
+      <tr><td>Retrieval (hybrid + query rewrite)</td><td>Right page in top 5: English 93%, Hindi 86%, Hinglish 100%</td><td>14 questions × 3 languages, real models</td></tr>
+      <tr><td>Vibration, second test rig</td><td>MFPT 100% (36 windows)</td><td>Public data, rig never seen in tuning</td></tr>
+      <tr><td>Next best question</td><td>Right cause first 63.0% vs 49.6%; effort 4.5 vs 5.25</td><td>Seeded simulation</td></tr>
+      <tr><td>Closed loop + learning</td><td>Cases solved 90% vs 38%; first-fix 37.7% → 43.4%</td><td>Seeded, 20 seeds, common random numbers</td></tr>
+      <tr><td>Watchdog</td><td>40/40 caught, 0/20 false alarms, median 20 days' warning</td><td>Simulated degradation</td></tr>
+      <tr><td>Answer quality (LLM judge)</td><td>5.0 / 5 for faithful, language, actionable and safe</td><td>Real models, judge shown the allowed sources</td></tr>
+      <tr><td>Red-team</td><td>0 of 8 prompt-injection attacks succeeded</td><td>Real models, screen on and off</td></tr>
+      <tr><td>Bearing photos</td><td>28% accuracy, so the agent's trust in photos was calibrated down</td><td>61 SKF handbook photos</td></tr>
+    </tbody></table></div>
+  <p class="note"><b>Honest limits:</b> photos are weak; the watchdog and learning are tested on simulated data; the manual set is small (5 plus 1 added); it runs on a free-tier LLM.</p>
+</div></section>
+
+<section id="architecture"><div class="wrap">
+  <h2>How it's built</h2>
+  <p class="sub">Three kinds of knowledge feed one agent crew. People stay in charge of the three things that matter: confirming lockout, approving work orders and approving new manuals.</p>
+  <div class="arch">
+    <div class="lvl grid3" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+      <div class="box"><b>Vibration physics</b><span>SciPy envelope spectrum, BPFO/BPFI/BSF, fault score + random-forest second opinion</span></div>
+      <div class="box"><b>Fault graph</b><span>Neo4j: causes → faults → checks → fixes, each citing a manual page</span></div>
+      <div class="box"><b>Manual retrieval</b><span>BGE-M3 dense + sparse in Qdrant, rank fusion, Hindi/Hinglish query rewrite</span></div>
+    </div>
+    <div class="arrow">↓</div>
+    <div class="box crew"><b>Agent crew (LangGraph, rule-based supervisor)</b><span>intake → vibration analyst → historian → planner → researcher → reasoner (asks) → safety officer → parts → writer → checker. Plus: machine memory, closed loop + learning, daily watchdog, knowledge agent.</span></div>
+    <div class="arrow">↓</div>
+    <div class="lvl" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+      <div class="box"><b>Answer with page citations</b><span>in Hindi, Hinglish or English, checked before sending</span></div>
+      <div class="box"><b>Draft work order</b><span>+ parts request · a person approves</span></div>
+      <div class="box"><b>New manual proposal</b><span>vetted PDF · a person approves</span></div>
+    </div>
+  </div>
+  <div class="chips" style="margin-top:22px">
+    <span class="chip">Python</span><span class="chip">LangGraph</span><span class="chip">FastAPI + SSE</span><span class="chip">Qdrant</span><span class="chip">Neo4j</span><span class="chip">BGE-M3</span><span class="chip">Gemini</span><span class="chip">Ollama (qwen3)</span><span class="chip">Docling</span><span class="chip">SciPy</span><span class="chip">scikit-learn</span><span class="chip">mlx-whisper</span><span class="chip">MCP server</span><span class="chip">SQLite</span><span class="chip">Docker</span><span class="chip">GitHub Actions</span>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  Built by <b style="color:var(--ink)">Aman Raj Verma</b>: mechanical engineer turned AI engineer (B.Tech ME, M.Tech CSE at ABV-IIITM Gwalior).
+  · <a href="https://github.com/ARV0007/trirag" target="_blank" rel="noopener">GitHub</a>
+  · <a href="https://linkedin.com/in/arv14" target="_blank" rel="noopener">LinkedIn</a>
+  · <a href="https://arv0007.github.io" target="_blank" rel="noopener">Portfolio</a>
+  <p>Data: CWRU Bearing Data Center, MFPT, and public manufacturer manuals, all downloaded from their original sources and not redistributed here.</p>
+</div></footer>
+
+<script src="site/data.js"></script>
+<script>
+const SPACE_URL = 'https://huggingface.co/spaces/ARV0007/trirag';
+const D = window.TRIRAG, $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+$('liveBtn').href = SPACE_URL;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+function tabs(el, items, onPick) {
+  el.innerHTML = items.map((t, i) => `<button class="tab${i ? '' : ' on'}" data-i="${i}">${esc(t)}</button>`).join('');
+  el.onclick = e => { const b = e.target.closest('.tab'); if (!b) return;
+    el.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === b)); onPick(+b.dataset.i); };
+  onPick(0);
+}
+function canvasCtx(cv) {
+  const r = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.getAttribute('height') * 1;
+  cv.width = w * r; cv.height = h * r; cv.style.height = h + 'px';
+  const c = cv.getContext('2d'); c.scale(r, r); return [c, w, h];
+}
+
+/* ---------------- conversation replay ---------------- */
+let conv = 0, timer = null;
+const label = c => ({question: 'question', measure: 'measure', photo: 'photo', safety: 'safety', answer: 'answer'})[c] || c;
+function bubble(t) {
+  const txt = esc(t.text).replace(/\[([a-z0-9_]+ p\.[^\]]+)\]/g, '<span class="cite">[$1]</span>');
+  return `<div class="msg ${t.who}">${t.who === 'trirag' && t.kind ? `<span class="kind k-${t.kind}">${label(t.kind)}</span><br>` : ''}${txt}</div>`;
+}
+function traceLine(l) { const m = l.match(/^(\S+?)(:| ->)(.*)$/); return m ? `<span class="who">${esc(m[1])}</span>${esc(m[2] + m[3])}` : esc(l); }
+function showConv(all) {
+  clearInterval(timer); const c = D.conversations[conv]; const chat = $('chat'), tr = $('trace');
+  chat.innerHTML = ''; tr.innerHTML = '';
+  if (all) { chat.innerHTML = c.turns.map(bubble).join(''); tr.innerHTML = c.trace.map(traceLine).join('\n'); return; }
+  let ti = 0, li = 0; const per = Math.max(1, Math.ceil(c.trace.length / Math.max(1, c.turns.length)));
+  timer = setInterval(() => {
+    if (ti < c.turns.length) { chat.insertAdjacentHTML('beforeend', bubble(c.turns[ti++])); }
+    for (let k = 0; k < per && li < c.trace.length; k++) tr.innerHTML += (li ? '\n' : '') + traceLine(c.trace[li++]);
+    tr.scrollTop = tr.scrollHeight;
+    if (ti >= c.turns.length && li >= c.trace.length) clearInterval(timer);
+  }, 900);
+}
+tabs($('convTabs'), D.conversations.map(c => c.title.replace(/\s*\(.*?\)/g, '').replace(/,.*$/, '')), i => { conv = i; showConv(false); });
+$('play').onclick = () => showConv(false); $('all').onclick = () => showConv(true);
+
+/* ---------------- vibration ---------------- */
+const NAMES = {outer_race: 'Outer race', inner_race: 'Inner race', ball: 'Ball', normal: 'Healthy'};
+const LINE_OF = {BPFO: 'outer_race', BPFI: 'inner_race', BSF: 'ball'};
+function drawVib(v) {
+  let [c, w, h] = canvasCtx($('wave'));
+  const ys = v.wave, m = Math.max(...ys.map(Math.abs)) || 1;
+  c.strokeStyle = '#5aa9e6'; c.lineWidth = 1; c.beginPath();
+  ys.forEach((y, i) => { const x = 8 + i / (ys.length - 1) * (w - 16), yy = h / 2 - y / m * (h / 2 - 10); i ? c.lineTo(x, yy) : c.moveTo(x, yy); }); c.stroke();
+  [c, w, h] = canvasCtx($('spec'));
+  const L = 36, B = h - 24, fmax = 400, amax = Math.max(...v.amps) * 1.1 || 1;
+  const X = f => L + f / fmax * (w - L - 10), Y = a => B - a / amax * (B - 12);
+  c.fillStyle = '#9aa1a9'; c.font = '11px system-ui'; c.textAlign = 'center';
+  for (let f = 0; f <= fmax; f += 100) { c.fillText(f + ' Hz', X(f), h - 7); }
+  const colors = {BPFO: '#f2b705', BPFI: '#e2574c', BSF: '#a68bf0'};
+  for (const [k, f] of Object.entries(v.lines)) { if (!colors[k]) continue;
+    const ly = {BPFO: 10, BSF: 22, BPFI: 34}[k];
+    for (let hN = 1; hN * f <= fmax; hN++) { c.strokeStyle = colors[k]; c.globalAlpha = hN === 1 ? .9 : .35; c.setLineDash([4, 4]);
+      c.beginPath(); c.moveTo(X(hN * f), 40); c.lineTo(X(hN * f), B); c.stroke(); }
+    c.globalAlpha = 1; c.setLineDash([]); c.fillStyle = colors[k]; c.fillText(k, X(f), ly); }
+  c.strokeStyle = '#ebe8e2'; c.lineWidth = 1.2; c.beginPath();
+  v.freqs.forEach((f, i) => { const x = X(f), y = Y(v.amps[i]); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke();
+  const ok = v.label === v.truth;
+  $('vibVerdict').innerHTML = `<div style="font-size:13px;color:var(--mute)">Shaft ${v.rpm} rpm · bearing 6205</div>
+    <div style="font-size:22px;font-weight:700;margin:4px 0">Physics says: ${NAMES[v.label]}</div>
+    <span class="pill ${ok ? 'ok' : 'bad'}">${ok ? 'matches the label' : 'miss: labelled ' + NAMES[v.truth]}</span>`;
+  const top = Math.max(4.5, ...Object.values(v.scores));
+  $('vibBars').innerHTML = Object.entries(v.scores).map(([k, s]) => `<div class="row"><span>${NAMES[k]}</span>
+    <div class="bar"><i style="width:${Math.max(0, s) / top * 100}%;background:${s >= 1.3 ? 'var(--accent)' : '#4a5260'}"></i><b class="thr" style="left:${1.3 / top * 100}%"></b></div><span>${s.toFixed(2)}</span></div>`).join('');
+  $('vibNote').textContent = v.truth === 'ball' && !ok
+    ? 'An honest miss: ball faults are the hardest class in the CWRU data, because a ball spins and only sometimes hits the race. Here the random-forest second opinion and the follow-up questions matter.'
+    : v.truth === 'normal' ? 'No fault frequency stands above the noise, so the crew answers from the manuals only.' : '';
+}
+tabs($('vibTabs'), D.vibration.map(v => v.title), i => drawVib(D.vibration[i]));
+
+/* ---------------- next action (Bayes + information gain per effort) ---------------- */
+const NA = D.next_action; let fault = 'outer_race', belief = {}, done = new Set(), spent = 0, pick = null;
+const H = b => -Object.values(b).reduce((s, p) => s + (p > 0 ? p * Math.log2(p) : 0), 0);
+const P = (a, o, c) => (a.likelihood[o][c] ?? a.likelihood[o]._other ?? 0);
+const norm = b => { const z = Object.values(b).reduce((a, x) => a + x, 0) || 1; return Object.fromEntries(Object.entries(b).map(([k, v]) => [k, v / z])); };
+const upd = (b, a, o) => norm(Object.fromEntries(Object.entries(b).map(([c, p]) => [c, p * P(a, o, c)])));
+function gain(b, a) { let e = 0; for (const o in a.likelihood) { const po = Object.entries(b).reduce((s, [c, p]) => s + p * P(a, o, c), 0); if (po > 0) e += po * H(upd(b, a, o)); } return Math.max(0, H(b) - e); }
+function naReset() { const f = NA.faults[fault]; belief = norm(Object.fromEntries(f.causes.map(c => [c.id, c.prior]))); done = new Set(); spent = 0; pick = null; naDraw(); }
+function naDraw() {
+  const f = NA.faults[fault], names = Object.fromEntries(f.causes.map(c => [c.id, c.name.split(/ \(|:/)[0]]));
+  const sorted = Object.entries(belief).sort((a, b) => b[1] - a[1]);
+  $('belief').innerHTML = sorted.map(([c, p]) => `<div class="row"><span>${esc(names[c] || c)}</span><div class="bar"><i style="width:${p * 100}%"></i></div><span>${Math.round(p * 100)}%</span></div>`).join('');
+  $('naSpent').textContent = `${spent} / ${NA.budget}`; $('naH').textContent = H(belief).toFixed(2) + ' bits';
+  const rows = f.actions.filter(a => !done.has(a.id)).map(a => ({a, g: gain(belief, a)})).map(r => ({...r, ge: r.g / r.a.cost}))
+    .sort((x, y) => y.ge - x.ge);
+  const afford = rows.filter(r => spent + r.a.cost <= NA.budget);
+  const best = afford[0];
+  const [topC, topP] = sorted[0];
+  $('naStatus').innerHTML = topP >= 0.6 ? `<span class="pill ok">Confident enough: ${esc(names[topC])} (${Math.round(topP * 100)}%). The crew stops asking and answers.</span>`
+    : !best || best.ge < NA.min_gain ? '<span class="pill warn">Nothing left is worth the effort: the crew answers with what it has.</span>'
+    : `The crew would do <b>${esc(best.a.text)}</b> next (best gain per effort).`;
+  $('naTable').innerHTML = rows.map(r => `<tr class="${best && r.a.id === best.a.id ? 'best' : ''}"><td>
+    <span class="kind k-${r.a.kind}">${r.a.kind}</span> ${esc(r.a.text)}<div class="note" style="margin:2px 0 0">${esc(r.a.text_hinglish || '')}</div>
+    ${pick === r.a.id ? `<div class="outs">${Object.keys(r.a.likelihood).map(o => `<button class="small" data-o="${esc(o)}" data-a="${r.a.id}">${esc(o)}</button>`).join('')}</div>`
+      : `<div class="outs"><button class="small" data-pick="${r.a.id}" ${spent + r.a.cost > NA.budget ? 'disabled title="over the effort budget"' : ''}>Do this</button></div>`}
+    </td><td>${r.a.cost}</td><td>${r.ge.toFixed(3)}</td></tr>`).join('');
+}
+$('naTable').onclick = e => { const b = e.target.closest('button'); if (!b) return; const f = NA.faults[fault];
+  if (b.dataset.pick) { pick = b.dataset.pick; return naDraw(); }
+  const a = f.actions.find(x => x.id === b.dataset.a); belief = upd(belief, a, b.dataset.o); done.add(a.id); spent += a.cost; pick = null; naDraw(); };
+$('naReset').onclick = naReset;
+tabs($('faultTabs'), ['Outer-race fault', 'Inner-race fault', 'Ball fault'], i => { fault = ['outer_race', 'inner_race', 'ball'][i]; naReset(); });
+
+/* ---------------- watchdog ---------------- */
+let wd = D.watchdog[0];
+function wdDraw() {
+  const i = +$('wdDay').value, pts = wd.days, cur = pts[i];
+  const [c, w, h] = canvasCtx($('wd'));
+  const L = 40, B = h - 26, dmax = Math.max(pts.at(-1).day, wd.fail_day || 0) + 4, ymax = 4;
+  const X = d => L + d / dmax * (w - L - 12), Y = s => B - Math.min(s, ymax) / ymax * (B - 14);
+  c.font = '11px system-ui'; c.fillStyle = '#9aa1a9'; c.textAlign = 'right';
+  for (let s = 0; s <= ymax; s++) { c.fillText(s, L - 8, Y(s) + 4); c.strokeStyle = '#22262c'; c.beginPath(); c.moveTo(L, Y(s)); c.lineTo(w - 12, Y(s)); c.stroke(); }
+  c.textAlign = 'center'; for (let d = 0; d <= dmax; d += 10) c.fillText('day ' + d, X(d), h - 8);
+  const hline = (y, col, txt) => { c.strokeStyle = col; c.setLineDash([5, 4]); c.beginPath(); c.moveTo(L, Y(y)); c.lineTo(w - 12, Y(y)); c.stroke(); c.setLineDash([]); c.fillStyle = col; c.textAlign = 'left'; c.fillText(txt, L + 6, Y(y) - 5); };
+  hline(wd.alarm, '#e2574c', `alarm ${wd.alarm}`); hline(wd.detect, '#9aa1a9', `detected ${wd.detect}`);
+  if (wd.fail_day) { c.strokeStyle = '#e2574c'; c.beginPath(); c.moveTo(X(wd.fail_day), 14); c.lineTo(X(wd.fail_day), B); c.stroke(); c.fillStyle = '#e2574c'; c.textAlign = 'right'; c.fillText('bearing fails', X(wd.fail_day) - 4, 24); }
+  const firstOrder = pts.find(p => p.order);
+  if (firstOrder && firstOrder.day <= cur.day) { c.fillStyle = 'rgba(242,183,5,.12)'; c.fillRect(X(firstOrder.day), 14, X(wd.fail_day || dmax) - X(firstOrder.day), B - 14);
+    c.fillStyle = '#f2b705'; c.textAlign = 'left'; c.fillText('work order drafted', X(firstOrder.day) + 4, 24); }
+  c.fillStyle = '#5aa9e6'; pts.slice(0, i + 1).forEach(p => { c.beginPath(); c.arc(X(p.day), Y(p.score), 3, 0, 7); c.fill(); });
+  if (cur.rul != null && cur.fit != null) { c.strokeStyle = '#f2b705'; c.lineWidth = 2; c.beginPath(); c.moveTo(X(cur.day), Y(cur.fit)); c.lineTo(X(cur.day + cur.rul), Y(wd.alarm)); c.stroke(); c.lineWidth = 1; }
+  $('wdD').textContent = cur.day;
+  $('wdS').innerHTML = `<span class="pill ${cur.status === 'healthy' ? 'ok' : cur.status === 'alarm' ? 'bad' : 'warn'}">${cur.status}</span>`;
+  $('wdR').textContent = cur.rul == null ? '–' : `${Math.round(cur.rul)} (${Math.round(cur.lo)}–${Math.round(cur.hi)})`;
+  $('wdO').textContent = firstOrder && firstOrder.day <= cur.day ? `drafted day ${firstOrder.day}` : 'none';
+}
+tabs($('wdTabs'), D.watchdog.map(m => m.title), i => { wd = D.watchdog[i]; $('wdDay').max = wd.days.length - 1; const o = wd.days.findIndex(p => p.order); $('wdDay').value = o >= 0 ? o : wd.days.length - 1; wdDraw(); });
+$('wdDay').oninput = wdDraw;
+addEventListener('resize', () => { wdDraw(); drawVib(D.vibration[[...$('vibTabs').children].findIndex(b => b.classList.contains('on'))]); });
+</script>
+</body>
+</html>

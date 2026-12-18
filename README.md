@@ -4,6 +4,9 @@
 
 [![ci](https://github.com/ARV0007/trirag/actions/workflows/ci.yml/badge.svg)](https://github.com/ARV0007/trirag/actions/workflows/ci.yml)
 
+**Live demo:** [huggingface.co/spaces/ARV0007/trirag](https://huggingface.co/spaces/ARV0007/trirag) (free CPU, wakes in ~1 min)
+· **Interactive tour:** [arv0007.github.io/demos/trirag](https://arv0007.github.io/demos/trirag/) (real transcripts, vibration, next-question and watchdog demos in the browser)
+
 **A senior mechanic in every technician's pocket.** TriRAG listens to the machine, reads the
 manual, and explains in Hindi. Since v2 it is an **agent crew**: it chooses what evidence to
 gather, holds repair steps until the machine is locked out, checks its own answers, remembers

@@ -203,3 +203,16 @@ Day 6b Mac run (14 Dec, 08:47) and fixes
   missing, which re-opened a full gap. **Fix:** coverage is now full / partial / none; partial keeps
   the citations and logs a gap for only the missing part ("(specifically: oil grade)"); duplicate
   open gaps are merged. +2 tests (95). The run's stray gap was relabelled as the partial gap it was.
+
+## Day 7 — public demo
+
+- **Static tour** (`docs/index.html`, GitHub Pages from `/docs`): real crew transcripts replayed with the
+  trace; 4 CWRU recordings with envelope spectra and physics verdicts (the ball file is an honest miss:
+  physics says outer race); the next-question chooser running Bayes + gain per effort in the browser on
+  the agent's own priors and likelihood tables; a simulated watchdog season (work order day 62, failure day
+  84.5). All data exported by `scripts/build_site_data.py` from TriRAG's own code, nothing typed by hand.
+- **Live Space** (`space/`): Docker Space that clones this repo, downloads the public manuals + CWRU at build
+  time (not redistributed), page-chunks them (no Docling on a free CPU), builds an embedded Qdrant
+  (`QDRANT_PATH`), reads the graph from `seed.json` (`TRIRAG_GRAPH=offline`), no Ollama.
+- **Demo mode** (`TRIRAG_DEMO=1`): per-visitor and global hourly limits (shared free Gemini key), web search
+  for manuals and manual approval switched off, banner in the UI, readable error messages. +6 tests.

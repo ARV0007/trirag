@@ -18,6 +18,8 @@
   #chat{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px}
   .msg{max-width:88%;padding:10px 12px;border-radius:10px;white-space:pre-wrap}
   .me{align-self:flex-end;background:#2a3240}
+  #demoBanner{padding:7px 22px;background:#2a2410;color:var(--accent);font-size:13px;border-bottom:1px solid var(--line)}
+  #demoBanner a{color:var(--accent)}
   .mi{align-self:flex-start;background:#23272e;border-left:3px solid var(--accent)}
   .mi.q{border-left-color:var(--blue)} .cite{color:var(--accent);font-size:12px}
   .compose{display:flex;flex-direction:column;gap:8px}
@@ -46,6 +48,7 @@
 </head>
 <body>
 <header><h1>TriRAG</h1><p>Vibration physics + fault graph + manuals · an agent crew that asks, measures, checks, remembers and learns</p></header>
+<div id="demoBanner" hidden></div>
 <main>
   <section class="col">
     <div class="panel" style="flex:1;display:flex;flex-direction:column;min-height:0">
@@ -191,7 +194,7 @@ $('send').onclick = async () => {
   $('text').value = ''; audioBlob = null; $('attached').textContent = 'Thinking…';
   const r = await fetch(url, {method: 'POST', body: fd});
   $('attached').textContent = '';
-  if (!r.ok) { say('mi', 'Error: ' + (await r.text())); return; }
+  if (!r.ok) { say('mi', await errText(r)); return; }
   session = await r.json(); render(session);
   if (!session.pending) session = null;   // next message starts a new conversation
 };
@@ -230,7 +233,8 @@ async function loadSide() {
       ${p.status === 'approved' ? `<button data-p="${p.id}" data-d="ingest">Add to library</button>` : ''}
       <div class="tag">for: ${esc(p.for_questions.join(' · '))} · <a style="color:var(--blue)" href="${esc(p.url)}" target="_blank">open PDF</a></div></div>`).join('');
   for (const b of document.querySelectorAll('button[data-p]')) b.onclick = async () => {
-    b.textContent = '…'; await fetch(`/api/knowledge/proposals/${b.dataset.p}/${b.dataset.d}`, {method: 'POST'}); loadSide(); };
+    b.textContent = '…'; const r = await fetch(`/api/knowledge/proposals/${b.dataset.p}/${b.dataset.d}`, {method: 'POST'});
+    if (!r.ok) { b.textContent = 'not here'; alert(await errText(r)); return; } loadSide(); };
 }
 $('wdRun').onclick = async () => {
   $('wdOut').textContent = 'Running…';
@@ -238,7 +242,13 @@ $('wdRun').onclick = async () => {
   $('wdOut').innerHTML = rep.machines.map(m => `<div>${esc(m.machine_id)}: ${m.decisions.map(esc).join('; ') || 'nothing to do'}</div>`).join('');
   loadSide();
 };
-$('kbFind').onclick = async () => { $('kb').textContent = 'Searching for manuals…'; await fetch('/api/knowledge/propose', {method: 'POST'}); loadSide(); };
+$('kbFind').onclick = async () => { $('kb').textContent = 'Searching for manuals…'; const r = await fetch('/api/knowledge/propose', {method: 'POST'});
+  if (!r.ok) { $('kb').textContent = await errText(r); return; } loadSide(); };
+async function errText(r) { try { return (await r.json()).detail || r.statusText; } catch (e) { return 'Error ' + r.status; } }
+fetch('/api/demo-info').then(r => r.json()).then(d => { if (!d.demo) return;
+  $('demoBanner').hidden = false;
+  $('demoBanner').innerHTML = `Public demo on a free server: answers can take 20–60 s, and each visitor gets ${d.per_ip_per_hour} questions an hour. `
+    + `Web search for new manuals is switched off here. <a href="${d.repo}" target="_blank">Code and full results on GitHub</a>`; });
 loadSide();
 
 $('liveGo').onclick = () => {

@@ -40,6 +40,7 @@ test and audit. The LLM writes words; it never decides safety or the diagnosis.
 
 from __future__ import annotations
 
+import os
 import re
 from typing import Any, TypedDict
 
@@ -143,7 +144,10 @@ class Tools:
             from trirag.retrieval.search import HybridSearcher
             searcher = HybridSearcher()
         if explain_failure is None:
-            from trirag.graph.query import explain_failure
+            if os.getenv("TRIRAG_GRAPH") == "offline":      # public demo: no Neo4j server
+                from trirag.graph.query import explain_failure_offline as explain_failure
+            else:
+                from trirag.graph.query import explain_failure
         if verdict_fn is None:
             from trirag.vibration.model import verdict as verdict_fn
         if bearing_lookup is None:

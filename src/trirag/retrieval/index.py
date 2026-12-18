@@ -38,8 +38,19 @@ def load_chunks() -> list[dict]:
     return rows
 
 
+_LOCAL_CLIENT = None
+
+
 def qdrant():
+    """Qdrant server by URL (local dev: Docker), or an embedded on-disk store when QDRANT_PATH is
+    set (the public demo: no server). Embedded mode allows one client per process, so it is shared."""
+    global _LOCAL_CLIENT
     from qdrant_client import QdrantClient
+    path = os.getenv("QDRANT_PATH")
+    if path:
+        if _LOCAL_CLIENT is None:
+            _LOCAL_CLIENT = QdrantClient(path=path)
+        return _LOCAL_CLIENT
     return QdrantClient(url=os.getenv("QDRANT_URL", "http://localhost:6333"))
 
 
