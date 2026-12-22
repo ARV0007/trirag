@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = "==3.12.*"
 resolution-markers = [
     "sys_platform == 'win32'",
@@ -1333,7 +1333,7 @@ wheels = [
 
 [[package]]
 name = "mcp"
-version = "2.3.0"
+version = "2.4.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
@@ -1351,22 +1351,22 @@ dependencies = [
     { name = "typing-inspection" },
     { name = "uvicorn", marker = "sys_platform != 'emscripten'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/9d/8d/e0d339616f4810e9051d4aba6887afab289ab1f81875fe908b606cdfd0e3/mcp-2.3.0.tar.gz", hash = "sha256:8b147a50441cf059dc88c684e0aeed3687f0aa0f39c6cde7b90330effd2b34d8", size = 4171955, upload-time = "2026-10-02T22:06:56.091Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/41/05/35f6937746fb272bafd1b0b2cabf497babadfec71c3e6bbbff812aa387a0/mcp-2.4.0.tar.gz", hash = "sha256:d34b032a711ba9228d8e313bdb5d3c47faaeee5e8af0a837e232e6aeb8e126bf", size = 5013946, upload-time = "2026-12-18T23:43:55.919Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/20/d7/4a2878f128df729db3ca04e71bfce26405cc2e0c9ebe19c592feeb4c61b9/mcp-2.3.0-py3-none-any.whl", hash = "sha256:dd0c44c089d16453e8ae31a3877a0054d7a2314caaa81f5e0541b9b1734b2377", size = 368664, upload-time = "2026-10-02T22:06:52.119Z" },
+    { url = "https://files.pythonhosted.org/packages/46/42/90d1c636f34f05596c35acbc32065f0858de7d4aa266a73c4048e15fbff3/mcp-2.4.0-py3-none-any.whl", hash = "sha256:17eaeb940d1f8e379b9fd18af621f33cfcafc6928a17b28bfe51285c58565875", size = 513392, upload-time = "2026-12-18T23:43:52.174Z" },
 ]
 
 [[package]]
 name = "mcp-types"
-version = "2.3.0"
+version = "2.4.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pydantic" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/9e/2d/7c251e34207f6c51000312fc8839111ac45cfe02023f90b44e7f1051dd8e/mcp_types-2.3.0.tar.gz", hash = "sha256:d1e46549edb35ee19a94940fcee6d1addd7e589ab7ea92dda83f5d84781fc362", size = 65898, upload-time = "2026-10-02T22:06:57.863Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/f1/25/ece32408c8088058c25293bf89f440b94365a235cff0fd826470eaad782d/mcp_types-2.4.0.tar.gz", hash = "sha256:e4894e2cdea74d676929e7a79d18f48651d4d550be9ef2a4f56287493f8aad53", size = 66561, upload-time = "2026-12-18T23:43:58.551Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ce/48/32583066b155bb5d4507e7887dc88ee23118cc4de8e2a12870c49719e2a8/mcp_types-2.3.0-py3-none-any.whl", hash = "sha256:968efdbdaedfab06adae40d378a34395f1090c5921d4be3c9cde283aaf76d91d", size = 69108, upload-time = "2026-10-02T22:06:54.099Z" },
+    { url = "https://files.pythonhosted.org/packages/b5/05/be50b2e8ee105ed4b414db224b3c27dff371275c4f8c403def8ddefb7b40/mcp_types-2.4.0-py3-none-any.whl", hash = "sha256:d1506a9032d6f94fb3b7adaf00cd63315e7c73e7c19a43bbb1f22634daf48c7d", size = 69805, upload-time = "2026-12-18T23:43:53.91Z" },
 ]
 
 [[package]]
@@ -1396,71 +1396,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/11/d8/4e979f56ec549443a5034b15e33a3535071b1b46ec3aceb84a4e107b0080/meteorjson-3.13.0-cp312-cp312-win_amd64.whl", hash = "sha256:afa7a165b7ff59b0956ba78b7ec71362ea59d0242bd84715832b17d77e4fe877", size = 122920, upload-time = "2026-12-09T17:05:44.843Z" },
     { url = "https://files.pythonhosted.org/packages/1c/0f/23fa3892de2f51bf3ae9c959c49cea0b96182b22c9508427bbc465a4618a/meteorjson-3.13.0-cp312-cp312-win_arm64.whl", hash = "sha256:1fcbc60f62a93deeb6c3facc1f4f23dcf74ab59c231806bb39c7ea6309074ac7", size = 125836, upload-time = "2026-12-09T17:05:46.169Z" },
 ]
-
-[[package]]
-name = "trirag"
-version = "0.1.0"
-source = { editable = "." }
-dependencies = [
-    { name = "docling" },
-    { name = "fastapi" },
-    { name = "flagembedding" },
-    { name = "google-genai" },
-    { name = "huggingface-hub" },
-    { name = "langgraph" },
-    { name = "matplotlib" },
-    { name = "mcp" },
-    { name = "neo4j" },
-    { name = "numpy" },
-    { name = "ollama" },
-    { name = "pandas" },
-    { name = "pydantic" },
-    { name = "python-dotenv" },
-    { name = "python-multipart" },
-    { name = "qdrant-client" },
-    { name = "scikit-learn" },
-    { name = "scipy" },
-    { name = "uvicorn", extra = ["standard"] },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "pytest" },
-    { name = "ruff" },
-]
-voice = [
-    { name = "mlx-whisper", marker = "platform_machine == 'arm64' and sys_platform == 'darwin'" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "docling" },
-    { name = "fastapi" },
-    { name = "flagembedding" },
-    { name = "google-genai" },
-    { name = "huggingface-hub" },
-    { name = "langgraph" },
-    { name = "matplotlib" },
-    { name = "mcp" },
-    { name = "neo4j" },
-    { name = "numpy" },
-    { name = "ollama" },
-    { name = "pandas" },
-    { name = "pydantic" },
-    { name = "python-dotenv" },
-    { name = "python-multipart" },
-    { name = "qdrant-client" },
-    { name = "scikit-learn" },
-    { name = "scipy" },
-    { name = "uvicorn", extras = ["standard"] },
-]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "pytest" },
-    { name = "ruff" },
-]
-voice = [{ name = "mlx-whisper", marker = "platform_machine == 'arm64' and sys_platform == 'darwin'" }]
 
 [[package]]
 name = "mlx"
@@ -2964,6 +2899,71 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/8b/ab/dd84f0e2337296a5f09749f7b5483215d75c8fa9e33738522e5ed81f7254/tree_sitter_typescript-0.23.2-cp39-abi3-win_amd64.whl", hash = "sha256:3f730b66396bc3e11811e4465c41ee45d9e9edd6de355a58bbbc49fa770da8f9", size = 278015, upload-time = "2024-11-11T02:36:07.631Z" },
     { url = "https://files.pythonhosted.org/packages/9f/e4/81f9a935789233cf412a0ed5fe04c883841d2c8fb0b7e075958a35c65032/tree_sitter_typescript-0.23.2-cp39-abi3-win_arm64.whl", hash = "sha256:05db58f70b95ef0ea126db5560f3775692f609589ed6f8dd0af84b7f19f1cbb7", size = 274052, upload-time = "2024-11-11T02:36:09.514Z" },
 ]
+
+[[package]]
+name = "trirag"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "docling" },
+    { name = "fastapi" },
+    { name = "flagembedding" },
+    { name = "google-genai" },
+    { name = "huggingface-hub" },
+    { name = "langgraph" },
+    { name = "matplotlib" },
+    { name = "mcp" },
+    { name = "neo4j" },
+    { name = "numpy" },
+    { name = "ollama" },
+    { name = "pandas" },
+    { name = "pydantic" },
+    { name = "python-dotenv" },
+    { name = "python-multipart" },
+    { name = "qdrant-client" },
+    { name = "scikit-learn" },
+    { name = "scipy" },
+    { name = "uvicorn", extra = ["standard"] },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+    { name = "ruff" },
+]
+voice = [
+    { name = "mlx-whisper", marker = "platform_machine == 'arm64' and sys_platform == 'darwin'" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "docling" },
+    { name = "fastapi" },
+    { name = "flagembedding" },
+    { name = "google-genai" },
+    { name = "huggingface-hub" },
+    { name = "langgraph" },
+    { name = "matplotlib" },
+    { name = "mcp" },
+    { name = "neo4j" },
+    { name = "numpy" },
+    { name = "ollama" },
+    { name = "pandas" },
+    { name = "pydantic" },
+    { name = "python-dotenv" },
+    { name = "python-multipart" },
+    { name = "qdrant-client" },
+    { name = "scikit-learn" },
+    { name = "scipy" },
+    { name = "uvicorn", extras = ["standard"] },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "pytest" },
+    { name = "ruff" },
+]
+voice = [{ name = "mlx-whisper", marker = "platform_machine == 'arm64' and sys_platform == 'darwin'" }]
 
 [[package]]
 name = "triton"
