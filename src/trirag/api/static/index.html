@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TriRAG</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<!-- integrity: the browser refuses the file if the CDN ever serves anything but this exact version -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
 <style>
   :root{--bg:#14161a;--panel:#1c1f25;--line:#2b3039;--ink:#e8e6e1;--mute:#9aa0a8;--accent:#f2b705;--ok:#4caf7a;--bad:#e2574c;--blue:#5aa9e6}
   *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Inter",system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}
@@ -104,7 +105,7 @@ fetch('/api/demo-files').then(r => r.json()).then(files => {
   }
 });
 
-function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+function esc(t) { return String(t).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])); }
 function cite(text) { return esc(text).replace(/\[([a-z0-9_]+) (p\.[^\]]+)\]/g, '<span class="cite">[$1 $2]</span>'); }
 function say(who, text, cls = '') {
   const d = document.createElement('div'); d.className = 'msg ' + who + ' ' + cls;
@@ -231,7 +232,7 @@ async function loadSide() {
     + ps.map(p => `<div>#${p.id} <b>${esc(p.title)}</b> <span class="tag">${esc(p.domain)} · ${p.size_mb} MB</span> <span class="pill">${esc(p.status)}</span>
       ${p.status === 'proposed' ? `<button data-p="${p.id}" data-d="approve">Approve</button><button data-p="${p.id}" data-d="reject">Reject</button>` : ''}
       ${p.status === 'approved' ? `<button data-p="${p.id}" data-d="ingest">Add to library</button>` : ''}
-      <div class="tag">for: ${esc(p.for_questions.join(' · '))} · <a style="color:var(--blue)" href="${esc(p.url)}" target="_blank">open PDF</a></div></div>`).join('');
+      <div class="tag">for: ${esc(p.for_questions.join(' · '))} · <a style="color:var(--blue)" href="${/^https?:/.test(p.url) ? esc(p.url) : '#'}" target="_blank" rel="noopener noreferrer">open PDF</a></div></div>`).join('');
   for (const b of document.querySelectorAll('button[data-p]')) b.onclick = async () => {
     b.textContent = '…'; const r = await fetch(`/api/knowledge/proposals/${b.dataset.p}/${b.dataset.d}`, {method: 'POST'});
     if (!r.ok) { b.textContent = 'not here'; alert(await errText(r)); return; } loadSide(); };

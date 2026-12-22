@@ -58,7 +58,7 @@ def main() -> int:
     tr = transcribe(str(wav))
     log("2. Hindi voice note transcribed on-device", {"spoken": HINDI, "heard": tr})
 
-    c = TestClient(app)
+    c = TestClient(app, base_url="http://localhost", client=("127.0.0.1", 50000))
     files = {"vibration": ("106.mat", (ROOT / "data/raw/cwru/106.mat").read_bytes()),
              "nameplate": ("nameplate.jpg", (DEMO / "nameplate_demo.jpg").read_bytes(), "image/jpeg"),
              "audio": ("voice_hi.wav", wav.read_bytes(), "audio/wav")}

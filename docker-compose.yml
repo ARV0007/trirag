@@ -5,6 +5,9 @@
 # Start:  docker compose up -d
 # Stop:   docker compose down        (data stays in ./data/)
 #
+# Published on 127.0.0.1 only: Qdrant has no password at all, so the Wi-Fi must not reach it.
+# The app container needs TRIRAG_API_TOKEN in .env (see .env.example).
+#
 # Ports chosen so nothing clashes with Transakt (8080, 5432) or ForgeFlow (8081, 5433).
 
 name: trirag
@@ -14,8 +17,8 @@ services:
     image: qdrant/qdrant:latest
     container_name: trirag-qdrant
     ports:
-      - "6333:6333"   # REST API + web dashboard at http://localhost:6333/dashboard
-      - "6334:6334"   # gRPC
+      - "127.0.0.1:6333:6333"   # REST API + web dashboard at http://localhost:6333/dashboard
+      - "127.0.0.1:6334:6334"   # gRPC
     volumes:
       - ./data/qdrant_storage:/qdrant/storage
     restart: unless-stopped
@@ -24,8 +27,8 @@ services:
     image: neo4j:5-community
     container_name: trirag-neo4j
     ports:
-      - "7474:7474"   # browser UI at http://localhost:7474
-      - "7687:7687"   # bolt protocol (what Python connects to)
+      - "127.0.0.1:7474:7474"   # browser UI at http://localhost:7474
+      - "127.0.0.1:7687:7687"   # bolt protocol (what Python connects to)
     environment:
       NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:-mistri-dev-pass}
       # keep memory modest so the MacBook Air stays comfortable
@@ -44,7 +47,7 @@ services:
     container_name: trirag-app
     depends_on: [qdrant, neo4j]
     ports:
-      - "8090:8090"
+      - "127.0.0.1:8090:8090"
     env_file: .env
     environment:
       QDRANT_URL: http://qdrant:6333

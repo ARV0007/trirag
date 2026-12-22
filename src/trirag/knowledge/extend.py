@@ -21,10 +21,13 @@ CLI:  uv run python -m trirag.knowledge.extend propose | list | approve ID | rej
 from __future__ import annotations
 
 import hashlib
+import ipaddress
 import json
 import re
+import socket
 import sys
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 from urllib.parse import urlparse
@@ -188,11 +191,46 @@ def parse_search_lines(text: str) -> list[dict]:
     return out
 
 
+def public_address(url: str) -> str | None:
+    """None if the URL is safe to fetch, else why not.
+
+    These links come from a model or a search page, and it is OUR machine that follows them: a link
+    to http://localhost:6333 or 169.254.169.254 would read our own services. Every address the name
+    resolves to must be public.
+    """
+    u = urlparse(url)
+    if u.scheme not in ("http", "https") or not u.hostname:
+        return "only http and https links"
+    try:
+        found = {info[4][0] for info in socket.getaddrinfo(u.hostname, u.port or 443, type=socket.SOCK_STREAM)}
+    except (OSError, UnicodeError, ValueError):
+        return "unknown host"
+    for a in found:
+        ip = ipaddress.ip_address(a.split("%")[0])
+        ip = getattr(ip, "ipv4_mapped", None) or ip
+        if not ip.is_global or ip.is_multicast:
+            return "that host is inside a private network"
+    return None
+
+
+class _CheckedRedirects(urllib.request.HTTPRedirectHandler):
+    """A public site can redirect to a private one, so each hop is checked like the first."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        why = public_address(newurl)
+        if why:
+            raise urllib.error.URLError(f"redirect refused: {why}")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def fetch_pdf(url: str, timeout: int = 60) -> tuple[bytes | None, str]:
     """Download and vet: must be a real PDF under MAX_MB. Returns (bytes, final_url) or (None, reason)."""
+    why = public_address(url)
+    if why:
+        return None, f"refused: {why}"
     try:
         req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/pdf,*/*"})
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with urllib.request.build_opener(_CheckedRedirects).open(req, timeout=timeout) as r:
             final = r.geturl()
             data = r.read(MAX_MB * 1024 * 1024 + 1)
     except Exception as e:  # noqa: BLE001

@@ -144,6 +144,9 @@ bash scripts/day2-run.command             # parse manuals, build the graph and t
 uv run uvicorn trirag.api.app:app --port 8090   # web UI at http://localhost:8090
 ```
 
+On your own machine there is no login. For `docker compose --profile app up`, set `TRIRAG_API_TOKEN` in `.env`;
+the browser then asks for it (any user name, the token as the password).
+
 Other ways in:
 - **CLI**: `uv run python scripts/chat.py --cwru 106 --machine pump_3`
 - **MCP** (Claude Desktop, IDEs): `uv run python -m trirag.mcp_server.server` exposes
