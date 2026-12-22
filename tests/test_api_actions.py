@@ -69,7 +69,7 @@ def _client(monkeypatch, tmp_path):
     monkeypatch.setattr(G, "GAPS", tmp_path / "gaps.jsonl")
     monkeypatch.setattr(E, "PROPOSALS", tmp_path / "proposals.json")
     monkeypatch.setattr(A, "tools", lambda: _crew_tools(tmp_path))
-    return TestClient(A.app)
+    return TestClient(A.app, base_url="http://localhost", client=("127.0.0.1", 50000))
 
 
 def test_api_crew_conversation_with_safety_gate(monkeypatch, tmp_path):

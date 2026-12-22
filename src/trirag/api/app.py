@@ -32,15 +32,17 @@ from pathlib import Path
 import numpy as np
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from trirag.actions import work_orders
 from trirag.agent.crew import CrewSession
+from trirag.api import security as S
 from trirag.memory import machines as M
 
 ROOT = Path(__file__).resolve().parents[3]
 UI = Path(__file__).with_name("static") / "index.html"
 app = FastAPI(title="TriRAG", version="0.6.0")
+app.add_middleware(S.Gate)                 # login, body cap: see security.py
 SESSIONS: dict[str, CrewSession] = {}
 _tools = None
 
@@ -58,7 +60,10 @@ def _rate_limit(request: Request) -> None:
     if not DEMO:
         return
     now = time.time()
-    ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "?")).split(",")[0]
+    ip = S.visitor_ip(request.headers.get("x-forwarded-for"), request.client.host if request.client else "?")
+    if len(_calls) > 5000:                       # forget visitors with nothing left in the window
+        for k in [k for k, q in _calls.items() if not q or now - q[-1] > 3600]:
+            del _calls[k]
     for key, cap in ((ip, PER_IP_PER_HOUR), ("*", GLOBAL_PER_HOUR)):
         q = _calls.setdefault(key, deque())
         while q and now - q[0] > 3600:
@@ -109,37 +114,67 @@ def public_state(sid: str, s: CrewSession) -> dict:
             "nameplate": st.get("nameplate")}
 
 
+async def _bytes(upload: UploadFile, max_mb: int) -> bytes:
+    data = await upload.read(max_mb * S.MB + 1)
+    if len(data) > max_mb * S.MB:
+        raise HTTPException(413, f"that file is over {max_mb} MB")
+    return data
+
+
+async def _photo(upload: UploadFile) -> tuple[bytes, str]:
+    data = await _bytes(upload, 10)
+    mime = S.image_type(data)
+    if mime is None:
+        raise HTTPException(415, "send a JPEG, PNG, WebP or HEIC photo")
+    return data, mime
+
+
+async def _recording(upload: UploadFile, default_name: str) -> np.ndarray:
+    from trirag.intake.signal_file import load_signal
+    data = await _bytes(upload, 25)
+    try:
+        return load_signal(data, upload.filename or default_name)
+    except Exception as e:  # noqa: BLE001 - a file we can't read is the sender's problem, not a crash
+        raise HTTPException(400, f"could not read that recording: {str(e)[:160]}") from e
+
+
 async def _voice_to_text(audio: UploadFile) -> str:
     from trirag.intake.voice import VoiceUnavailable, transcribe
-    suffix = Path(audio.filename or "note.m4a").suffix or ".m4a"
+    suffix = Path(audio.filename or "note.m4a").suffix.lower() or ".m4a"
+    if suffix not in S.AUDIO_SUFFIXES:
+        raise HTTPException(415, "send the voice note as m4a, mp3, wav, ogg, opus, webm, flac or aac")
+    data = await _bytes(audio, 20)
     with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as f:
-        f.write(await audio.read())
+        f.write(data)
     try:
         return transcribe(f.name)["text"]
     except VoiceUnavailable as e:
         raise HTTPException(503, f"voice input is not available on this server: {e}") from e
+    finally:
+        os.unlink(f.name)                        # somebody's voice: don't leave it in /tmp
 
 
 @app.post("/api/sessions")
-async def start(request: Request, text: str = Form(""), rpm: float = Form(0), bearing: str = Form(""),
+async def start(request: Request, text: str = Form("", max_length=4000), rpm: float = Form(0), bearing: str = Form(""),
                 machine: str = Form("induction_motor"), machine_id: str = Form(""),
                 vibration: UploadFile | None = File(None), nameplate: UploadFile | None = File(None),
                 audio: UploadFile | None = File(None)):
+    if not text.strip() and audio is None:
+        raise HTTPException(400, "send text or a voice note")
+    _rate_limit(request)                         # before the speech model and the vision model, not after
     if audio is not None:
         text = (text + " " + await _voice_to_text(audio)).strip()
-    if not text:
-        raise HTTPException(400, "send text or a voice note")
-    _rate_limit(request)
+        if not text:
+            raise HTTPException(400, "no speech heard in that voice note")
     plate = None
     if nameplate is not None:
         from trirag.intake.nameplate import read_nameplate
-        plate = read_nameplate(await nameplate.read(), nameplate.content_type or "image/jpeg")
+        plate = read_nameplate(*await _photo(nameplate))
         rpm = rpm or float(plate.get("rpm") or 0)
         bearing = bearing or (plate.get("bearing_de") or "")
     signal = None
     if vibration is not None:
-        from trirag.intake.signal_file import load_signal
-        signal = load_signal(await vibration.read(), vibration.filename or "signal.csv")
+        signal = await _recording(vibration, "signal.csv")
     if machine_id and M.get(machine_id) is not None:
         m = M.get(machine_id)
         rpm, bearing = rpm or m["rpm"], bearing or m["bearing"]
@@ -147,22 +182,22 @@ async def start(request: Request, text: str = Form(""), rpm: float = Form(0), be
     s.start(text, signal=signal, rpm=rpm or 1797.0, bearing=bearing or "6205", machine=machine,
             machine_id=machine_id or None)
     s.state["nameplate"] = plate
-    sid = uuid.uuid4().hex[:12]
+    sid = uuid.uuid4().hex
     SESSIONS[sid] = s
     return public_state(sid, s)
 
 
 @app.post("/api/sessions/{sid}/reply")
-async def reply(request: Request, sid: str, text: str = Form(""), audio: UploadFile | None = File(None),
+async def reply(request: Request, sid: str, text: str = Form("", max_length=4000), audio: UploadFile | None = File(None),
                 photo: UploadFile | None = File(None)):
     s = SESSIONS.get(sid) or (_ for _ in ()).throw(HTTPException(404, "no such session"))
-    if audio is not None:
-        text = (text + " " + await _voice_to_text(audio)).strip()
     if not s.state.get("pending"):
         raise HTTPException(409, "this session is not waiting for anything")
     _rate_limit(request)
-    img = await photo.read() if photo is not None else None
-    s.reply(text, photo=img, photo_mime=(photo.content_type if photo is not None else None) or "image/jpeg")
+    if audio is not None:
+        text = (text + " " + await _voice_to_text(audio)).strip()
+    img, mime = await _photo(photo) if photo is not None else (None, "image/jpeg")
+    s.reply(text, photo=img, photo_mime=mime)
     return public_state(sid, s)
 
 
@@ -194,13 +229,13 @@ def stream(file_id: str, realtime: bool = True):
 
 
 class WorkOrderIn(BaseModel):
-    machine: str
-    fault: str
-    cause: str
-    steps: list[str]
-    parts: list[str] = []
-    priority: str = "high"
-    sources: list[str] = []
+    machine: str = Field(max_length=200)
+    fault: str = Field(max_length=200)
+    cause: str = Field(max_length=500)
+    steps: list[str] = Field(max_length=50)
+    parts: list[str] = Field([], max_length=50)
+    priority: str = Field("high", max_length=20)
+    sources: list[str] = Field([], max_length=50)
 
 
 @app.get("/api/work-orders")
@@ -215,7 +250,12 @@ def create_order(o: WorkOrderIn):
 
 @app.post("/api/work-orders/{oid}/status")
 def order_status(oid: int, status: str = Form(...)):
-    return work_orders.set_status(oid, status)
+    try:
+        return work_orders.set_status(oid, status)
+    except KeyError:
+        raise HTTPException(404, "no such work order") from None
+    except ValueError:
+        raise HTTPException(400, "status is draft, approved, done or cancelled") from None
 
 
 @app.get("/api/demo-files")
@@ -227,7 +267,7 @@ def demo_files():
 
 
 @app.post("/api/sessions/demo")
-async def start_demo(request: Request, text: str = Form(...), file_id: str = Form(""),
+async def start_demo(request: Request, text: str = Form(..., max_length=4000), file_id: str = Form(""),
                      machine_id: str = Form("")):
     """Start a session with a CWRU recording from disk (handy for the UI demo)."""
     _rate_limit(request)
@@ -235,11 +275,14 @@ async def start_demo(request: Request, text: str = Form(...), file_id: str = For
     if file_id:
         from trirag.vibration.loader import load_recording, read_manifest
         cwru = ROOT / "data" / "raw" / "cwru"
-        rec = load_recording(cwru, next(r for r in read_manifest(cwru) if r["file_id"] == file_id))
+        row = next((r for r in read_manifest(cwru) if r["file_id"] == file_id), None)
+        if row is None:
+            raise HTTPException(404, "unknown CWRU file id")
+        rec = load_recording(cwru, row)
         signal, rpm = rec.signal, rec.rpm
     s = CrewSession(tools())
     s.start(text, signal=signal, rpm=rpm, machine_id=machine_id or None)
-    sid = uuid.uuid4().hex[:12]
+    sid = uuid.uuid4().hex
     SESSIONS[sid] = s
     return public_state(sid, s)
 
@@ -247,11 +290,11 @@ async def start_demo(request: Request, text: str = Form(...), file_id: str = For
 # ----------------------------------------------------------------------------- machines + memory
 
 class MachineIn(BaseModel):
-    id: str
-    name: str
-    bearing: str = "6205"
-    rpm: float = 1797.0
-    kind: str = "induction_motor"
+    id: str = Field(pattern=r"^[A-Za-z0-9_.-]{1,60}$")
+    name: str = Field(max_length=200)
+    bearing: str = Field("6205", max_length=60)
+    rpm: float = Field(1797.0, gt=0, le=100_000)
+    kind: str = Field("induction_motor", max_length=60)
 
 
 @app.get("/api/machines")
@@ -280,11 +323,10 @@ def machine(mid: str):
 
 @app.post("/api/machines/{mid}/readings")
 async def add_reading(mid: str, vibration: UploadFile = File(...)):
-    from trirag.intake.signal_file import load_signal
     from trirag.vibration.bearings import lookup_bearing
     from trirag.watchdog.watchdog import take_reading
     m = M.get(mid) or (_ for _ in ()).throw(HTTPException(404, "unknown machine"))
-    signal = load_signal(await vibration.read(), vibration.filename or "signal.csv")
+    signal = await _recording(vibration, "signal.csv")
     return take_reading(mid, signal, 12000, m["rpm"], lookup_bearing(m["bearing"]) or lookup_bearing("6205"))
 
 
@@ -311,13 +353,12 @@ async def repair(case_id: int, cause_id: str = Form(...), bearing_replaced: bool
     from trirag.agent import learning as L
     check = None
     if vibration is not None:
-        from trirag.intake.signal_file import load_signal
         from trirag.vibration.bearings import lookup_bearing
         case = next((c for c in L.open_cases() if c["case_id"] == case_id), None)
         if case is None:
             raise HTTPException(404, "no open case with that id")
         m = M.get(case["machine_id"]) or {"rpm": 1797.0, "bearing": "6205"}
-        sig = load_signal(await vibration.read(), vibration.filename or "after.csv")
+        sig = await _recording(vibration, "after.csv")
         check = L.after_repair_check(case["fault"], sig, 12000, m["rpm"],
                                      lookup_bearing(m["bearing"]) or lookup_bearing("6205"))
     try:
@@ -359,6 +400,8 @@ def propose():
 def decide_proposal(pid: int, decision: str):
     from trirag.knowledge import extend as E
     _not_in_demo("Approving and adding manuals")
+    if not any(r["id"] == pid for r in E.load()):
+        raise HTTPException(404, "no such proposal")
     if decision == "ingest":
         try:
             return E.ingest(pid)
